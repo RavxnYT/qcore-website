@@ -203,7 +203,7 @@ for (const quality of ['low', 'medium', 'high'] as const)
       await page.mouse.move(500, 300)
       await page.mouse.move(700, 350, { steps: 12 })
       await page.waitForTimeout(400)
-      for (const id of ['c1', 'c2', 'c3', 'c5', 'c11']) {
+      for (const id of ['c1', 'c2', 'c3', 'c5', 'c6', 'c11']) {
         await page.evaluate((chapter) => document.getElementById(chapter)!.scrollIntoView(), id)
         await expect.poll(complete, { timeout: 15_000 }).toBe(true)
         await page.waitForTimeout(200)

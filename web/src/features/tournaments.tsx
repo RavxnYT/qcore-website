@@ -36,7 +36,7 @@ export function TournamentPanel({ tournament, branch, game }: Props) {
           ))}
         </dl>
         {branch && (
-          <div>
+          <div className="action-row">
             <ButtonLink
               href={whatsappLink(
                 branch.phone,

@@ -37,7 +37,7 @@ export function Hero({ branches }: { branches: BranchHours[] }) {
       <div
         data-pinned-screen
         data-spot
-        className="chapter-screen flex items-center pt-20 pb-6 lg:pb-24 short:pt-16 short:pb-3"
+        className="chapter-screen flex items-center pt-20 pb-[calc(1.5rem+var(--bar-room))] lg:pb-24 short:pt-16 short:pb-[calc(0.75rem+var(--bar-room))]"
       >
         {/* The hexagon floor is only visible where the light falls. */}
         <div
@@ -61,7 +61,7 @@ export function Hero({ branches }: { branches: BranchHours[] }) {
             <p className="max-w-[34ch] text-[clamp(1.15rem,1.6vw,1.45rem)] leading-snug">
               Esports and billiards. Four lounges across Keserwan.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="action-row">
               <ButtonLink href="/book">Book a station</ButtonLink>
               <ButtonLink href="/tournaments" variant="secondary">
                 Next tournament

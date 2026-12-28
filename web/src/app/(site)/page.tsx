@@ -1,10 +1,10 @@
-import { Chevrons, LogoMark } from '@/components/brand/Logo'
+import { LogoMark } from '@/components/brand/Logo'
 import { Hud } from '@/components/hud/Hud'
-import { Marquee } from '@/components/motion/Marquee'
 import { ButtonLink } from '@/components/ui/Button'
 import { getBranches, getGames, getPackages, getRigParts, getTournaments } from '@/data'
 import { toHours } from '@/data/pick'
 import { BranchCards } from '@/features/BranchCards'
+import { Arena } from '@/features/Arena'
 import { Arrival } from '@/features/Arrival'
 import { Hero } from '@/features/Hero'
 import { ClassCards } from '@/features/packages'
@@ -35,29 +35,11 @@ export default async function HomePage() {
 
       <Rig parts={rigParts} />
 
-      <section id="c6" data-chapter="c6" className="grid gap-12 py-28">
-        <h2 className="wrap">Choose your arena</h2>
-        <Marquee>
-          {games.map((game) => (
-            <span
-              key={game.slug}
-              className="flex items-center gap-10 pe-10 text-[clamp(3rem,9vw,8rem)] leading-none font-extrabold whitespace-nowrap uppercase [font-stretch:125%]"
-            >
-              {game.name}
-              <Chevrons count={3} className="h-[0.5em] text-accent-ink" />
-            </span>
-          ))}
-        </Marquee>
-        <div className="wrap">
-          <ButtonLink href="/games" variant="secondary">
-            All games
-          </ButtonLink>
-        </div>
-      </section>
+      <Arena games={games} />
 
       {next && (
-        <section id="c8" data-chapter="c8" className="wrap py-28">
-          <h2 className="mb-12">Next tournament</h2>
+        <section id="c8" data-chapter="c8" className="wrap py-16 lg:py-28">
+          <h2 className="mb-8 lg:mb-12">Next tournament</h2>
           <TournamentPanel
             tournament={next}
             branch={branches.find((b) => b.slug === next.branchSlug)}
@@ -66,20 +48,20 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section id="c9" data-chapter="c9" className="wrap py-28">
-        <h2 className="mb-12">Choose your class</h2>
+      <section id="c9" data-chapter="c9" className="wrap py-16 lg:py-28">
+        <h2 className="mb-8 lg:mb-12">Choose your class</h2>
         <ClassCards packages={packages} />
       </section>
 
       <section
         id="c11"
         data-chapter="c11"
-        className="wrap grid items-center gap-12 py-28 lg:min-h-svh lg:grid-cols-[1.25fr_1fr]"
+        className="wrap grid items-center gap-12 py-16 lg:py-28 lg:min-h-svh lg:grid-cols-[1.25fr_1fr]"
       >
         <div className="grid justify-items-start gap-7">
           <h2>See you inside</h2>
           <p className="max-w-[40ch] text-lg">Pick a branch, tell us when, and your station is waiting.</p>
-          <div className="flex flex-wrap gap-3">
+          <div className="action-row w-full">
             <ButtonLink href="/book">Book a station</ButtonLink>
             <ButtonLink href="/branches" variant="secondary">
               Find a branch

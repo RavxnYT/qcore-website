@@ -23,8 +23,11 @@ export function Rig({ parts }: { parts: RigPart[] }) {
       <div data-pinned-screen className="chapter-screen">
         <div data-stop className="chapter-stop lg:items-center!">
           <ChapterStill id="c5-rig" />
-          <div className="wrap pb-14 lg:pb-0 short:pb-4">
-            <div className="grid justify-items-start gap-5 lg:max-w-[30vw] short:max-w-[40vw] short:gap-3">
+          <div className="wrap pb-9 sm:pb-14 lg:pb-0 short:pb-4">
+            <div
+              data-gl-anchor="c5-intro"
+              className="grid justify-items-start gap-5 lg:max-w-[30vw] short:max-w-[40vw] short:gap-3"
+            >
               <h2 id="rig-title" className="rig-title">
                 Look inside
               </h2>
@@ -58,8 +61,11 @@ export function Rig({ parts }: { parts: RigPart[] }) {
         </div>
 
         <div data-stop className="chapter-stop rig-end lg:items-center!">
-          <div className="wrap pb-14 lg:pb-0 short:pb-4">
-            <div className="grid justify-items-start gap-5 lg:max-w-[30vw] short:max-w-[40vw] short:gap-3">
+          <div className="wrap pb-9 sm:pb-14 lg:pb-0 short:pb-4">
+            <div
+              data-gl-anchor="c5-end"
+              className="grid justify-items-start gap-5 lg:max-w-[30vw] short:max-w-[40vw] short:gap-3"
+            >
               <h3 className="rig-title">Your turn</h3>
               <p className="max-w-[30ch] text-lg">
                 Back in one piece and switched on. All that is missing is you.

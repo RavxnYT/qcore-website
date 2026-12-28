@@ -11,7 +11,7 @@ const save = (page: Page, level: string) =>
 const stillsOnly = async (page: Page) => {
   await expect(page.locator('html')).toHaveAttribute('data-quality', 'off')
   await expect(page.locator('canvas')).toHaveCount(0)
-  await expect(page.locator('[data-still]')).toHaveCount(12)
+  await expect(page.locator('[data-still]')).toHaveCount(17)
 }
 const progressOf = (page: Page, id: string) =>
   page.evaluate((chapter) => {

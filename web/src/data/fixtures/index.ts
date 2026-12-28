@@ -11,11 +11,25 @@ const week = (weekdays: [string, string], weekend: [string, string]): WeekHours 
 const maps = (query: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
 
 export const games: Game[] = [
-  { slug: 'cs2', name: 'CS2', genre: 'Tactical shooter', format: '5 v 5', hue: 75 },
-  { slug: 'dota-2', name: 'Dota 2', genre: 'MOBA', format: '5 v 5', hue: 25 },
-  { slug: 'league-of-legends', name: 'League of Legends', genre: 'MOBA', format: '5 v 5', hue: 235 },
-  { slug: 'fortnite', name: 'Fortnite', genre: 'Battle royale', format: 'Solo to squads', hue: 300 },
-  { slug: 'pubg', name: 'PUBG', genre: 'Battle royale', format: 'Solo to squads', hue: 95 },
+  { slug: 'cs2', name: 'CS2', genre: 'Tactical shooter', format: '5 v 5', hue: 75, art: 'sand' },
+  { slug: 'dota-2', name: 'Dota 2', genre: 'MOBA', format: '5 v 5', hue: 25, art: 'river' },
+  {
+    slug: 'league-of-legends',
+    name: 'League of Legends',
+    genre: 'MOBA',
+    format: '5 v 5',
+    hue: 235,
+    art: 'magic',
+  },
+  {
+    slug: 'fortnite',
+    name: 'Fortnite',
+    genre: 'Battle royale',
+    format: 'Solo to squads',
+    hue: 300,
+    art: 'storm',
+  },
+  { slug: 'pubg', name: 'PUBG', genre: 'Battle royale', format: 'Solo to squads', hue: 95, art: 'field' },
 ]
 const allGames = games.map((game) => game.slug)
 

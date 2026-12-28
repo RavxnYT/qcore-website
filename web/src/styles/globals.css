@@ -156,6 +156,19 @@
       background-color var(--dur-2) var(--ease-out),
       color var(--dur-2) var(--ease-out);
   }
+  /* Buttons that belong together. On phones they share the whole width, so they line up and are easy to hit. */
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  @media (width < 36rem) {
+    .action-row .btn {
+      flex: 1 1 auto;
+      padding-inline: 1.1em;
+    }
+  }
   .btn-primary {
     background: var(--accent);
     color: var(--on-accent);
@@ -408,18 +421,18 @@
 .chapter-pinned {
   --pinned: 1; /* read by scroll-engine.ts */
   position: relative;
-  height: calc(var(--length-mobile) * 1svh);
+  height: calc(var(--length-mobile) * 1lvh);
 }
 .chapter-screen {
   position: sticky;
   top: 0;
   isolation: isolate;
-  min-height: 100svh;
+  min-height: 100lvh;
   overflow: clip;
 }
 @media (width >= 64rem) {
   .chapter-pinned {
-    height: calc(var(--length-desktop) * 1svh);
+    height: calc(var(--length-desktop) * 1lvh);
   }
 }
 /* data-unpinned is set by scroll-engine.ts when a text does not fit on the screen, for example with large type. */
@@ -441,14 +454,16 @@
 }
 .chapter-stop {
   position: absolute;
-  inset: 0;
+  /* Texts and buttons stay above the address bar. */
+  inset: 0 0 var(--bar-room);
   display: flex;
   align-items: flex-end;
 }
 /* Darkens only the corner where the caption stands, so the room stays visible. */
 .caption-shade {
   position: absolute;
-  inset: 0;
+  /* Down to the end of the picture, also behind the place of the address bar. */
+  inset: 0 0 calc(-1 * var(--bar-room));
   z-index: -5;
   background: linear-gradient(0deg, color-mix(in oklab, var(--page) 92%, transparent) 45%, transparent);
 }
@@ -466,7 +481,7 @@
 .skip-chapter {
   position: absolute;
   inset-inline-end: var(--gutter);
-  bottom: 1.5rem;
+  bottom: calc(1.5rem + var(--bar-room));
 }
 @media (width >= 80rem) {
   .skip-chapter {
@@ -478,6 +493,10 @@
     top: 5.5rem;
     bottom: auto;
   }
+}
+[data-unpinned] .chapter-lead,
+:is([data-quality='off'], [data-motion='less']) .chapter-lead {
+  display: none;
 }
 [data-unpinned] .chapter-stop,
 [data-quality='off'] .chapter-stop {
@@ -683,6 +702,189 @@
   scroll-margin-top: 5.5rem;
 }
 
+/* Pictures that exist for day and night. Hidden ones are not downloaded, because they load lazily. */
+[data-theme='day'] [data-only='night'],
+[data-theme='night'] [data-only='day'] {
+  display: none;
+}
+
+/* C6: the games side by side. A row to swipe through, or moved by motion/arena.ts while scrolling (data-travels). */
+.arena-row {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.arena-row > li {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 0 0 100%;
+  align-items: flex-end;
+  padding-bottom: calc(var(--bar-room) + 9.25rem);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.arena-row h3 {
+  max-width: 11ch;
+  font-size: clamp(2.75rem, min(8.2vw, 21svh), 9rem);
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+/* Keeps the name readable, on the 3D picture and on the still one. */
+.arena-row > li::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--page) 58%, transparent), transparent 32%),
+    linear-gradient(
+      0deg,
+      color-mix(in oklab, var(--page) 90%, transparent) 12%,
+      color-mix(in oklab, var(--page) 58%, transparent) 34%,
+      transparent 60%
+    );
+}
+/* By day the pictures are bright themselves, so the dark letters need less help. */
+[data-theme='day'] .arena-row > li::before {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--page) 58%, transparent), transparent 32%),
+    linear-gradient(
+      0deg,
+      color-mix(in oklab, var(--page) 78%, transparent) 10%,
+      color-mix(in oklab, var(--page) 30%, transparent) 36%,
+      transparent 58%
+    );
+}
+.arena-title {
+  position: absolute;
+  top: 5.75rem;
+  left: max(var(--gutter), calc(50% - 800px + var(--gutter)));
+  max-width: 12ch;
+  font-size: clamp(1.35rem, 2.3vw, 2.4rem);
+}
+.arena-foot {
+  position: absolute;
+  inset: auto 0 calc(var(--bar-room) + 0.75rem);
+  display: grid;
+  width: 100%;
+  max-width: 1600px;
+  gap: 1rem;
+  justify-items: start;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.arena-tabs {
+  display: flex;
+  width: 100%;
+  gap: clamp(0.4rem, 1vw, 1rem);
+}
+.arena-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--accent-ink) 0 0) 0 0.9rem / 0 3px no-repeat,
+    linear-gradient(var(--line-strong) 0 0) 0 0.9rem / 100% 3px no-repeat;
+  color: var(--text-muted);
+  font-size: clamp(0.875rem, 1vw, 1.0625rem);
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    background-size var(--dur-3) var(--ease-out),
+    color var(--dur-2) var(--ease-out);
+}
+.arena-tabs button:is([aria-current], :hover) {
+  color: var(--text);
+}
+.arena-tabs button[aria-current] {
+  background-size:
+    100% 3px,
+    100% 3px;
+}
+@media (width < 48rem) {
+  .arena-tabs span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (width >= 48rem) {
+  .arena-tabs button {
+    min-height: 3.75rem;
+    padding-top: 1.6rem;
+  }
+}
+@media (width >= 64rem) {
+  .arena-row > li {
+    padding-bottom: calc(var(--bar-room) + 7.25rem);
+  }
+  .arena-foot > .btn {
+    justify-self: end;
+  }
+}
+@media (width >= 80rem) {
+  .arena-foot {
+    padding-inline-end: calc(var(--gutter) + 2.5rem);
+  }
+}
+@media (max-height: 30rem) and (min-width: 36rem) {
+  .arena-row > li {
+    padding-bottom: calc(var(--bar-room) + 4.25rem);
+  }
+  .arena-row h3 {
+    max-width: none;
+    font-size: clamp(2rem, 6vw, 3.4rem);
+  }
+  .arena-title {
+    top: 5.25rem;
+  }
+  .arena-foot {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    bottom: calc(var(--bar-room) + 0.25rem);
+  }
+  .arena-foot > .btn {
+    order: 1;
+  }
+}
+/* While scrolling moves them, all games lie on top of each other and each is pushed to its side. */
+[data-travels] .arena-row {
+  overflow: hidden;
+}
+[data-travels] .arena-row > li {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* Packages on a phone: one row to swipe through, from edge to edge. */
+@media (width < 40rem) {
+  .class-row {
+    display: flex;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .class-row > li {
+    flex: 0 0 min(78vw, 19rem);
+    scroll-snap-align: start;
+  }
+}
+
 /* C5: names around the open PC. rig-names.ts places them, so that they never cover each other. */
 .rig-title {
   font-size: clamp(2.6rem, 6.2vw, 6.5rem);
@@ -788,7 +990,7 @@
 /* C3 without 3D: the two still pictures cross-fade while scrolling (F19). Nothing moves, so it suits less motion. */
 :is([data-quality='off'], [data-motion='less']) .chapter-fade:not([data-unpinned]) {
   --pinned: 1;
-  height: 200svh;
+  height: 200lvh;
 }
 :is([data-quality='off'], [data-motion='less']) .chapter-fade:not([data-unpinned]) .chapter-stop {
   position: absolute;

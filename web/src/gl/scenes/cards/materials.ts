@@ -18,6 +18,7 @@ export const cardMaterial = (art: BranchArt, mark: Texture) =>
       uSize: { value: new Vector2(1, 1) },
       uCut: { value: 0 },
       uDim: { value: 1 },
+      uSign: { value: new Vector2(0.2, 0.19) },
       uCoveredBelow: { value: 0 },
       uPhoto: { value: null },
       uPhotoShape: { value: 0 },

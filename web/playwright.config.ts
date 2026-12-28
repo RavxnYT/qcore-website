@@ -9,6 +9,8 @@ const WITH_3D = [
   '**/regressions-2.spec.ts',
   '**/cards.spec.ts',
   '**/rig.spec.ts',
+  '**/phone.spec.ts',
+  '**/arena.spec.ts',
   '**/smooth.spec.ts',
 ]
 

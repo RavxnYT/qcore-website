@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { cleanPath } from '@/lib/base-path'
 import { lessMotion } from '@/lib/motion'
 import { testMode } from '@/lib/test-mode'
+import { scrollState } from '@/motion/scroll-state'
 import { animate, easeIn, easeOut, linear } from '@/motion/loop'
 import { useStage } from '@/stores/stage'
 import { showToast } from '@/stores/toast'
@@ -46,11 +47,9 @@ function paint(hidden: number, direction: Direction) {
   else {
     // The clip is measured from the top of the page element, the shape from the top of the screen.
     const top = -element.getBoundingClientRect().top
-    element.style.clipPath = clipPath(style, hidden, direction, {
-      width: innerWidth,
-      height: innerHeight,
-      top,
-    })
+    // As large as the canvas, which draws the light along the same edge.
+    const { width, height } = scrollState.viewport
+    element.style.clipPath = clipPath(style, hidden, direction, { width, height, top })
   }
   element.style.pointerEvents = 'none'
 }

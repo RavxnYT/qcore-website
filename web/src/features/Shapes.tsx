@@ -2,19 +2,27 @@
 import { useRef } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
 import { smoothstep } from '@/gl/scenes/desk/path'
-import { SHAPE_PLACES, SHAPE_STOPS } from '@/gl/scenes/shapes/timeline'
+import { LEAD_UNTIL, SHAPE_PLACES, SHAPE_STOPS } from '@/gl/scenes/shapes/timeline'
 import { chapterLength } from '@/motion/chapters'
 import { fadeText, stopPlace, usePinnedFocus } from '@/motion/pinned-texts'
 import { useChapterFrame } from '@/motion/use-chapter-frame'
 import { useStage } from '@/stores/stage'
 import { ChapterStill } from './ChapterStill'
 
-const FADE = 0.07
+const FADE = 0.045
 
 /** C3: the Q becomes a billiard ball, then a crosshair. One text for each half of the lounge. */
 export function Shapes({ gameNames }: { gameNames: string[] }) {
   const root = useRef<HTMLElement>(null)
   useChapterFrame('c3', root, (progress, element) => {
+    const lead = element.querySelector<HTMLElement>('[data-lead]')
+    if (lead)
+      fadeText(
+        lead,
+        progress === null || !useStage.getState().live
+          ? 0
+          : 1 - smoothstep(LEAD_UNTIL - FADE, LEAD_UNTIL, progress),
+      )
     element.querySelectorAll<HTMLElement>('[data-stop]').forEach((stop, i) => {
       const { from, to } = SHAPE_STOPS[i]!
       const text = stop.querySelector<HTMLElement>('.wrap')!
@@ -49,8 +57,17 @@ export function Shapes({ gameNames }: { gameNames: string[] }) {
         <div
           data-gl-anchor="c3-shape"
           aria-hidden
-          className="absolute top-[13svh] left-1/2 aspect-square h-[min(44svh,87svh-17.5rem)] -translate-x-1/2 lg:top-1/2 lg:h-[min(58svh,42vw)] lg:-translate-y-1/2 short:top-[18svh] short:right-[6vw] short:left-auto short:h-[74svh] short:translate-x-0 short:translate-y-0"
+          className="absolute top-[max(13svh,5.75rem)] left-1/2 aspect-square h-[min(44svh,100svh-23.5rem)] -translate-x-1/2 lg:top-1/2 lg:h-[min(58svh,42vw)] lg:-translate-y-1/2 short:top-[20svh] short:right-[6vw] short:left-auto short:h-[68svh] short:translate-x-0 short:translate-y-0"
         />
+        {/* Beside the Q. Without 3D the chapter starts with the ball. */}
+        <div data-lead style={{ opacity: 0 }} className="chapter-stop chapter-lead lg:items-center!">
+          <div className="wrap pb-14 lg:pb-0 short:pb-4">
+            <div className="grid justify-items-start gap-5 lg:max-w-[24vw] short:max-w-[44vw] short:gap-3">
+              <h3 className="shape-title">One sign</h3>
+              <p className="text-lg">Two ways to play: under the lamp or behind the screen.</p>
+            </div>
+          </div>
+        </div>
         <div data-stop className="chapter-stop lg:items-center!">
           <ChapterStill id="c3-ball" />
           <div className="wrap pb-14 lg:pb-0 short:pb-4">

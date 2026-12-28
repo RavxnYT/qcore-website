@@ -40,7 +40,7 @@ export const CHAPTERS: readonly Chapter[] = [
     id: 'c3',
     title: 'Cue and Crosshair',
     hudLabel: 'Play',
-    lengthVh: { desktop: 220, mobile: 150 },
+    lengthVh: { desktop: 500, mobile: 420 },
     background: { night: '#0b0905', day: '#f6f1e6', mood: [1, 0] },
     ready: true,
   },
@@ -64,7 +64,8 @@ export const CHAPTERS: readonly Chapter[] = [
     id: 'c6',
     title: 'Choose Your Arena',
     hudLabel: 'Games',
-    lengthVh: { desktop: 400, mobile: 100 },
+    // Phones swipe sideways instead of scrolling down.
+    lengthVh: { desktop: 650, mobile: 100 },
     background: { night: '#080b05', day: '#f1f4e4', mood: [0.15, 0.15] },
     ready: true,
   },

@@ -83,7 +83,8 @@ function checkFit() {
         // Parts that wait outside the screen say how much room they need besides their text.
         const text = part.querySelector<HTMLElement>('[data-fit]')
         return (
-          (text ? text.offsetHeight + Number(text.dataset.fit) * rem : part.scrollHeight) > innerHeight + 2
+          (text ? text.offsetHeight + Number(text.dataset.fit) * rem : part.scrollHeight) >
+          scrollState.viewport.free + 2 + (part.matches('[data-pinned-screen]') ? barRoom() : 0)
         )
       }),
     )
@@ -94,11 +95,21 @@ function checkFit() {
 let place: { id: string; progress: number } | null = null
 let resizing = false
 let resizeTimer: ReturnType<typeof setTimeout> | undefined
-let size = { width: 0, height: 0 }
+
+/** The canvas and pinned screens are as high as the screen without the address bar, see StageHost.tsx. */
+function readViewport() {
+  const stage = document.getElementById('stage')
+  const height = stage?.offsetHeight || innerHeight
+  const bar = stage?.querySelector<HTMLElement>('[data-bar]')?.offsetHeight ?? 0
+  return { width: stage?.offsetWidth || innerWidth, height, free: height - bar }
+}
+const barRoom = () => scrollState.viewport.height - scrollState.viewport.free
 
 function onResize() {
-  // On phones the address bar changes the height a little all the time. That is not a new layout.
-  if (innerWidth === size.width && Math.abs(innerHeight - size.height) < size.height * 0.25) return
+  // The address bar of a phone also causes this event, all the time. That is not a new layout.
+  const { width, height, free } = readViewport()
+  const known = scrollState.viewport
+  if (width === known.width && height === known.height && free === known.free) return
   resizing = true
   // Wait until the window has its final size.
   clearTimeout(resizeTimer)
@@ -115,16 +126,15 @@ function returnToPlace() {
 }
 
 function measure() {
+  scrollState.viewport = readViewport()
   checkFit()
-  scrollState.viewport = { width: innerWidth, height: innerHeight }
-  size = { width: innerWidth, height: innerHeight }
   scrollState.measured = true
   scrollState.chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')].flatMap((element) => {
     const id = element.dataset.chapter ?? null
     if (!isChapterId(id)) return []
     const box = element.getBoundingClientRect()
     const pinned = isPinned(element)
-    return [spanOf(id, box.top + window.scrollY, box.height, innerHeight, pinned)]
+    return [spanOf(id, box.top + window.scrollY, box.height, scrollState.viewport.height, pinned)]
   })
   returnToPlace()
   scrollState.anchors = Object.fromEntries(
@@ -152,7 +162,7 @@ export function jumpTo(y: number) {
 
 /** Moves gently, for links to a place on the same page. */
 export function glideTo(y: number) {
-  const screens = (y - window.scrollY) / innerHeight
+  const screens = (y - window.scrollY) / scrollState.viewport.height
   // While a wipe is running, a second link changes where it goes.
   const wiping = useTransition.getState().phase === 'covering'
   if (lenis && (wiping || Math.abs(screens) > GLIDE_LIMIT)) wipeTo(() => jumpTo(y))
@@ -164,7 +174,7 @@ export function glideTo(y: number) {
 export function jumpToChapter(section: HTMLElement, progress: number) {
   const box = section.getBoundingClientRect()
   const pinned = isPinned(section)
-  const span = spanOf('c1', box.top + window.scrollY, box.height, innerHeight, pinned)
+  const span = spanOf('c1', box.top + window.scrollY, box.height, scrollState.viewport.height, pinned)
   jumpTo(Math.round(span.start + (span.end - span.start) * progress))
 }
 
@@ -255,8 +265,8 @@ export function startScroll() {
   addEventListener('popstate', onHistory)
   const pointer = (event: PointerEvent) => {
     scrollState.pointer = {
-      x: (event.clientX / innerWidth) * 2 - 1,
-      y: 1 - (event.clientY / innerHeight) * 2,
+      x: (event.clientX / scrollState.viewport.width) * 2 - 1,
+      y: 1 - (event.clientY / scrollState.viewport.height) * 2,
     }
     scrollState.pointerSeen = true
     scrollState.lastInput = clock.now

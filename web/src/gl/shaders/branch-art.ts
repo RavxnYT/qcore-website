@@ -9,7 +9,8 @@ import { COLOR, NOISE } from './common'
 export const BRANCH_ART = /* glsl */ `
 uniform sampler2D uMark;
 uniform vec3 uBrand, uInk;
-uniform vec2 uPointer;
+/* Height and size of the sign on upright cards, where it has to fit above the name. */
+uniform vec2 uPointer, uSign;
 uniform float uTime, uTheme;
 uniform int uOctaves;
 ${NOISE}
@@ -185,9 +186,9 @@ vec3 streetArt(vec2 p, vec3 sign) {
 }
 #endif
 
-vec3 branchArt(vec2 p, float aspect, float height) {
+vec3 branchArt(vec2 p, float aspect) {
   float wide = smoothstep(0.75, 1.3, aspect);
-  vec3 sign = mix(vec3(0.0, 0.2 + 0.05 * smoothstep(720.0, 520.0, height), 0.19), vec3(aspect * 0.23, 0.21, 0.3), wide);
+  vec3 sign = mix(vec3(0.0, uSign), vec3(aspect * 0.23, 0.21, 0.3), wide);
   p.x += uPointer.x * 0.004;
 #if ART == 0
   return roadArt(p, sign, mix(-0.05, -aspect * 0.12, wide));

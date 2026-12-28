@@ -50,7 +50,7 @@ export function BranchRows({ branches }: { branches: Branch[] }) {
               tables {branch.demo.includes('counts') && <DemoTag />}
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="action-row">
             <ButtonLink href={branch.mapsUrl} variant="secondary" aria-label={`Directions to ${branch.name}`}>
               Directions
             </ButtonLink>

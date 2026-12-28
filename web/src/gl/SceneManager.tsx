@@ -27,6 +27,7 @@ const SCENES: Partial<Record<ChapterId, SceneComponent>> = {
   c3: lazy(() => import('./scenes/c3-shapes')),
   c4: lazy(() => import('./scenes/c4-cards')),
   c5: lazy(() => import('./scenes/c5-rig')),
+  c6: lazy(() => import('./scenes/c6-arena')),
   c11: lazy(() => import('./scenes/c11-exit')),
 }
 const velocity = () => scrollState.velocity

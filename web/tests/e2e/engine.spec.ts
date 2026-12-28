@@ -44,6 +44,16 @@ const TEXT_PLACES = {
     ['c4', 0.65],
     ['c4', 0.95],
   ],
+  // The middle of the rest at each game, see scenes/arena/timeline.ts.
+  arenaOne: [
+    ['c6', 0.0556],
+    ['c6', 0.2778],
+    ['c6', 0.5],
+  ],
+  arenaTwo: [
+    ['c6', 0.7222],
+    ['c6', 0.9444],
+  ],
   rig: [
     ['c5', 0.05],
     ['c5', 0.67],
@@ -247,7 +257,7 @@ test.describe('3D engine', () => {
     expect(engine).toEqual([])
     // A still picture of the scene takes the place of the 3D, and the chapter is one normal screen.
     const stills = page.locator('[data-still]')
-    await expect(stills).toHaveCount(12)
+    await expect(stills).toHaveCount(17)
     for (const still of await stills.all()) {
       await still.scrollIntoViewIfNeeded()
       await expect
@@ -321,7 +331,7 @@ test.describe('3D engine', () => {
         const texts = await page.evaluate((id) => {
           const wanted = [
             ...document.querySelectorAll<HTMLElement>(
-              `#${id} h1, #${id} h2:not(.sr-only), #${id} h3, #${id} p, #${id} nav a, #${id} [data-part], .site-bar nav a`,
+              `#${id} h1, #${id} h2:not(.sr-only), #${id} h3, #${id} p, #${id} nav a, #${id} [data-part], #${id} .arena-tabs span, .site-bar nav a`,
             ),
           ]
           // Text for screen readers only is cut down to nothing with this clip-path.

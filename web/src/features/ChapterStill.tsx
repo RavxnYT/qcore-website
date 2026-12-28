@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import type { BranchArt } from '@/data/types'
+import type { ArenaArt, BranchArt } from '@/data/types'
 import { asset } from '@/lib/base-path'
 import { useStage } from '@/stores/stage'
 import { useLighting } from '@/stores/lighting'
@@ -18,6 +18,7 @@ type Props = {
     | 'c3-ball'
     | 'c3-crosshair'
     | `c4-${BranchArt}`
+    | `c6-${ArenaArt}`
     | 'c5-rig'
     | 'c5-parts'
   /** Only for the moment in which lost 3D starts again. */
@@ -34,6 +35,7 @@ export function ChapterStill({ id, gapOnly = false }: Props) {
   const isCard = id.startsWith('c4')
   // Shown whole, because names point at it (see rig-names.ts).
   const isWhole = id === 'c5-parts'
+  const isScene = id.startsWith('c6')
   return (
     <picture>
       {hasShape && (
@@ -69,7 +71,7 @@ export function ChapterStill({ id, gapOnly = false }: Props) {
         onLoad={() => setLoaded(true)}
         loading={id === 'c1' ? 'eager' : 'lazy'}
         onError={() => setMissing(true)}
-        className={`absolute inset-0 -z-10 size-full object-cover ${isWhole ? '' : isCard ? 'min-[36rem]:object-[72%_50%]' : 'lg:object-[72%_50%]'}`}
+        className={`absolute inset-0 -z-10 size-full object-cover ${isWhole || isScene ? '' : isCard ? 'min-[36rem]:object-[72%_50%]' : 'lg:object-[72%_50%]'}`}
       />
     </picture>
   )

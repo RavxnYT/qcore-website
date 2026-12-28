@@ -1,13 +1,14 @@
+import { ButtonLink } from '@/components/ui/Button'
 import { DemoTag } from '@/components/ui/Demo'
 import type { Package } from '@/data/types'
 import { formatDuration, formatPrice } from '@/lib/contact'
 
 const KIND = { pc: 'PC', console: 'Console', billiards: 'Billiards', mixed: 'Group' } as const
 
-/** Packages shown like selectable classes (F32). The 3D emblems arrive in step M4. */
+/** Packages shown like selectable classes (F32). Phones swipe through them, the next card always looks in. */
 export function ClassCards({ packages }: { packages: Package[] }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <ul className="class-row grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       {packages.map((item) => {
         const lamp = item.kind === 'billiards'
         return (
@@ -38,6 +39,14 @@ export function ClassCards({ packages }: { packages: Package[] }) {
                 </li>
               ))}
             </ul>
+            <ButtonLink
+              href="/book"
+              variant="secondary"
+              className="mt-auto"
+              aria-label={`Book ${item.className}`}
+            >
+              Book
+            </ButtonLink>
           </li>
         )
       })}

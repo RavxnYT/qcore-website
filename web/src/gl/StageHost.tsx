@@ -98,7 +98,10 @@ export function StageHost() {
   }, [level])
 
   return (
-    <div id="stage" aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+    // As high as the screen without the address bar of a phone. That bar comes and goes while scrolling, and a canvas
+    // that follows it is resized in the middle of the movement and no longer fits to the page.
+    <div id="stage" aria-hidden className="pointer-events-none fixed top-0 left-0 -z-10 h-lvh w-full">
+      <i data-bar className="invisible absolute h-(--bar-room)" />
       {Stage && level && level !== 'off' && (
         <StageGuard>
           <Stage quality={level} />

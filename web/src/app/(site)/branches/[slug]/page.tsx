@@ -40,17 +40,19 @@ export default async function BranchPage({ params }: Props) {
           <OpenStatus branch={toHours(branch)} />
         </p>
       </PageIntro>
-      <div className="wrap flex flex-wrap gap-3 pb-16">
-        <ButtonLink href={whatsappLink(branch.phone, bookingMessage(branch))}>WhatsApp</ButtonLink>
-        <ButtonLink href={branch.mapsUrl} variant="secondary">
-          Directions
-        </ButtonLink>
-        <ButtonLink href={telLink(branch.phone)} variant="secondary">
-          Call {branch.phoneLabel}
-        </ButtonLink>
-        <PhoneNote branch={branch} />
+      <div className="wrap pb-12 lg:pb-16">
+        <div className="action-row">
+          <ButtonLink href={whatsappLink(branch.phone, bookingMessage(branch))}>WhatsApp</ButtonLink>
+          <ButtonLink href={branch.mapsUrl} variant="secondary">
+            Directions
+          </ButtonLink>
+          <ButtonLink href={telLink(branch.phone)} variant="secondary">
+            Call {branch.phoneLabel}
+          </ButtonLink>
+          <PhoneNote branch={branch} />
+        </div>
       </div>
-      <div className="wrap grid gap-16 pb-28 lg:grid-cols-[1.4fr_1fr]">
+      <div className="wrap grid gap-12 pb-16 lg:grid-cols-[1.4fr_1fr] lg:gap-16 lg:pb-28">
         <section>
           <h2 className="mb-8 flex flex-wrap items-center gap-4 text-[clamp(1.8rem,3vw,2.6rem)]!">
             What is inside {branch.demo.includes('counts') && <DemoTag />}

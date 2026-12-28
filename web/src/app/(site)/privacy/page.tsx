@@ -6,7 +6,7 @@ export default function PrivacyPage() {
   return (
     <>
       <PageIntro title="Privacy" />
-      <div className="wrap grid max-w-[75ch]! justify-items-start gap-5 pb-28 sm:mx-0">
+      <div className="wrap grid max-w-[75ch]! justify-items-start gap-5 pb-16 lg:pb-28 sm:mx-0">
         <p>This version of the site has no accounts and no forms, and it does not use tracking cookies.</p>
         <p>Your theme and lighting choices are saved only in your own browser.</p>
         <p>

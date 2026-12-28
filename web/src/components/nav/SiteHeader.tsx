@@ -37,7 +37,7 @@ export function SiteHeader({ branches }: { branches: BranchHours[] }) {
     <header className="fixed inset-x-0 top-0 z-(--z-header)">
       <div
         data-compact={compact}
-        className="site-bar cut relative isolate mx-auto flex h-16 items-center gap-6"
+        className="site-bar cut relative isolate mx-auto flex h-16 items-center gap-3 sm:gap-6"
       >
         <TransitionLink href="/" className="flex min-h-11 items-center gap-2.5" aria-label="Qcore home">
           <LogoMark className="h-9 w-auto" />
@@ -58,7 +58,7 @@ export function SiteHeader({ branches }: { branches: BranchHours[] }) {
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-2 lg:ms-0">
-          <ButtonLink href="/book" className="min-h-11! px-5! py-2!">
+          <ButtonLink href="/book" className="min-h-11! px-4! py-2! sm:px-5!">
             Book
           </ButtonLink>
           <button

@@ -9,13 +9,15 @@ export function OpenStatus({ branch: { hours, isDemo } }: { branch: BranchHours 
   const now = useNow()
   const status = now && openStatus(hours, now)
   return (
-    <span className="inline-flex min-w-40 items-center gap-2 font-semibold">
+    <span className="inline-flex min-w-40 flex-wrap items-center gap-x-2 font-semibold">
       {/* Shape and words carry the meaning too, not only the colour. */}
       <span
         aria-hidden
         className={`size-2.5 rotate-45 border-2 ${status?.open ? 'border-accent-ink bg-accent-ink' : 'border-line-strong'}`}
       />
-      {status ? status.label : <span className="text-muted">Checking hours</span>}
+      <span className={`whitespace-nowrap ${status ? '' : 'text-muted'}`}>
+        {status ? status.label : 'Checking hours'}
+      </span>
       {isDemo && <DemoTag />}
     </span>
   )

@@ -25,17 +25,23 @@ export default function RigScene({ progress }: SceneProps) {
     const span = scrollState.chapters.find(({ id }) => id === 'c5')
     const { y, viewport, pointerSeen } = scrollState
     const { width, height } = viewport
+    // The PC and its names use the part of the screen that no address bar covers.
+    const { free } = viewport
     // Above 0 while the chapter comes in from below, and while it leaves at the top.
     const before = span ? MathUtils.clamp((span.start - y) / height, 0, 1) : 1
     const after = span ? MathUtils.clamp((y - span.end) / height, 0, 1) : 1
     rig.group.visible = !!span?.pinned && before < 1 && after < 1
     if (!rig.group.visible) return
 
-    const unit = 2 * Math.tan(MathUtils.degToRad((camera as PerspectiveCamera).fov) / 2) * camera.position.z
+    const view = 2 * Math.tan(MathUtils.degToRad((camera as PerspectiveCamera).fov) / 2) * camera.position.z
+    const unit = (view * free) / height
     const p = progress() - before * 0.35
     const { open } = rigAt(p)
-    const stage = rigStage(width, height, open, 1 - open)
-    rig.group.position.set(stage.x * unit, (stage.y - before + after) * unit, 0)
+    const text = scrollState.anchors[p < 0.5 ? 'c5-intro' : 'c5-end']
+    const stage = rigStage(width, free, open, 1 - open, text?.fixed ? text.y : undefined)
+    // The middle of that part is a little above the middle of the canvas.
+    const lift = (view - unit) / 2
+    rig.group.position.set(stage.x * unit, stage.y * unit + lift + (after - before) * view, 0)
 
     // The lamp follows the pointer. On touch screens it moves by itself, and in tests it stands still.
     const { uSpot, uSpin, uPower } = rig.uniforms
@@ -44,12 +50,12 @@ export default function RigScene({ progress }: SceneProps) {
     const time = shared.uTime.value
     touch ??= !matchMedia('(any-pointer: fine)').matches
     if (pointerSeen && !touch && !freeze)
-      uSpot.value.set((px * unit * width) / height / 2, (py * unit) / 2, 1)
+      uSpot.value.set((px * view * width) / height / 2, (py * view) / 2, 1)
     else {
       const swing = freeze ? [-0.24, 0.16] : [Math.sin(time * 0.62) * 0.2, Math.cos(time * 0.47) * 0.17]
       uSpot.value.set(
-        (stage.x + swing[0]! * Math.min(1, width / height)) * unit,
-        (stage.y + swing[1]!) * unit,
+        (stage.x + swing[0]! * Math.min(1, width / free)) * unit,
+        (stage.y + swing[1]!) * unit + lift,
         1,
       )
     }

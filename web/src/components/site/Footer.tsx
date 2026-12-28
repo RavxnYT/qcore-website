@@ -12,13 +12,16 @@ import { TransitionLink } from '@/components/nav/TransitionLink'
 export async function Footer() {
   const [branches, social] = await Promise.all([getBranches(), getSocialLinks()])
   return (
-    <footer className="relative border-t pt-16 pb-28">
-      <div className="wrap grid gap-14 lg:grid-cols-[1fr_1.4fr_1fr]">
+    <footer className="relative border-t pt-14 pb-20 lg:pt-16 lg:pb-28">
+      <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.4fr_1fr] lg:gap-14">
         <div className="grid content-start gap-8">
-          <LogoFull className="h-44 w-auto justify-self-start" label="Qcore Billiards & E-Sports Lounge" />
+          <LogoFull
+            className="h-32 w-auto justify-self-start lg:h-44"
+            label="Qcore Billiards & E-Sports Lounge"
+          />
           <SocialButtons links={social} />
         </div>
-        <ul className="grid content-start gap-x-10 gap-y-7 sm:grid-cols-2">
+        <ul className="grid content-start gap-x-5 gap-y-7 min-[24rem]:grid-cols-2 sm:gap-x-10">
           {branches.map((branch) => (
             <li key={branch.slug} className="grid gap-1">
               <TransitionLink
@@ -45,8 +48,10 @@ export async function Footer() {
         </ul>
         <LightingControls />
       </div>
-      <div className="wrap mt-14 flex flex-wrap items-center gap-x-8 gap-y-2 text-muted">
-        <span>© {new Date().getFullYear()} Qcore</span>
+      <div className="wrap mt-12 grid grid-cols-2 items-center gap-x-6 min-[24rem]:grid-cols-3 gap-y-1 text-muted sm:flex sm:flex-wrap sm:gap-x-8 sm:gap-y-2 lg:mt-14">
+        <span className="max-sm:order-last max-sm:col-span-full max-sm:pt-4">
+          © {new Date().getFullYear()} Qcore
+        </span>
         {[
           ...MAIN_LINKS,
           { href: '/book', label: 'Book' },

@@ -11,19 +11,20 @@ export default async function PricingPage() {
   return (
     <>
       <PageIntro title="Choose your class">You pay at the lounge.</PageIntro>
-      <div className="wrap grid gap-20 pb-28">
+      <div className="wrap grid gap-14 pb-16 lg:gap-20 lg:pb-28">
         <ClassCards packages={packages} />
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Price comparison">
-          <table className="w-full min-w-[560px] text-left">
+          {/* Small phones leave out what the cards above already say, so nothing has to be moved sideways. */}
+          <table className="w-full text-left min-[30rem]:min-w-[560px]">
             <caption className="mb-6 text-left text-[clamp(1.8rem,3vw,2.6rem)] leading-none font-extrabold uppercase [font-stretch:118%]">
               Compare
             </caption>
             <thead>
               <tr className="border-b text-muted">
                 <th className="py-3 font-medium">Class</th>
-                <th className="font-medium">Time</th>
-                <th className="font-medium">Includes</th>
-                <th className="text-right font-medium">Price</th>
+                <th className="pe-6 font-medium">Price</th>
+                <th className="font-medium max-[29.99rem]:text-right">Time</th>
+                <th className="font-medium max-[29.99rem]:hidden">Includes</th>
               </tr>
             </thead>
             <tbody>
@@ -32,11 +33,13 @@ export default async function PricingPage() {
                   <th scope="row" className="py-4 pe-6 font-bold">
                     {item.className}
                   </th>
-                  <td className="py-4 pe-6">{formatDuration(item.minutes)}</td>
-                  <td className="py-4 pe-6 text-muted">{item.features.join(', ')}</td>
-                  <td className="py-4 text-right font-bold whitespace-nowrap">
-                    {item.isDemo && <DemoTag />} {formatPrice(item.priceCents)}
+                  <td className="py-4 pe-6 font-bold whitespace-nowrap">
+                    {formatPrice(item.priceCents)} {item.isDemo && <DemoTag />}
                   </td>
+                  <td className="py-4 whitespace-nowrap max-[29.99rem]:text-right min-[30rem]:pe-6">
+                    {formatDuration(item.minutes)}
+                  </td>
+                  <td className="py-4 text-muted max-[29.99rem]:hidden">{item.features.join(', ')}</td>
                 </tr>
               ))}
             </tbody>

@@ -21,6 +21,13 @@ const CHAPTERS = [
     card: `[data-art="${art}"] .branch-frame`,
   })),
   { file: 'c5-rig', id: 'c5', progress: 1 },
+  // Computers travel through the games by scrolling, phones by swiping. See scenes/arena/timeline.ts.
+  ...['sand', 'river', 'magic', 'storm', 'field'].map((art, game) => ({
+    file: `c6-${art}`,
+    id: 'c6',
+    progress: (game * 2 + 0.5) / 9,
+    game,
+  })),
   // The open PC. Names point at its parts, so the places of the parts are saved as well.
   { file: 'c5-parts', id: 'c5', progress: 0.67, points: 'src/motion/rig-still.json' },
 ]
@@ -63,7 +70,7 @@ try {
   ]
   const browser = await chromium.launch({ channel: 'chrome', args })
   let failed = false
-  for (const { file: name, id, progress, card, points } of CHAPTERS.filter(({ file }) =>
+  for (const { file: name, id, progress, card, points, game } of CHAPTERS.filter(({ file }) =>
     file.startsWith(only),
   ))
     await Promise.all(
@@ -78,6 +85,11 @@ try {
           await page.addStyleTag({
             content: 'body > *:not(#stage) { visibility: hidden !important } nextjs-portal { display: none }',
           })
+          if (game !== undefined && width < 1024)
+            await page.evaluate((index) => {
+              const row = document.querySelector('.arena-row')
+              row.scrollTo({ left: index * row.clientWidth, behavior: 'instant' })
+            }, game)
           await page.waitForTimeout(800)
           const file = `public/posters/${name}-${theme}${suffix}.webp`
           // Without the cut corners, because the page cuts them itself.

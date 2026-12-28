@@ -15,7 +15,7 @@ export default async function TournamentsPage() {
       <PageIntro title="Tournaments">
         Bring a team or come alone. Brackets, results and history will live here.
       </PageIntro>
-      <div className="wrap grid gap-24 pb-28">
+      <div className="wrap grid gap-24 pb-16 lg:pb-28">
         {tournaments.map((item) => (
           <TournamentPanel
             key={item.slug}

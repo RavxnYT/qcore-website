@@ -11,6 +11,7 @@ export const SCENE_FOR: Array<{ id: ChapterId; chapters: ChapterId[] }> = [
   { id: 'c3', chapters: ['c3'] },
   { id: 'c4', chapters: ['c4'] },
   { id: 'c5', chapters: ['c5'] },
+  { id: 'c6', chapters: ['c6'] },
   { id: 'c11', chapters: ['c11'] },
 ]
 export const scenesFor = (near: ChapterId[]) =>

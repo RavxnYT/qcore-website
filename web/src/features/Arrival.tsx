@@ -28,6 +28,13 @@ export function Arrival() {
   const shownStop = useRef(0)
 
   useChapterFrame('c2', root, (progress, element) => {
+    // While the section slides in or out, the button would float in the middle of the picture.
+    const skip = element.querySelector<HTMLElement>('.skip-chapter')
+    if (skip)
+      fadeText(
+        skip,
+        progress === null ? 1 : smoothstep(0, 0.012, progress) * (1 - smoothstep(0.97, 1, progress)),
+      )
     let active = -1
     element.querySelectorAll<HTMLElement>('[data-stop]').forEach((stop, i) => {
       const { from, to } = STOPS[i]!
@@ -41,7 +48,9 @@ export function Arrival() {
     if (active >= 0 && active !== shownStop.current) setCurrent((shownStop.current = active))
   })
 
-  usePinnedFocus('c2', root, stopPlace(STOP_PLACES))
+  usePinnedFocus('c2', root, (target) =>
+    target.matches('.skip-chapter') ? 0.03 : stopPlace(STOP_PLACES)(target),
+  )
 
   return (
     <section
@@ -61,7 +70,8 @@ export function Arrival() {
         {CAPTIONS.map(({ still, title, text }, i) => (
           <div key={still} data-stop className="chapter-stop">
             <ChapterStill id={still} />
-            <div className="relative w-full pt-40 pb-14 lg:pb-20 short:pt-20 short:pb-4">
+            {/* data-fit: the text alone decides whether it fits, not the shade behind it. */}
+            <div data-fit={0} className="relative w-full pt-40 pb-14 lg:pb-20 short:pt-20 short:pb-4">
               <div aria-hidden className="caption-shade" />
               <div className="wrap grid justify-items-start gap-5 short:gap-3">
                 <h3 className="text-[clamp(2.1rem,5.2vw,4.75rem)]! leading-[0.95]! uppercase">

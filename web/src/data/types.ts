@@ -37,7 +37,11 @@ export type RigPart = {
   spec: string | null
 }
 
-export type Game = { slug: string; name: string; genre: string; format: string; hue: number }
+/** Drawn environment of a game in C6, see gl/shaders/arena-scenes.ts. Original pictures, no publisher artwork. */
+export const ARENA_ART = ['sand', 'river', 'magic', 'storm', 'field'] as const
+export type ArenaArt = (typeof ARENA_ART)[number]
+
+export type Game = { slug: string; name: string; genre: string; format: string; hue: number; art: ArenaArt }
 
 export type Package = {
   slug: string

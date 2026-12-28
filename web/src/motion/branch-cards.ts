@@ -1,6 +1,6 @@
 import { FOV } from '@/gl/scenes/desk/path'
 import { cardsAt, currentCard, isSeen, poseOf, restOf } from '@/gl/scenes/cards/timeline'
-import { cardCut, cardTap } from './branch-cards-state'
+import { cardCut, cardRoom, cardTap } from './branch-cards-state'
 import { chapterFrame } from './chapter-frame'
 import { pinnedFocus } from './pinned-focus'
 import { glideTo, jumpTo } from './scroll-engine'
@@ -32,9 +32,24 @@ export function startBranchCards(section: HTMLElement) {
     if (i < 0 || !span?.pinned || Math.abs(window.scrollY - span.start) > innerHeight / 2) return
     jumpTo(placeOfCard(i, span))
   }
+  const bar = section.querySelector<HTMLElement>('.branch-bar')
+  let measured: object | undefined
+  /** Where the sign has room. Sizes only change with the screen, so this does not run while scrolling. */
+  const measureRoom = () => {
+    if (measured === scrollState.viewport) return
+    measured = scrollState.viewport
+    cardRoom.at = cards.map((card, i) => {
+      const [text, name] = ['.branch-text', 'h3'].map((part) => card.querySelector<HTMLElement>(part)!)
+      const from = bar ? bar.offsetTop + bar.offsetHeight - (scrollState.anchors[`c4-card-${i}`]?.y ?? 0) : 0
+      const to = text!.offsetTop + name!.offsetTop
+      const full = card.offsetHeight || 1
+      return { middle: (from + to) / 2 / full, height: Math.max(0, to - from) / full }
+    })
+  }
   let opened = false
   const show = (progress: number | null) => {
     if (progress === null) return reset()
+    measureRoom()
     if (!opened) {
       opened = true
       openLinked()

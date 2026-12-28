@@ -47,12 +47,12 @@ export function LightingControls() {
           className="h-11 w-full max-w-80 appearance-none bg-transparent [&::-moz-range-thumb]:h-8 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-text [&::-moz-range-track]:h-3 [&::-moz-range-track]:bg-(image:--rainbow) [&::-webkit-slider-runnable-track]:h-3 [&::-webkit-slider-runnable-track]:bg-(image:--rainbow) [&::-webkit-slider-thumb]:-mt-2.5 [&::-webkit-slider-thumb]:h-8 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:bg-text"
           style={{ '--rainbow': RAINBOW } as React.CSSProperties}
         />
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-2 flex flex-wrap gap-2 min-[24rem]:max-sm:grid min-[24rem]:max-sm:grid-cols-4 min-[24rem]:max-sm:motion-reduce:flex">
           {RGB_MODES.map((value) => (
             <button
               key={value}
               type="button"
-              className={`${chip} ${value === 'static' ? '' : 'motion-reduce:hidden'}`}
+              className={`${chip} min-[24rem]:max-sm:px-1 min-[24rem]:max-sm:text-[0.9375rem] ${value === 'static' ? '' : 'motion-reduce:hidden'}`}
               aria-pressed={mode === value}
               onClick={() => setMode(value)}
             >

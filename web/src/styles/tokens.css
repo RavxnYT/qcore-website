@@ -1,5 +1,7 @@
 /* Design tokens, plan section 4. Colours, timings and layers come only from here. */
 :root {
+  /* Height that the address bar of a phone can cover. 0 on computers. */
+  --bar-room: calc(100lvh - 100svh);
   --core: #38fc38; /* the logo green, never changed by the RGB control */
   --lamp: #ffb14a;
   --on-accent: #060a07;

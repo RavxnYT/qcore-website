@@ -47,12 +47,19 @@ const touch = (a: Box, b: Box) =>
 
 /** From the smallest phone to a very wide screen (M4-03: "labels never overlap from 360 to 2560 px wide"). */
 const SCREENS = [
+  [320, 460],
   [320, 568],
+  [360, 560],
   [360, 640],
+  [375, 553],
+  [390, 664],
+  [412, 730],
   [360, 800],
   [390, 844],
   [430, 932],
+  [667, 320],
   [667, 375],
+  [844, 340],
   [844, 390],
   [768, 1024],
   [820, 1180],

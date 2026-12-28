@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MathUtils, type Mesh, type PerspectiveCamera, type ShaderMaterial, Vector2 } from 'three'
 import { testMode } from '@/lib/test-mode'
-import { cardCut, cardsOnPage, cardTap } from '@/motion/branch-cards-state'
+import { cardCut, cardRoom, cardsOnPage, cardTap } from '@/motion/branch-cards-state'
 import { scrollState } from '@/motion/scroll-state'
 import { preparedScenes } from '../scene-registry'
 import { shared } from '../uniforms'
@@ -99,6 +99,8 @@ export default function CardsScene({ progress }: SceneProps) {
       material.uniforms.uSize!.value.set(box.width, box.height)
       material.uniforms.uCut!.value = cardCut(box.width)
       material.uniforms.uDim!.value = pose.dim
+      const room = cardRoom.at[i]
+      if (room) material.uniforms.uSign!.value.set(0.5 - room.middle, Math.min(0.19, room.height * 0.9))
       const photo = item.photo ? photoOf(item.photo) : null
       material.uniforms.uPhoto!.value = photo?.texture ?? null
       material.uniforms.uPhotoShape!.value = photo?.shape ?? 0

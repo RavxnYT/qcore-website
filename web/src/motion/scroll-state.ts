@@ -18,7 +18,8 @@ export const scrollState = {
   y: 0,
   /** Screen heights per second, smoothed. */
   velocity: 0,
-  viewport: { width: 1, height: 1 },
+  /** Size of the canvas. `free` is the part of the height that the address bar of a phone never covers. */
+  viewport: { width: 1, height: 1, free: 1 },
   /** -1 to 1, y up. */
   pointer: { x: 0, y: 0 },
   /** False until a pointer has moved, so touch screens have no invisible pointer in the middle. */

@@ -45,7 +45,7 @@ void main() {
   if (uPhotoShape > 0.0) {
     vec2 fit = vec2(min(1.0, aspect / uPhotoShape), min(1.0, uPhotoShape / aspect));
     color = texture2D(uPhoto, (uv - 0.5) * fit + 0.5).rgb;
-  } else color = branchArt((uv - 0.5) * vec2(aspect, 1.0), aspect, uSize.y);
+  } else color = branchArt((uv - 0.5) * vec2(aspect, 1.0), aspect);
 
   /* At night only the bright side of a wave shows, by day also its shadow. */
   color += mix(max(water.z, 0.0) * (uBrand * 0.1 + 0.06), vec3(water.z * 0.4), uTheme);
