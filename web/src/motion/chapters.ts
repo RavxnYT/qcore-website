@@ -107,7 +107,8 @@ export const CHAPTERS: readonly Chapter[] = [
     id: 'c11',
     title: 'The Exit',
     hudLabel: 'Exit',
-    lengthVh: { desktop: 150, mobile: 120 },
+    // Longer than planned: a text in front of the Q, the flight, and time at the desk.
+    lengthVh: { desktop: 380, mobile: 320 },
     background: { night: '#060a07', day: '#eef4ec', mood: [0, 0] },
     ready: true,
   },

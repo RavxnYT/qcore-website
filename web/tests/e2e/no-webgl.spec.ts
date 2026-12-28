@@ -9,7 +9,7 @@ test('choosing High without WebGL keeps the page, on this and on the next pages'
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('data-quality', 'off')
-  await expect(page.locator('[data-still]')).toHaveCount(19)
+  await expect(page.locator('[data-still]')).toHaveCount(20)
   for (const level of ['high', 'low', 'auto']) {
     await page.getByRole('button', { name: 'Open menu' }).click()
     const menu = page.getByRole('dialog', { name: 'Menu' })

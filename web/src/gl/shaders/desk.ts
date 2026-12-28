@@ -2,6 +2,7 @@ import { SCREEN } from '../scenes/desk/path'
 import { HEXAGON, NOISE } from './common'
 import { COVER_FIT } from './s02-screen'
 import { LED } from './s07-led'
+import { WALLPAPER } from './wallpaper'
 
 const f = (value: number) => value.toFixed(4)
 const SCREEN_GLSL = /* glsl */ `
@@ -76,12 +77,16 @@ ${LED}
 ${NOISE}
 ${SCREEN_GLSL}
 ${COVER_FIT}
-${HEXAGON}
 uniform sampler2D uPicture;
 uniform vec2 uResolution;
 uniform vec3 uBackground, uLogoAt;
 uniform float uTheme, uOn, uShape, uFloating, uLogoSize;
 varying vec3 vWorld;
+#ifdef EXIT
+${WALLPAPER}
+#else
+${HEXAGON}
+#endif
 
 float shade(vec2 p, vec2 center, vec2 halfSize, float reach) {
   return exp(-max(boxDistance(p - center, halfSize), 0.0) / reach);
@@ -112,7 +117,12 @@ void main() {
       vec3 picture = vec3(0.0);
       for (int i = 0; i < 5; i++) {
         float turn = float(i) * 1.2566 + hash(gl_FragCoord.xy) * 1.2;
-        picture += texture2D(uPicture, clamp(uv + vec2(cos(turn), sin(turn)) * blur * vec2(0.5, 1.1), 0.01, 0.99)).rgb;
+        vec2 at = clamp(uv + vec2(cos(turn), sin(turn)) * blur * vec2(0.5, 1.1), 0.01, 0.99);
+        #ifdef EXIT
+        picture += wallpaper(at);
+        #else
+        picture += texture2D(uPicture, at).rgb;
+        #endif
       }
       vec3 panel = mix(mix(uAccent * 0.012, vec3(0.74, 0.83, 0.75), uTheme), picture / 5.0 * 1.25, uOn);
       seen = mix(seen, panel, cover * 0.95);

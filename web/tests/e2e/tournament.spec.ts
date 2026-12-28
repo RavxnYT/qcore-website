@@ -188,14 +188,20 @@ test('3D that arrives late stands in the same place as 3D that is there at once'
   const shot = async (address: string, width: number, height: number, late: boolean) => {
     const context = await browser.newContext({ viewport: { width, height } })
     const page = await context.newPage()
-    if (late)
+    if (late) {
+      // The fonts come while the still pictures are shown, and then the page is measured again.
+      await page.route('**/*.woff2', async (route) => {
+        await new Promise((done) => setTimeout(done, 2800))
+        await route.continue()
+      })
       await page.route('**/_next/static/chunks/*.js', async (route) => {
         const response = await route.fetch()
         const body = await response.text()
         // Longer than the time after which the still pictures appear.
-        if (body.includes('WebGLRenderer')) await new Promise((done) => setTimeout(done, 3500))
+        if (body.includes('WebGLRenderer')) await new Promise((done) => setTimeout(done, 5000))
         await route.fulfill({ response, body })
       })
+    }
     await page.goto(`/?quality=low&theme=night&freeze=1&${address}`)
     if (late) await expect(page.locator('[data-still="loaded"]').first()).toBeAttached()
     await live(page)
@@ -213,11 +219,8 @@ test('3D that arrives late stands in the same place as 3D that is there at once'
       [390, 664],
       [1280, 800],
     ] as const) {
-      const [soon, late] = [
-        await shot(address, width, height, false),
-        await shot(address, width, height, true),
-      ]
-      const difference = soon.reduce((sum, value, i) => sum + Math.abs(value - late[i]!), 0) / soon.length
-      expect(difference, `${address} ${width}`).toBeLessThan(0.3)
+      const [soon, late] = await Promise.all([false, true].map((slow) => shot(address, width, height, slow)))
+      const difference = soon!.reduce((sum, value, i) => sum + Math.abs(value - late![i]!), 0) / soon!.length
+      expect.soft(difference, `${address} ${width}`).toBeLessThan(0.3)
     }
 })

@@ -13,6 +13,7 @@ const WITH_3D = [
   '**/arena.spec.ts',
   '**/break.spec.ts',
   '**/tournament.spec.ts',
+  '**/exit.spec.ts',
   '**/smooth.spec.ts',
 ]
 

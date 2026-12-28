@@ -32,6 +32,8 @@ const CHAPTERS = [
   { file: 'c7-break', id: 'c7', progress: 0.62, clip: { x: 30, y: 129, width: 1860, height: 1027 } },
   // The trophy with its light. The same picture for every screen, the page fades its edges.
   { file: 'c8-trophy', id: 'c8', progress: 1, card: '[data-gl-anchor="c8-trophy"]', edge: -56, single: true },
+  // The desk at the end, for the same screens as the desk at the beginning.
+  { file: 'c11-desk', id: 'c11', progress: 1 },
   // The open PC. Names point at its parts, so the places of the parts are saved as well.
   { file: 'c5-parts', id: 'c5', progress: 0.67, points: 'src/motion/rig-still.json' },
 ]
@@ -86,7 +88,7 @@ try {
     edge = 40,
   } of CHAPTERS.filter(({ file }) => file.startsWith(only)))
     await Promise.all(
-      SIZES.filter(({ shape }) => !shape || /^c[13]|^c5-rig/.test(name))
+      SIZES.filter(({ shape }) => !shape || /^c[13]-|^c1$|^c5-rig|^c11/.test(name))
         // A part of the picture is the same for every screen.
         .filter(({ suffix }) => (!part && !single) || !suffix)
         .flatMap((size) => ['night', 'day'].map((theme) => ({ ...size, theme })))

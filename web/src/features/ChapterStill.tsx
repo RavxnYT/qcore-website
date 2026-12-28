@@ -9,7 +9,7 @@ import { useLighting } from '@/stores/lighting'
  * A still picture of the 3D scene, for visitors without 3D or with reduced motion.
  * It is only downloaded when it is needed. Made by `pnpm stills`.
  */
-const NEEDS_PIN = ['c5', 'c7', 'c8']
+const NEEDS_PIN = ['c5', 'c7', 'c8', 'c11']
 
 type Props = {
   id:
@@ -25,11 +25,12 @@ type Props = {
     | 'c5-parts'
     | 'c7-break'
     | 'c8-trophy'
+    | 'c11-desk'
   /** Only for the moment in which lost 3D starts again. */
   gapOnly?: boolean
 }
 export function ChapterStill({ id, gapOnly = false }: Props) {
-  const chapter = id.slice(0, 2)
+  const chapter = id.split('-')[0]!
   const off = useStage(
     (state) =>
       state.waiting ||
@@ -42,7 +43,7 @@ export function ChapterStill({ id, gapOnly = false }: Props) {
   const [loaded, setLoaded] = useState(false)
   if (!off || missing) return null
   // Pictures of one object: it has to stay whole, so they are taken for more screen shapes (BUG-027).
-  const hasShape = id === 'c1' || id.startsWith('c3') || id === 'c5-rig'
+  const hasShape = id === 'c1' || id === 'c11-desk' || id.startsWith('c3') || id === 'c5-rig'
   const isCard = id.startsWith('c4')
   // Shown whole, because names point at it (see rig-names.ts).
   const isWhole = id === 'c5-parts'

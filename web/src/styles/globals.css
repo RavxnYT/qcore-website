@@ -1359,6 +1359,37 @@
   height: 9rem;
 }
 
+/* C11: places of the giant Q and of the monitor behind it. Beside the text on wide screens, above it on others. */
+.exit-mark,
+.exit-desk {
+  position: absolute;
+  inset-inline: 0;
+  top: max(13svh, 5.75rem);
+  height: min(44svh, 100svh - 19rem);
+}
+.exit-desk {
+  top: 5.5rem;
+  height: clamp(8rem, 100svh - 27rem, 46svh);
+}
+/* No room for the hint on low screens. */
+@media (height < 39rem) {
+  .exit-hint {
+    display: none;
+  }
+}
+@media (width >= 64rem) or ((max-height: 30rem) and (min-width: 36rem)) {
+  .exit-mark {
+    inset-inline: 46% 4%;
+    top: 17svh;
+    height: 66svh;
+  }
+  .exit-desk {
+    inset-inline: 42% 4%;
+    top: 14svh;
+    height: 62svh;
+  }
+}
+
 /* C5: names around the open PC. rig-names.ts places them, so that they never cover each other. */
 .rig-title {
   font-size: clamp(2.6rem, 6.2vw, 6.5rem);
