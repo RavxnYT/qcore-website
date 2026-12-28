@@ -1,0 +1,280 @@
+import type Lenis from 'lenis'
+import { lessMotion, onMotionChange } from '@/lib/motion'
+import { testMode } from '@/lib/test-mode'
+import { calmWheel, glideEase, GLIDE_LIMIT, glideSeconds, SOFTNESS, steadyStep } from './calm'
+import { isChapterId } from './chapters'
+import { SceneKeeper } from './keep'
+import { everyFrame } from './loop'
+import { chapterBlend, chaptersNear, scrollState, spanOf } from './scroll-state'
+import { cancelWipe, useTransition, wipeTo } from '@/gl/transitions/director'
+import { returnFocus, rememberLink } from './back-focus'
+import { useStage } from '@/stores/stage'
+
+let lenis: Lenis | null = null
+type Frame = (time: number, delta: number) => void
+const listeners = new Set<Frame>()
+
+/** Runs in every frame, after the scroll position is final. The 3D canvas draws from here. */
+export function onFrame(listener: Frame) {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
+}
+
+const keeper = new SceneKeeper()
+let mouse: MediaQueryList | undefined
+const hasMouse = () => (mouse ??= matchMedia('(any-pointer: fine)')).matches
+/** Phones and weak computers only keep the scenes around the visitor. */
+const hasRoom = (level: string | null) =>
+  (level === 'high' || level === 'medium') && !testMode().freeze && hasMouse()
+
+/** Seconds of the current frame. */
+export const clock = { now: 0 }
+let calmTime = 0
+/** The time at which the browser shows this frame. The moment in which this code runs is later and uneven. */
+const frameTime = () => Number(document.timeline?.currentTime ?? performance.now()) / 1000
+
+/** The one clock (plan 13.2): smooth scrolling, then scroll values, then everything that draws. */
+function tick() {
+  const time = frameTime()
+  const delta = Math.max(0.0001, time - clock.now)
+  clock.now = time
+  calmTime += steadyStep(delta) * 1000
+  lenis?.raf(calmTime)
+
+  const y = window.scrollY
+  const speed = (y - scrollState.y) / scrollState.viewport.height / delta
+  // Large jumps such as a page change are not scrolling speed.
+  const target =
+    Math.abs(y - scrollState.y) > scrollState.viewport.height ? 0 : Math.max(-6, Math.min(6, speed))
+  scrollState.velocity += (target - scrollState.velocity) * (1 - Math.exp(-delta * 10))
+  if (y !== scrollState.y) scrollState.lastInput = time
+  scrollState.y = y
+
+  if (!resizing) {
+    const current = chapterBlend(scrollState.chapters, y, scrollState.viewport.height)?.current
+    const span = scrollState.chapters.find(({ id }) => id === current)
+    place = span ? { id: span.id, progress: (y - span.start) / (span.end - span.start) } : null
+  }
+
+  const needed = chaptersNear(scrollState.chapters, y, scrollState.viewport.height)
+  const { near: known, level, live } = useStage.getState()
+  const near = hasRoom(level) ? keeper.update(scrollState.chapters, needed, y, time, live) : needed
+  if (near.length !== known.length || near.some((id, i) => id !== known[i])) useStage.setState({ near })
+
+  for (const listener of listeners) listener(time, delta)
+}
+
+/**
+ * The style sheet decides whether a chapter is pinned. Its height says nothing: without 3D the lounge is
+ * three screens tall too, but as three normal sections.
+ */
+const isPinned = (section: HTMLElement) =>
+  getComputedStyle(section).getPropertyValue('--pinned').trim() === '1'
+
+/** Un-pins chapters whose text is higher than the screen, because its end could never be reached (BUG-010). */
+function checkFit() {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  for (const section of document.querySelectorAll<HTMLElement>('[data-pinned]')) {
+    const stops = [...section.querySelectorAll<HTMLElement>('[data-stop]')]
+    const parts = stops.length ? stops : [...section.querySelectorAll<HTMLElement>('[data-pinned-screen]')]
+    section.toggleAttribute(
+      'data-unpinned',
+      parts.some((part) => {
+        // Parts that wait outside the screen say how much room they need besides their text.
+        const text = part.querySelector<HTMLElement>('[data-fit]')
+        return (
+          (text ? text.offsetHeight + Number(text.dataset.fit) * rem : part.scrollHeight) > innerHeight + 2
+        )
+      }),
+    )
+  }
+}
+
+/** Where the visitor is in the story, remembered so that turning the phone does not lose the place (BUG-012). */
+let place: { id: string; progress: number } | null = null
+let resizing = false
+let resizeTimer: ReturnType<typeof setTimeout> | undefined
+let size = { width: 0, height: 0 }
+
+function onResize() {
+  // On phones the address bar changes the height a little all the time. That is not a new layout.
+  if (innerWidth === size.width && Math.abs(innerHeight - size.height) < size.height * 0.25) return
+  resizing = true
+  // Wait until the window has its final size.
+  clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(refresh, 180)
+}
+function returnToPlace() {
+  if (!resizing) return
+  const span = scrollState.chapters.find(({ id }) => id === place?.id)
+  const target = span && place ? Math.round(span.start + (span.end - span.start) * place.progress) : null
+  requestAnimationFrame(() => {
+    if (target !== null && scrollState.y > 0) jumpTo(target)
+    resizing = false
+  })
+}
+
+function measure() {
+  checkFit()
+  scrollState.viewport = { width: innerWidth, height: innerHeight }
+  size = { width: innerWidth, height: innerHeight }
+  scrollState.measured = true
+  scrollState.chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')].flatMap((element) => {
+    const id = element.dataset.chapter ?? null
+    if (!isChapterId(id)) return []
+    const box = element.getBoundingClientRect()
+    const pinned = isPinned(element)
+    return [spanOf(id, box.top + window.scrollY, box.height, innerHeight, pinned)]
+  })
+  returnToPlace()
+  scrollState.anchors = Object.fromEntries(
+    [...document.querySelectorAll<HTMLElement>('[data-gl-anchor]')].map((element) => {
+      const box = element.getBoundingClientRect()
+      // Inside a pinned screen the box does not move while scrolling, so it is measured from that screen.
+      const section = element.closest<HTMLElement>('[data-pinned]')
+      const pinnedScreen = section && isPinned(section) ? element.closest('[data-pinned-screen]') : null
+      const top = pinnedScreen ? box.top - pinnedScreen.getBoundingClientRect().top : box.top + window.scrollY
+      return [
+        element.dataset.glAnchor,
+        { x: box.left, y: top, width: box.width, height: box.height, fixed: !!pinnedScreen },
+      ]
+    }),
+  )
+}
+
+/** Moves without animation, used by page changes and test mode. */
+export function jumpTo(y: number) {
+  window.scrollTo(0, y)
+  lenis?.scrollTo(y, { immediate: true, force: true })
+  scrollState.y = window.scrollY
+  scrollState.velocity = 0
+}
+
+/** Moves gently, for links to a place on the same page. */
+export function glideTo(y: number) {
+  const screens = (y - window.scrollY) / innerHeight
+  // While a wipe is running, a second link changes where it goes.
+  const wiping = useTransition.getState().phase === 'covering'
+  if (lenis && (wiping || Math.abs(screens) > GLIDE_LIMIT)) wipeTo(() => jumpTo(y))
+  else if (lenis) lenis.scrollTo(y, { duration: glideSeconds(screens), easing: glideEase })
+  else window.scrollTo({ top: y, behavior: testMode().freeze || lessMotion() ? 'instant' : 'smooth' })
+}
+
+/** Test mode: shows a chapter at an exact progress. */
+export function jumpToChapter(section: HTMLElement, progress: number) {
+  const box = section.getBoundingClientRect()
+  const pinned = isPinned(section)
+  const span = spanOf('c1', box.top + window.scrollY, box.height, innerHeight, pinned)
+  jumpTo(Math.round(span.start + (span.end - span.start) * progress))
+}
+
+/** Call after the page content changed. */
+export function refresh() {
+  // Measures the new page height. lenis.resize() would also end the movement that is going on.
+  lenis?.dimensions.resize()
+  measure()
+}
+
+/** Links to a chapter. Without smooth scrolling the browser jumps by itself. */
+function onLink(event: MouseEvent) {
+  if (!lenis || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey)
+    return
+  const link = event.target instanceof Element ? event.target.closest('a') : null
+  const target = link?.hash && link.pathname === location.pathname ? document.querySelector(link.hash) : null
+  if (!(target instanceof HTMLElement) || !target.matches('[data-chapter]')) return
+  event.preventDefault()
+  // Another page is already on its way.
+  if (useTransition.getState().phase === 'navigating') return
+  rememberLink(link!)
+  history.pushState(null, '', link!.hash)
+  glideTo(Math.round(target.getBoundingClientRect().top + window.scrollY))
+  // The Tab key goes on from here.
+  target.tabIndex = -1
+  target.focus({ preventScroll: true })
+}
+
+/** Back and forward between places on this page. The browser moves the page, the focus has to follow (BUG-035). */
+function onHistory() {
+  cancelWipe()
+  returnFocus()
+}
+
+/** True above something that can be moved sideways, for example a wide table on a small screen. */
+function movesSideways(target: EventTarget | null) {
+  for (let node = target instanceof Element ? target : null; node; node = node.parentElement)
+    if (node.scrollWidth > node.clientWidth && /auto|scroll/.test(getComputedStyle(node).overflowX))
+      return true
+  return false
+}
+
+/** Wheel and trackpad: keeps the speed calm (see calm.ts). */
+function onWheel(data: { deltaX: number; deltaY: number; event: Event }) {
+  const { event } = data
+  if (!lenis || event.type !== 'wheel' || (event as WheelEvent).ctrlKey) return true
+  if (event.target instanceof Element && event.target.closest('dialog')) return true
+  // Sideways is not page scrolling. The browser moves the table under the pointer (BUG-034).
+  if (!data.deltaY) return true
+  if (Math.abs(data.deltaX) > Math.abs(data.deltaY) && movesSideways(event.target)) return false
+  data.deltaY = calmWheel(data.deltaY, lenis.targetScroll - lenis.animatedScroll, innerHeight)
+  if (data.deltaY) return true
+  // Nothing left to add. Without this the browser would scroll by itself.
+  if (event.cancelable) event.preventDefault()
+  return false
+}
+
+let running = false
+/** Starts the clock once and returns a function that stops it. */
+export function startScroll() {
+  if (running) return () => {}
+  running = true
+  // Smooth wheel scrolling belongs to the 3D scenes. It loads after them, and only for a mouse: touch screens scroll
+  // by themselves, and a page without 3D is best left alone. Both wishes can change while the page is open.
+  let SmoothScroll: typeof Lenis | undefined
+  const smooth = () => {
+    lenis?.destroy()
+    lenis = null
+    if (!running || testMode().freeze || lessMotion() || !useStage.getState().live) return
+    if (!hasMouse()) return
+    if (!SmoothScroll)
+      return void import('lenis').then((loaded) => {
+        SmoothScroll = loaded.default
+        smooth()
+      })
+    lenis = new SmoothScroll({
+      autoRaf: false,
+      lerp: SOFTNESS,
+      virtualScroll: onWheel,
+      prevent: (node) => node.closest('dialog') !== null,
+    })
+  }
+  smooth()
+  const stopMotion = onMotionChange(smooth)
+  const stopStage = useStage.subscribe((state) => state.live, smooth)
+  addEventListener('resize', onResize)
+  addEventListener('click', onLink)
+  addEventListener('popstate', onHistory)
+  const pointer = (event: PointerEvent) => {
+    scrollState.pointer = {
+      x: (event.clientX / innerWidth) * 2 - 1,
+      y: 1 - (event.clientY / innerHeight) * 2,
+    }
+    scrollState.pointerSeen = true
+    scrollState.lastInput = clock.now
+  }
+  measure()
+  void document.fonts.ready.then(refresh)
+  addEventListener('pointermove', pointer, { passive: true })
+  const stopClock = everyFrame(tick)
+  return () => {
+    running = false
+    stopClock()
+    removeEventListener('pointermove', pointer)
+    removeEventListener('resize', onResize)
+    removeEventListener('click', onLink)
+    removeEventListener('popstate', onHistory)
+    stopMotion()
+    stopStage()
+    lenis?.destroy()
+    lenis = null
+  }
+}
