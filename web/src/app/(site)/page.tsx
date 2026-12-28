@@ -11,7 +11,7 @@ import { Hero } from '@/features/Hero'
 import { ClassCards } from '@/features/packages'
 import { Rig } from '@/features/Rig'
 import { Shapes } from '@/features/Shapes'
-import { TournamentPanel } from '@/features/tournaments'
+import { TournamentChapter } from '@/features/TournamentChapter'
 
 export const revalidate = 3600
 
@@ -23,7 +23,6 @@ export default async function HomePage() {
     getTournaments(),
     getRigParts(),
   ])
-  const next = tournaments[0]
   return (
     <>
       <Hud />
@@ -40,19 +39,17 @@ export default async function HomePage() {
 
       <Break />
 
-      {next && (
-        <section id="c8" data-chapter="c8" className="wrap py-16 lg:py-28">
-          {/* Beside the bracket, not above it: the lines of light from C7 wait there while this comes in. */}
-          <h2 className="mb-8 lg:mb-12 lg:max-w-[calc(50%-1.5rem)] lg:text-[clamp(2.4rem,4vw,4.5rem)]!">
-            Next tournament
-          </h2>
-          <TournamentPanel
-            tournament={next}
-            branch={branches.find((b) => b.slug === next.branchSlug)}
-            game={games.find((g) => g.slug === next.gameSlug)}
-          />
-        </section>
-      )}
+      <TournamentChapter
+        events={tournaments.map((event) => {
+          const branch = branches.find(({ slug }) => slug === event.branchSlug)
+          return {
+            ...event,
+            gameName: games.find(({ slug }) => slug === event.gameSlug)?.name ?? 'Billiards',
+            branch: branch ? { name: branch.name, phone: branch.phone, mapsUrl: branch.mapsUrl } : null,
+          }
+        })}
+        contact={{ name: branches[0]!.name, phone: branches[0]!.phone }}
+      />
 
       <section id="c9" data-chapter="c9" className="wrap py-16 lg:py-28">
         <h2 className="mb-8 lg:mb-12">Choose your class</h2>

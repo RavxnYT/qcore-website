@@ -82,8 +82,9 @@ export const CHAPTERS: readonly Chapter[] = [
     id: 'c8',
     title: 'The Tournament',
     hudLabel: 'Tournament',
-    lengthVh: { desktop: 400, mobile: 260 },
-    background: { night: '#04100a', day: '#e4f2e7', mood: [0, 0] },
+    lengthVh: { desktop: 440, mobile: 340 },
+    // The lamp above the trophy warms the green light of the bracket.
+    background: { night: '#04100a', day: '#e4f2e7', mood: [0, 0.8], glow: 0.7 },
     ready: true,
   },
   {

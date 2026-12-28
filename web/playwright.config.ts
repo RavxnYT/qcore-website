@@ -12,6 +12,7 @@ const WITH_3D = [
   '**/phone.spec.ts',
   '**/arena.spec.ts',
   '**/break.spec.ts',
+  '**/tournament.spec.ts',
   '**/smooth.spec.ts',
 ]
 

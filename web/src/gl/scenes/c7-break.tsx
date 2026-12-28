@@ -101,7 +101,9 @@ export default function BreakScene({ progress, quality }: SceneProps) {
     const box = anchors['c7-bracket']
     const next = width >= 1024 ? anchors['c8-bracket'] : undefined
     const waits = !!(span?.pinned && box && next)
-    const distance = waits ? next.y - y - box.y : 0
+    // Inside a pinned chapter a place is measured from its screen.
+    const following = scrollState.chapters.find(({ id }) => id === 'c8')
+    const distance = waits ? next.y + (next.fixed ? (following?.top ?? 0) : 0) - y - box.y : 0
     root.visible = !!span?.pinned && !!box && before < 1 && (waits ? distance > 0 : after < height)
     bracketLines(waits ? (distance > 0 ? 'wait' : 'here') : null)
     if (!root.visible || !box) return

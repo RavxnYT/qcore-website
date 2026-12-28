@@ -48,17 +48,19 @@ export const smallPicture = (samples: number) =>
  *
  * `chapters`: every child of the scene is a chapter that is drawn without the others. The number of lamps is part of
  * a program, so each chapter has to be prepared with its own lamps only.
+ *
+ * `onBuilt` is called when the programs exist, before anything was drawn.
  */
 export async function warmUp(
   gl: WebGLRenderer,
   scene: Object3D,
   camera: Camera,
   target: WebGLRenderTarget | null,
-  { chapters = false } = {},
+  { chapters = false, onBuilt = () => {} } = {},
 ) {
   const task = { scene }
   running.add(task)
-  await prepare(gl, scene, camera, target, { chapters })
+  await prepare(gl, scene, camera, target, { chapters, onBuilt })
   running.delete(task)
 }
 /** Preparations that have not ended yet, also while they wait for the graphics driver. */
@@ -70,7 +72,7 @@ async function prepare(
   scene: Object3D,
   camera: Camera,
   target: WebGLRenderTarget | null,
-  { chapters = false } = {},
+  { chapters, onBuilt }: { chapters: boolean; onBuilt: () => void },
 ) {
   const isNew = (group: Object3D) => {
     let result = false
@@ -88,6 +90,7 @@ async function prepare(
       }),
     ),
   )
+  onBuilt()
   // Single objects belong to a scene that prepares them itself.
   if (!isScene(scene) || gone.has(scene)) return
   const objects: Mesh[] = []

@@ -63,6 +63,10 @@ const TEXT_PLACES = {
     ['c7', 0],
     ['c7', 0.95],
   ],
+  tournament: [
+    ['c8', 0.1],
+    ['c8', 0.95],
+  ],
 } as const
 
 test.describe('3D engine', () => {
@@ -261,7 +265,7 @@ test.describe('3D engine', () => {
     expect(engine).toEqual([])
     // A still picture of the scene takes the place of the 3D, and the chapter is one normal screen.
     const stills = page.locator('[data-still]')
-    await expect(stills).toHaveCount(18)
+    await expect(stills).toHaveCount(19)
     for (const still of await stills.all()) {
       await still.scrollIntoViewIfNeeded()
       await expect

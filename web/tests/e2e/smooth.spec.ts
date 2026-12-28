@@ -120,10 +120,10 @@ test('the next scenes are loaded while resting and stay on computers', async ({ 
   await page.goto('/?quality=medium&theme=night')
   await live(page)
   const scenes = () => page.evaluate(() => window.__qcore.scenes().mounted.join())
-  await expect.poll(scenes, { timeout: 20_000 }).toBe('c1,c11,c2,c3,c4,c5,c6,c7')
+  await expect.poll(scenes, { timeout: 20_000 }).toBe('c1,c11,c2,c3,c4,c5,c6,c7,c8')
   await page.evaluate(() => document.getElementById('c9')!.scrollIntoView({ behavior: 'instant' }))
   await page.waitForTimeout(600)
-  expect(await scenes()).toBe('c1,c11,c2,c3,c4,c5,c6,c7')
+  expect(await scenes()).toBe('c1,c11,c2,c3,c4,c5,c6,c7,c8')
   // Another page needs none of them.
   await page.getByRole('link', { name: 'Book', exact: true }).first().click()
   await expect(page).toHaveURL('/book')

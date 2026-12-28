@@ -14,6 +14,13 @@ export function bracketLines(state: 'wait' | 'here' | null) {
   if (!section || state === shown) return
   shown = state
   if (state) section.dataset.lines = state
+  // From now on the lines are complete until C8 lets them run out.
+  if (state)
+    section.querySelectorAll<SVGPathElement>('[data-bracket] path').forEach((line) => {
+      line.setAttribute('pathLength', '1')
+      line.style.strokeDasharray = '1'
+      line.style.strokeDashoffset = '0'
+    })
   else delete section.dataset.lines
 }
 /** The first line colour of that bracket: green for esports, amber for billiards. */

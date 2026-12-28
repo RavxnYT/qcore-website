@@ -9,6 +9,8 @@ export type TestMode = {
   quality: QualityLevel | null
   theme: Theme | null
   rgb: number | null
+  /** Shows the tournament chapter as if one was running now, or as if none was planned. */
+  event: 'live' | 'none' | null
 }
 
 /** Allowed in development and in test builds only. A real production build ignores all of it. */
@@ -23,6 +25,7 @@ export function parseTestMode(search: string, allowed = TEST_MODE_ALLOWED): Test
   const chapter = query.get('chapter')
   const quality = query.get('quality')
   const theme = query.get('theme')
+  const event = query.get('event')
   const number = (key: string) =>
     query.get(key)?.trim() && Number.isFinite(Number(query.get(key))) ? Number(query.get(key)) : null
   return {
@@ -31,6 +34,7 @@ export function parseTestMode(search: string, allowed = TEST_MODE_ALLOWED): Test
     freeze: query.get('freeze') === '1',
     quality: QUALITY_LEVELS.find((level) => level === quality) ?? null,
     theme: theme === 'day' || theme === 'night' ? theme : null,
+    event: event === 'live' || event === 'none' ? event : null,
     rgb: number('rgb') === null ? null : ((Math.round(number('rgb')!) % 360) + 360) % 360,
   }
 }

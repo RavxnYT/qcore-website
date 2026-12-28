@@ -23,6 +23,8 @@ export function DrawPaths({ children, className }: { children: ReactNode; classN
     observer.observe(element)
     const stop = onFrame((_, delta) => {
       if (!close) return
+      // The lines of light from C7 have landed here, and that chapter moves them now (motion/bracket-lines.ts).
+      if (element.closest('[data-lines]')) return void (shown = -1)
       const box = element.getBoundingClientRect()
       if (box.bottom < 0 || box.top > innerHeight * 1.2) return
       // From "the top is 15% above the screen bottom" to "the block is centred".

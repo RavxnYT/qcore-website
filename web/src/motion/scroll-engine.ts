@@ -74,7 +74,13 @@ const isPinned = (section: HTMLElement) =>
 /** Un-pins chapters whose text is higher than the screen, because its end could never be reached (BUG-010). */
 function checkFit() {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
-  for (const section of document.querySelectorAll<HTMLElement>('[data-pinned]')) {
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-pinned]')]
+  // Measured as if every chapter stood still. In the other layout some parts are higher, and none would ever come back.
+  sections.forEach((section) => {
+    section.toggleAttribute('data-measuring', true)
+    section.removeAttribute('data-unpinned')
+  })
+  for (const section of sections) {
     const stops = [...section.querySelectorAll<HTMLElement>('[data-stop]')]
     const parts = stops.length ? stops : [...section.querySelectorAll<HTMLElement>('[data-pinned-screen]')]
     section.toggleAttribute(
@@ -89,6 +95,9 @@ function checkFit() {
       }),
     )
   }
+  sections.forEach((section) => section.toggleAttribute('data-measuring', false))
+  const unpinned = sections.filter((section) => section.matches('[data-unpinned]')).map(({ id }) => id)
+  if (unpinned.join() !== useStage.getState().unpinned.join()) useStage.setState({ unpinned })
 }
 
 /** Where the visitor is in the story, remembered so that turning the phone does not lose the place (BUG-012). */

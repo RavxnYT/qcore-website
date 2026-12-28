@@ -11,6 +11,7 @@ describe('test mode', () => {
         quality: 'high',
         theme: 'night',
         rgb: 110,
+        event: null,
       },
     )
   })
@@ -22,6 +23,7 @@ describe('test mode', () => {
       quality: null,
       theme: null,
       rgb: null,
+      event: null,
     })
   })
   it('does nothing in a real production build', () => {

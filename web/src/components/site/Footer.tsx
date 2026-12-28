@@ -1,71 +1,85 @@
-import { BranchAddress, PhoneNote } from '@/components/site/BranchContact'
-import { toHours } from '@/data/pick'
-import { LogoFull } from '@/components/brand/Logo'
+import { LogoMark, LogoWord } from '@/components/brand/Logo'
 import { MAIN_LINKS } from '@/components/nav/links'
+import { TransitionLink } from '@/components/nav/TransitionLink'
+import { DemoTag } from '@/components/ui/Demo'
 import { getBranches, getSocialLinks } from '@/data'
+import { toHours } from '@/data/pick'
+import type { Branch } from '@/data/types'
 import { telLink } from '@/lib/contact'
-import { LightingControls } from './LightingControls'
+import { FooterSettings } from './FooterSettings'
+import { GraphicsNote, LightStrip, ResetLight, ThemeChoice } from './LightingControls'
 import { OpenStatus } from './OpenStatus'
 import { SocialButtons } from './SocialButtons'
-import { TransitionLink } from '@/components/nav/TransitionLink'
+
+/** One label for the whole line, saying what in it is not confirmed yet. */
+const demoLabel = ({ demo }: Branch) =>
+  demo.includes('phone') || demo.includes('address')
+    ? 'Demo details'
+    : demo.includes('hours')
+      ? 'Demo hours'
+      : null
 
 export async function Footer() {
   const [branches, social] = await Promise.all([getBranches(), getSocialLinks()])
   return (
-    <footer className="relative border-t pt-14 pb-20 lg:pt-16 lg:pb-28">
-      <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.4fr_1fr] lg:gap-14">
-        <div className="grid content-start gap-8">
-          <LogoFull
-            className="h-32 w-auto justify-self-start lg:h-44"
-            label="Qcore Billiards & E-Sports Lounge"
-          />
+    <footer className="site-footer">
+      <LightStrip />
+      <div className="wrap grid gap-x-12 gap-y-6 pt-9 pb-5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:pt-12 xl:gap-x-20">
+        <div className="flex items-center justify-between gap-4 lg:grid lg:content-between lg:justify-items-start">
+          <TransitionLink
+            href="/"
+            aria-label="Qcore Billiards & E-Sports Lounge, home"
+            className="flex min-h-11 min-w-11 items-center gap-3"
+          >
+            <LogoMark className="h-11 lg:h-16" />
+            <LogoWord className="h-5 max-[26rem]:hidden lg:h-8" />
+          </TransitionLink>
           <SocialButtons links={social} />
         </div>
-        <ul className="grid content-start gap-x-5 gap-y-7 min-[24rem]:grid-cols-2 sm:gap-x-10">
-          {branches.map((branch) => (
-            <li key={branch.slug} className="grid gap-1">
-              <TransitionLink
-                href={`/branches/${branch.slug}`}
-                className="inline-flex min-h-11 w-fit items-center text-lg font-bold hover:text-accent-ink"
-              >
-                {branch.name}
-              </TransitionLink>
-              <span className="text-muted">
-                <BranchAddress branch={branch} />
-              </span>
-              <span className="flex flex-wrap items-center gap-2">
-                <a
-                  href={telLink(branch.phone)}
-                  className="inline-flex min-h-11 w-fit items-center hover:text-accent-ink"
-                >
+        <ul className="branch-board" aria-label="Branches">
+          {branches.map((branch) => {
+            const demo = demoLabel(branch)
+            return (
+              <li key={branch.slug}>
+                <TransitionLink href={`/branches/${branch.slug}`} className="text-lg font-bold">
+                  {branch.shortName}
+                </TransitionLink>
+                <span className="board-place truncate text-muted">{branch.address}</span>
+                <a href={telLink(branch.phone)} aria-label={`Call ${branch.name}, ${branch.phoneLabel}`}>
                   {branch.phoneLabel}
                 </a>
-                <PhoneNote branch={branch} />
-              </span>
-              <OpenStatus branch={toHours(branch)} />
-            </li>
-          ))}
+                <span className="board-status">
+                  <OpenStatus branch={toHours(branch)} labelled />
+                </span>
+                <span className="board-demo justify-self-end">{demo && <DemoTag what={demo} />}</span>
+              </li>
+            )
+          })}
         </ul>
-        <LightingControls />
+        <nav aria-label="Footer" className="footer-links">
+          <ul className="flex flex-wrap gap-x-3 font-semibold max-sm:justify-between max-sm:text-[0.9375rem] max-[24rem]:text-sm sm:gap-x-6 lg:grid lg:justify-items-start">
+            {[...MAIN_LINKS, { href: '/book', label: 'Book' }].map(({ href, label }) => (
+              <li key={href}>
+                <TransitionLink href={href}>{label}</TransitionLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
-      <div className="wrap mt-12 grid grid-cols-2 items-center gap-x-6 min-[24rem]:grid-cols-3 gap-y-1 text-muted sm:flex sm:flex-wrap sm:gap-x-8 sm:gap-y-2 lg:mt-14">
-        <span className="max-sm:order-last max-sm:col-span-full max-sm:pt-4">
-          © {new Date().getFullYear()} Qcore
-        </span>
-        {[
-          ...MAIN_LINKS,
-          { href: '/book', label: 'Book' },
-          { href: '/privacy', label: 'Privacy' },
-          { href: '/terms', label: 'Terms' },
-        ].map((link) => (
-          <TransitionLink
-            key={link.href}
-            href={link.href}
-            className="inline-flex min-h-11 min-w-11 items-center hover:text-accent-ink"
-          >
-            {link.label}
-          </TransitionLink>
-        ))}
+      <div className="wrap">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-t py-3 lg:py-4">
+          <div className="flex flex-wrap items-center gap-x-5 lg:order-last">
+            <ThemeChoice hideLabel />
+            <ResetLight />
+            <FooterSettings />
+          </div>
+          <div className="footer-links flex flex-wrap items-center gap-x-6 text-muted">
+            <span>© {new Date().getFullYear()} Qcore</span>
+            <TransitionLink href="/privacy">Privacy</TransitionLink>
+            <TransitionLink href="/terms">Terms</TransitionLink>
+          </div>
+          <GraphicsNote className="w-full text-base lg:order-last" />
+        </div>
       </div>
     </footer>
   )

@@ -9,6 +9,8 @@ import { useLighting } from '@/stores/lighting'
  * A still picture of the 3D scene, for visitors without 3D or with reduced motion.
  * It is only downloaded when it is needed. Made by `pnpm stills`.
  */
+const NEEDS_PIN = ['c5', 'c7', 'c8']
+
 type Props = {
   id:
     | 'c1'
@@ -22,11 +24,19 @@ type Props = {
     | 'c5-rig'
     | 'c5-parts'
     | 'c7-break'
+    | 'c8-trophy'
   /** Only for the moment in which lost 3D starts again. */
   gapOnly?: boolean
 }
 export function ChapterStill({ id, gapOnly = false }: Props) {
-  const off = useStage((state) => state.waiting || (!gapOnly && state.level === 'off'))
+  const chapter = id.slice(0, 2)
+  const off = useStage(
+    (state) =>
+      state.waiting ||
+      (!gapOnly && state.level === 'off') ||
+      // These scenes need a chapter that stands still. With very large type it does not (BUG-010).
+      (NEEDS_PIN.includes(chapter) && state.unpinned.includes(chapter)),
+  )
   const theme = useLighting((state) => state.theme)
   const [missing, setMissing] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -38,7 +48,7 @@ export function ChapterStill({ id, gapOnly = false }: Props) {
   const isWhole = id === 'c5-parts'
   const isScene = id.startsWith('c6')
   // A picture in the text and not behind it, the same one for every screen.
-  const isTable = id === 'c7-break'
+  const isTable = id === 'c7-break' || id === 'c8-trophy'
   return (
     <picture>
       {hasShape && (
@@ -78,7 +88,9 @@ export function ChapterStill({ id, gapOnly = false }: Props) {
         onError={() => setMissing(true)}
         className={
           isTable
-            ? 'break-still'
+            ? id === 'c8-trophy'
+              ? 'trophy-still'
+              : 'break-still'
             : `absolute inset-0 -z-10 size-full object-cover ${isWhole || isScene ? '' : isCard ? 'min-[36rem]:object-[72%_50%]' : 'lg:object-[72%_50%]'}`
         }
       />

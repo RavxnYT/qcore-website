@@ -90,14 +90,14 @@ for (const theme of ['night', 'day'])
     await expect(page.locator('#c8')).toHaveAttribute('data-lines', 'wait')
   })
 
-test('the heading of the tournament never moves over the waiting lines', async ({ page }) => {
+test('the texts of the tournament never move over the waiting lines', async ({ page }) => {
   for (const width of [1024, 1280, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/?quality=low&theme=night&freeze=1&chapter=c8')
     await live(page)
     const [text, box] = await page.evaluate(() => {
       const range = document.createRange()
-      range.selectNodeContents(document.querySelector('#c8 h2')!)
+      range.selectNodeContents(document.querySelector('#c8 .event-now .event-text')!)
       const lines = document.querySelector('[data-gl-anchor="c8-bracket"]')!.getBoundingClientRect()
       return [Math.max(...[...range.getClientRects()].map(({ right }) => right)), lines.left]
     })
@@ -105,9 +105,7 @@ test('the heading of the tournament never moves over the waiting lines', async (
   }
 })
 
-test('on phones the bracket stands between header and text, and the next chapter draws its own', async ({
-  browser,
-}) => {
+test('on phones the bracket stands between header and text, and is not shown twice', async ({ browser }) => {
   for (const [width, height] of [
     [390, 664],
     [360, 560],
@@ -131,8 +129,9 @@ test('on phones the bracket stands between header and text, and the next chapter
     expect(box!.top, `${width}x${height}`).toBeGreaterThanOrEqual(header!.bottom)
     if (width < 600) expect(box!.bottom, `${width}x${height}`).toBeLessThanOrEqual(text!.top)
     else expect(text!.right, `${width}x${height}`).toBeLessThanOrEqual(box!.left)
+    // The next chapter does not repeat it.
     await expect(page.locator('#c8[data-lines]')).toHaveCount(0)
-    await expect(page.locator('#c8 [data-bracket]')).toBeVisible()
+    await expect(page.locator('#c8 [data-bracket]')).toBeHidden()
     await context.close()
   }
 })

@@ -4,12 +4,23 @@ import type { BranchHours } from '@/data/pick'
 import { openStatus } from '@/lib/hours'
 import { useNow } from '@/lib/use-now'
 
-/** Open or closed right now. Demo hours give a demo status, so the label belongs to it and cannot be left out. */
-export function OpenStatus({ branch: { hours, isDemo } }: { branch: BranchHours }) {
+/**
+ * Open or closed right now. Demo hours give a demo status, so the label belongs to it. `labelled` is only for places
+ * that show a Demo label for the whole row.
+ */
+export function OpenStatus({
+  branch: { hours, isDemo },
+  labelled = false,
+}: {
+  branch: BranchHours
+  labelled?: boolean
+}) {
   const now = useNow()
   const status = now && openStatus(hours, now)
   return (
-    <span className="inline-flex min-w-40 flex-wrap items-center gap-x-2 font-semibold">
+    <span
+      className={`inline-flex items-center gap-x-2 font-semibold ${labelled ? '' : 'min-w-40 flex-wrap'}`}
+    >
       {/* Shape and words carry the meaning too, not only the colour. */}
       <span
         aria-hidden
@@ -18,7 +29,7 @@ export function OpenStatus({ branch: { hours, isDemo } }: { branch: BranchHours 
       <span className={`whitespace-nowrap ${status ? '' : 'text-muted'}`}>
         {status ? status.label : 'Checking hours'}
       </span>
-      {isDemo && <DemoTag />}
+      {isDemo && !labelled && <DemoTag />}
     </span>
   )
 }

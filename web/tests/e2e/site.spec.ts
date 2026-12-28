@@ -244,3 +244,25 @@ test('the main content works without JavaScript', async ({ browser }) => {
   expect(await page.locator('#c1').boundingBox()).toMatchObject({ height: page.viewportSize()!.height })
   await context.close()
 })
+
+test('the footer is short, and the settings open in a small window', async ({ page }) => {
+  await open(page, '/pricing')
+  const footer = page.getByRole('contentinfo')
+  const { width, height } = page.viewportSize()!
+  // It used to be 0.9 screens on computers and more than two on phones.
+  expect((await footer.boundingBox())!.height).toBeLessThan(width > 1000 ? height * 0.45 : 780)
+  await expect(footer.getByRole('list', { name: 'Branches' }).getByRole('listitem')).toHaveCount(4)
+  const window = page.getByRole('dialog', { name: 'Display settings' })
+  await expect(window).toBeHidden()
+  await footer.getByRole('button', { name: 'Display settings' }).click()
+  await expect(window).toBeInViewport({ ratio: 1 })
+  await window.getByRole('button', { name: 'wave' }).click()
+  await expect(window.getByRole('button', { name: 'wave' })).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')
+  await expect(window).toBeHidden()
+  await footer.getByRole('button', { name: 'Reset to Qcore green' }).click()
+  await footer.getByRole('button', { name: 'Display settings' }).click()
+  await expect(window.getByRole('button', { name: 'static' })).toHaveAttribute('aria-pressed', 'true')
+  await window.getByRole('button', { name: 'Done' }).click()
+  await expect(window).toBeHidden()
+})

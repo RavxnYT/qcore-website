@@ -18,6 +18,8 @@ type StageState = {
   failed: boolean
   /** The device asks for less motion or less data. Then there is no 3D, whatever was chosen before. */
   blocked: 'motion' | 'data' | null
+  /** Chapters that do not stand still while scrolling, because their text is higher than the screen. */
+  unpinned: string[]
   /** 3D is wanted but not there: it loads very slowly, or the graphics chip was lost. Still pictures fill the gap. */
   waiting: boolean
   /** The 3D picture can be seen. */
@@ -53,6 +55,7 @@ export const useStage = create<StageState>()(
     detected: null,
     level: null,
     near: [],
+    unpinned: [],
     failed: false,
     blocked: null,
     waiting: false,
