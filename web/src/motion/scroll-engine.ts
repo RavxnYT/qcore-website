@@ -268,7 +268,15 @@ export function startScroll() {
   }
   smooth()
   const stopMotion = onMotionChange(smooth)
-  const stopStage = useStage.subscribe((state) => state.live, smooth)
+  const stopStage = useStage.subscribe(
+    (state) => state.live,
+    () => {
+      smooth()
+      // Still pictures have just left or taken the places on the page that 3D objects are lined up with. On a slow
+      // connection the page was measured with them. React needs a moment to change the page.
+      requestAnimationFrame(() => requestAnimationFrame(() => running && refresh()))
+    },
+  )
   addEventListener('resize', onResize)
   addEventListener('click', onLink)
   addEventListener('popstate', onHistory)

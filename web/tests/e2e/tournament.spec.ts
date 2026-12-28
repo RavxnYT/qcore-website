@@ -181,3 +181,43 @@ test('very large type keeps the picture of the table and the trophy', async ({ p
     await expect(page.locator(`#${id} picture`)).toHaveCount(0)
   }
 })
+
+test('3D that arrives late stands in the same place as 3D that is there at once', async ({ browser }) => {
+  test.slow()
+  // Found on the published site: still pictures were on the page when it was measured, and the cup stood behind the text.
+  const shot = async (address: string, width: number, height: number, late: boolean) => {
+    const context = await browser.newContext({ viewport: { width, height } })
+    const page = await context.newPage()
+    if (late)
+      await page.route('**/_next/static/chunks/*.js', async (route) => {
+        const response = await route.fetch()
+        const body = await response.text()
+        // Longer than the time after which the still pictures appear.
+        if (body.includes('WebGLRenderer')) await new Promise((done) => setTimeout(done, 3500))
+        await route.fulfill({ response, body })
+      })
+    await page.goto(`/?quality=low&theme=night&freeze=1&${address}`)
+    if (late) await expect(page.locator('[data-still="loaded"]').first()).toBeAttached()
+    await live(page)
+    await page.waitForTimeout(900)
+    const picture = await sharp(await page.screenshot())
+      .removeAlpha()
+      .resize(96, 96, { fit: 'fill' })
+      .raw()
+      .toBuffer()
+    await context.close()
+    return picture
+  }
+  for (const address of ['chapter=c7&progress=0', 'chapter=c8&progress=1', 'chapter=c5&progress=0.05'])
+    for (const [width, height] of [
+      [390, 664],
+      [1280, 800],
+    ] as const) {
+      const [soon, late] = [
+        await shot(address, width, height, false),
+        await shot(address, width, height, true),
+      ]
+      const difference = soon.reduce((sum, value, i) => sum + Math.abs(value - late[i]!), 0) / soon.length
+      expect(difference, `${address} ${width}`).toBeLessThan(0.3)
+    }
+})
