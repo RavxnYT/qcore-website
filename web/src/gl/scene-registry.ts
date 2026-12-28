@@ -12,6 +12,8 @@ export const SCENE_FOR: Array<{ id: ChapterId; chapters: ChapterId[] }> = [
   { id: 'c4', chapters: ['c4'] },
   { id: 'c5', chapters: ['c5'] },
   { id: 'c6', chapters: ['c6'] },
+  // Its lines of light become the bracket of the tournament chapter.
+  { id: 'c7', chapters: ['c7', 'c8'] },
   { id: 'c11', chapters: ['c11'] },
 ]
 export const scenesFor = (near: ChapterId[]) =>

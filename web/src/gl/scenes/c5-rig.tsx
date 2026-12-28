@@ -6,10 +6,13 @@ import { testMode } from '@/lib/test-mode'
 import { rigPoints } from '@/motion/rig-points'
 import { scrollState } from '@/motion/scroll-state'
 import { shared } from '../uniforms'
-import { createRig } from './rig/model'
+import { createRig, rigStock } from './rig/model'
 import { rigStage } from './rig/stage'
 import { RIG_PARTS, rigAt } from './rig/timeline'
 import type { SceneProps } from './types'
+
+/** Called by the scene manager before the scene is shown for the first time. */
+export const prepare = () => rigStock.prepare()
 
 const point = new Vector3()
 /** Turns of a fan per second, in radians. */

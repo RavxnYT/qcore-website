@@ -28,6 +28,8 @@ const CHAPTERS = [
     progress: (game * 2 + 0.5) / 9,
     game,
   })),
+  // The whole table from above with all trails, cut along its edge. See shotAt in scenes/break/timeline.ts.
+  { file: 'c7-break', id: 'c7', progress: 0.62, clip: { x: 30, y: 129, width: 1860, height: 1027 } },
   // The open PC. Names point at its parts, so the places of the parts are saved as well.
   { file: 'c5-parts', id: 'c5', progress: 0.67, points: 'src/motion/rig-still.json' },
 ]
@@ -70,11 +72,13 @@ try {
   ]
   const browser = await chromium.launch({ channel: 'chrome', args })
   let failed = false
-  for (const { file: name, id, progress, card, points, game } of CHAPTERS.filter(({ file }) =>
+  for (const { file: name, id, progress, card, points, game, clip: part } of CHAPTERS.filter(({ file }) =>
     file.startsWith(only),
   ))
     await Promise.all(
       SIZES.filter(({ shape }) => !shape || /^c[13]|^c5-rig/.test(name))
+        // A part of the picture is the same for every screen.
+        .filter(({ suffix }) => !part || !suffix)
         .flatMap((size) => ['night', 'day'].map((theme) => ({ ...size, theme })))
         .map(async ({ suffix, width, height, density = 1, theme }) => {
           const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: density })
@@ -95,12 +99,14 @@ try {
           // Without the cut corners, because the page cuts them itself.
           const box = card && (await page.locator(card).boundingBox())
           const edge = 40
-          const clip = box && {
-            x: box.x + edge,
-            y: box.y + edge,
-            width: box.width - 2 * edge,
-            height: box.height - 2 * edge,
-          }
+          const clip =
+            part ??
+            (box && {
+              x: box.x + edge,
+              y: box.y + edge,
+              width: box.width - 2 * edge,
+              height: box.height - 2 * edge,
+            })
           const { size } = await sharp(await page.screenshot(clip ? { clip } : {}))
             .webp({ quality: 76, effort: 6 })
             .toFile(file)

@@ -1,22 +1,14 @@
-import {
-  type BufferGeometry,
-  Group,
-  LineSegments,
-  type Material,
-  Mesh,
-  PlaneGeometry,
-  Quaternion,
-  Vector3,
-} from 'three'
+import { Group, LineSegments, type Material, Mesh, PlaneGeometry, Quaternion, Vector3 } from 'three'
 import { matrixOf } from './assembly'
 import { frameGeometry, frontGeometry, glassGeometry, hologramGeometry } from './case-parts'
 import { boardGeometry, coolerGeometry, cpuGeometry, ramGeometry, ssdGeometry } from './core-parts'
 import { floorMaterial, glassMaterial, hologramMaterial, partMaterial, rigUniforms } from './materials'
 import { gpuGeometry, psuGeometry } from './power-parts'
+import { Stock } from '../stock'
 import { RIG, type rigStage } from './stage'
 import { apartOf, lineOf, RIG_PARTS, type RigPartId, rigAt } from './timeline'
 
-const GEOMETRY: Record<RigPartId, () => BufferGeometry> = {
+export const rigStock = new Stock<RigPartId | 'frame' | 'glass' | 'hologram'>({
   case: frontGeometry,
   board: boardGeometry,
   cpu: cpuGeometry,
@@ -25,7 +17,10 @@ const GEOMETRY: Record<RigPartId, () => BufferGeometry> = {
   ram: ramGeometry,
   ssd: ssdGeometry,
   psu: psuGeometry,
-}
+  frame: frameGeometry,
+  glass: glassGeometry,
+  hologram: hologramGeometry,
+})
 const target = new Vector3()
 const home = new Vector3()
 const back = new Quaternion()
@@ -43,11 +38,11 @@ export function createRig() {
   }
   const parts = RIG_PARTS.map((id) => {
     const material = partMaterial(uniforms, matrixOf(RIG[id].home))
-    return { id, material, mesh: add(new Mesh(GEOMETRY[id](), material)) }
+    return { id, material, mesh: add(new Mesh(rigStock.get(id), material)) }
   })
-  const frame = add(new Mesh(frameGeometry(), partMaterial(uniforms, matrixOf({}), { shell: true })))
-  const glass = add(new Mesh(glassGeometry(), glassMaterial(uniforms)), 12)
-  const hologram = add(new LineSegments(hologramGeometry(), hologramMaterial(uniforms)), 11)
+  const frame = add(new Mesh(rigStock.get('frame'), partMaterial(uniforms, matrixOf({}), { shell: true })))
+  const glass = add(new Mesh(rigStock.get('glass'), glassMaterial(uniforms)), 12)
+  const hologram = add(new LineSegments(rigStock.get('hologram'), hologramMaterial(uniforms)), 11)
   const floor = add(new Mesh(new PlaneGeometry(2.9, 2.9), floorMaterial(uniforms)), 5)
   floor.position.y = -0.526
   floor.rotation.x = -Math.PI / 2

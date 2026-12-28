@@ -1,12 +1,12 @@
 import { BILLIARDS, LAMP, PASSAGE, TABLE, TABLES } from '../scenes/lounge/plan'
 import { COLOR, NOISE } from './common'
 
-const f = (value: number) => value.toFixed(3)
+export const f = (value: number) => value.toFixed(3)
 const [x0, , z0] = BILLIARDS.min
 const [x1, top, z1] = BILLIARDS.max
 
 /** Light of the three shades over a table. at is the position on the floor plan relative to the table middle. */
-const LAMPS = /* glsl */ `
+export const LAMPS = /* glsl */ `
 const float LAMP_Y = ${f(LAMP.bottom)};
 float nearestLamp(vec2 at) {
   return length(vec2(at.x - clamp(floor(at.x / ${f(LAMP.spacing)} + 0.5), -1.0, 1.0) * ${f(LAMP.spacing)}, at.y));

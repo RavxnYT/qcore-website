@@ -2,6 +2,7 @@ import { DrawPaths } from '@/components/motion/DrawPaths'
 import { ButtonLink } from '@/components/ui/Button'
 import { DemoTag } from '@/components/ui/Demo'
 import type { Branch, Game, Tournament } from '@/data/types'
+import { BRACKET_BOX, BRACKET_LINES, BRACKET_STROKE } from '@/lib/bracket-lines'
 import { formatBeirut } from '@/lib/beirut'
 import { formatPrice, whatsappLink } from '@/lib/contact'
 
@@ -57,28 +58,17 @@ export function TournamentPanel({ tournament, branch, game }: Props) {
 
 /** Empty bracket lines leading to the prize. Real live brackets come in step M8. */
 function PrizeBracket({ tournament }: { tournament: Tournament }) {
-  const join = (x: number, top: number, bottom: number) =>
-    `M${x} ${top}h40V${(top + bottom) / 2}h44M${x} ${bottom}h40V${(top + bottom) / 2}`
   return (
     <svg
-      viewBox="0 0 560 340"
+      viewBox={`0 0 ${BRACKET_BOX.width} ${BRACKET_BOX.height}`}
+      data-gl-anchor="c8-bracket"
+      data-ink={tournament.discipline === 'billiards' ? 'lamp' : undefined}
       className="w-full"
       role="img"
       aria-label={`${tournament.isDemo ? 'Demo prize' : 'Prize'} pool ${formatPrice(prizeTotal(tournament))}`}
       fill="none"
     >
-      <g stroke="var(--ink)" strokeWidth="3">
-        {[20, 63, 106, 149, 192, 235, 278, 321].map((y) => (
-          <path key={y} data-draw d={`M2 ${y}h62`} />
-        ))}
-        {[20, 106, 192, 278].map((y) => (
-          <path key={y} data-draw d={join(64, y, y + 43)} />
-        ))}
-        {[41.5, 213.5].map((y) => (
-          <path key={y} data-draw d={join(148, y, y + 86)} />
-        ))}
-        <path data-draw d={join(232, 84.5, 256.5)} />
-      </g>
+      <BracketDrawing />
       <g textAnchor="middle" fill="var(--text)" fontFamily="var(--font-archivo)">
         <text x="440" y="180" fontSize="62" fontWeight="800">
           {formatPrice(prizeTotal(tournament))}
@@ -90,3 +80,12 @@ function PrizeBracket({ tournament }: { tournament: Tournament }) {
     </svg>
   )
 }
+
+/** The lines alone, in the units of BRACKET_BOX. */
+export const BracketDrawing = () => (
+  <g data-bracket stroke="var(--ink)" strokeWidth={BRACKET_STROKE}>
+    {BRACKET_LINES.map(({ points }) => (
+      <path key={points.join()} data-draw d={`M${points.map((point) => point.join(' ')).join('L')}`} />
+    ))}
+  </g>
+)

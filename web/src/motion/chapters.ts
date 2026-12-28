@@ -73,9 +73,10 @@ export const CHAPTERS: readonly Chapter[] = [
     id: 'c7',
     title: 'The Break',
     hudLabel: 'Break',
-    lengthVh: { desktop: 220, mobile: 150 },
-    background: { night: '#04100a', day: '#e2f0e6', mood: [1, 1] },
-    ready: false,
+    // Longer than planned: the shot, the picture of light and the bracket each need time to be seen.
+    lengthVh: { desktop: 480, mobile: 380 },
+    background: { night: '#04100a', day: '#e2f0e6', mood: [1, 0], glow: 0.55 },
+    ready: true,
   },
   {
     id: 'c8',

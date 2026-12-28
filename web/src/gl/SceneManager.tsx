@@ -20,14 +20,22 @@ import type { SceneProps } from './scenes/types'
 import { smallPicture, warmUp } from './warm-up'
 
 type SceneComponent = LazyExoticComponent<ComponentType<SceneProps>>
+/** For scenes that build many shapes. They do it in small steps before they are shown, see scenes/stock.ts. */
+const inSteps = (load: () => Promise<{ default: ComponentType<SceneProps>; prepare: () => Promise<void> }>) =>
+  lazy(async () => {
+    const scene = await load()
+    await scene.prepare()
+    return scene
+  })
 /** Each scene is a separate download. */
 const SCENES: Partial<Record<ChapterId, SceneComponent>> = {
   c1: lazy(() => import('./scenes/c1-monitor')),
   c2: lazy(() => import('./scenes/lounge/LoungeScene')),
   c3: lazy(() => import('./scenes/c3-shapes')),
   c4: lazy(() => import('./scenes/c4-cards')),
-  c5: lazy(() => import('./scenes/c5-rig')),
+  c5: inSteps(() => import('./scenes/c5-rig')),
   c6: lazy(() => import('./scenes/c6-arena')),
+  c7: inSteps(() => import('./scenes/c7-break')),
   c11: lazy(() => import('./scenes/c11-exit')),
 }
 const velocity = () => scrollState.velocity

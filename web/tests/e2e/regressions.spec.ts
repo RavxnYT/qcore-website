@@ -11,7 +11,7 @@ const save = (page: Page, level: string) =>
 const stillsOnly = async (page: Page) => {
   await expect(page.locator('html')).toHaveAttribute('data-quality', 'off')
   await expect(page.locator('canvas')).toHaveCount(0)
-  await expect(page.locator('[data-still]')).toHaveCount(17)
+  await expect(page.locator('[data-still]')).toHaveCount(18)
 }
 const progressOf = (page: Page, id: string) =>
   page.evaluate((chapter) => {
@@ -346,7 +346,7 @@ test('BUG-023: the browser console stays clean', async ({ page }) => {
   })
   await page.goto('/?quality=low&theme=night')
   await live(page)
-  for (const id of ['c2', 'c3', 'c8', 'c11', 'c1']) {
+  for (const id of ['c2', 'c3', 'c7', 'c8', 'c11', 'c1']) {
     await page.evaluate((chapter) => document.getElementById(chapter)!.scrollIntoView(), id)
     await page.waitForTimeout(500)
   }

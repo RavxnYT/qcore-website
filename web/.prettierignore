@@ -5,3 +5,4 @@ public
 next-env.d.ts
 playwright-report
 test-results
+src/gl/scenes/break/recording.json

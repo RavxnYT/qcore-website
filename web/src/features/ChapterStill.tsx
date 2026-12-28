@@ -21,6 +21,7 @@ type Props = {
     | `c6-${ArenaArt}`
     | 'c5-rig'
     | 'c5-parts'
+    | 'c7-break'
   /** Only for the moment in which lost 3D starts again. */
   gapOnly?: boolean
 }
@@ -36,6 +37,8 @@ export function ChapterStill({ id, gapOnly = false }: Props) {
   // Shown whole, because names point at it (see rig-names.ts).
   const isWhole = id === 'c5-parts'
   const isScene = id.startsWith('c6')
+  // A picture in the text and not behind it, the same one for every screen.
+  const isTable = id === 'c7-break'
   return (
     <picture>
       {hasShape && (
@@ -54,16 +57,18 @@ export function ChapterStill({ id, gapOnly = false }: Props) {
           />
         </>
       )}
-      <source
-        media={
-          isWhole
-            ? '(max-aspect-ratio: 1)'
-            : isCard
-              ? '(width < 36rem) and (max-aspect-ratio: 1)'
-              : '(width < 64rem) and (max-aspect-ratio: 1)'
-        }
-        srcSet={asset(`/posters/${id}-${theme}-phone.webp`)}
-      />
+      {!isTable && (
+        <source
+          media={
+            isWhole
+              ? '(max-aspect-ratio: 1)'
+              : isCard
+                ? '(width < 36rem) and (max-aspect-ratio: 1)'
+                : '(width < 64rem) and (max-aspect-ratio: 1)'
+          }
+          srcSet={asset(`/posters/${id}-${theme}-phone.webp`)}
+        />
+      )}
       <img
         src={asset(`/posters/${id}-${theme}.webp`)}
         alt=""
@@ -71,7 +76,11 @@ export function ChapterStill({ id, gapOnly = false }: Props) {
         onLoad={() => setLoaded(true)}
         loading={id === 'c1' ? 'eager' : 'lazy'}
         onError={() => setMissing(true)}
-        className={`absolute inset-0 -z-10 size-full object-cover ${isWhole || isScene ? '' : isCard ? 'min-[36rem]:object-[72%_50%]' : 'lg:object-[72%_50%]'}`}
+        className={
+          isTable
+            ? 'break-still'
+            : `absolute inset-0 -z-10 size-full object-cover ${isWhole || isScene ? '' : isCard ? 'min-[36rem]:object-[72%_50%]' : 'lg:object-[72%_50%]'}`
+        }
       />
     </picture>
   )

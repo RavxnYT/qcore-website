@@ -3,6 +3,7 @@ import { Hud } from '@/components/hud/Hud'
 import { ButtonLink } from '@/components/ui/Button'
 import { getBranches, getGames, getPackages, getRigParts, getTournaments } from '@/data'
 import { toHours } from '@/data/pick'
+import { Break } from '@/features/Break'
 import { BranchCards } from '@/features/BranchCards'
 import { Arena } from '@/features/Arena'
 import { Arrival } from '@/features/Arrival'
@@ -37,9 +38,14 @@ export default async function HomePage() {
 
       <Arena games={games} />
 
+      <Break />
+
       {next && (
         <section id="c8" data-chapter="c8" className="wrap py-16 lg:py-28">
-          <h2 className="mb-8 lg:mb-12">Next tournament</h2>
+          {/* Beside the bracket, not above it: the lines of light from C7 wait there while this comes in. */}
+          <h2 className="mb-8 lg:mb-12 lg:max-w-[calc(50%-1.5rem)] lg:text-[clamp(2.4rem,4vw,4.5rem)]!">
+            Next tournament
+          </h2>
           <TournamentPanel
             tournament={next}
             branch={branches.find((b) => b.slug === next.branchSlug)}
