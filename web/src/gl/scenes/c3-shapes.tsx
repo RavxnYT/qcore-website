@@ -35,7 +35,7 @@ import { shapesAt } from './shapes/timeline'
 import type { SceneProps } from './types'
 
 const turned = new Matrix4()
-const LED_VALUES = ['uTime', 'uMode', 'uPointer', 'uAccent', 'uTheme'] as const
+const LED_VALUES = ['uTime', 'uMode', 'uPointer', 'uAccent'] as const
 
 /**
  * The place for the shapes ends above the highest text of the chapter. Shapes with a shorter text below them stand a
@@ -81,7 +81,6 @@ export default function ShapesScene({ progress, quality }: SceneProps) {
           uPushOn: { value: 0 },
           uStrength: { value: 0.86 },
           uBrand: { value: new Color(BRAND_GREEN) },
-          uInk: { value: new Color('#0b1a0e') },
         },
         transparent: true,
         depthWrite: false,
@@ -110,7 +109,6 @@ export default function ShapesScene({ progress, quality }: SceneProps) {
           ...pick(...LED_VALUES),
           uBall: { value: 0 },
           uRoll: { value: 0 },
-          uInk: { value: new Color('#0b1a0e') },
           uEye: { value: new Vector3(0, 0, 1) },
           uTurn: { value: new Matrix3() },
         },
@@ -158,14 +156,11 @@ export default function ShapesScene({ progress, quality }: SceneProps) {
     uniforms.uToBall!.value = at.toBall
     uniforms.uToCrosshair!.value = at.toCrosshair
     uniforms.uRoll!.value = at.roll
-    uniforms.uSize!.value = size * (1.3 / Math.sqrt(count)) * (1 + shared.uTheme.value * 0.6)
+    uniforms.uSize!.value = size * (1.3 / Math.sqrt(count))
     uniforms.uHeight!.value = (height * gl.getPixelRatio()) / (2 * Math.tan(MathUtils.degToRad(fov) / 2))
     uniforms.uPushOn!.value = scrollState.pointerSeen && !testMode().freeze ? 1 : 0
     // The ball needs covering particles, or its far side would shine through. The others add up like light.
-    material.blending =
-      shared.uTheme.value > 0.5 || (at.toBall > 0.5 && at.toCrosshair < 0.5)
-        ? NormalBlending
-        : AdditiveBlending
+    material.blending = at.toBall > 0.5 && at.toCrosshair < 0.5 ? NormalBlending : AdditiveBlending
     light.uniforms.uBall!.value = at.toBall * (1 - at.toCrosshair)
     core.uniforms.uBall!.value = light.uniforms.uBall!.value
     if (coreMesh.current) {

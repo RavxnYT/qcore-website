@@ -37,11 +37,13 @@ describe('chapters file', () => {
   it('has all eleven chapters in order, with readable text on every background', () => {
     expect(CHAPTERS.map((c) => c.id)).toEqual(Array.from({ length: 11 }, (_, i) => `c${i + 1}`))
     expect(READY_CHAPTERS[0]?.id).toBe('c1')
-    for (const { background } of CHAPTERS) {
+    for (const { background } of CHAPTERS)
       for (const ink of ['#f1f6ee', '#9db09f', '#38fc38', '#ffb14a', '#ff5a4f'])
-        expect(contrast(ink, background.night)).toBeGreaterThan(4.5)
-      for (const ink of ['#0b1a0e', '#4a5f4e', '#0a6e12', '#8a4b00', '#b3201a'])
-        expect(contrast(ink, background.day)).toBeGreaterThan(4.5)
-    }
+        expect(contrast(ink, background.color)).toBeGreaterThan(4.5)
+  })
+  it('gives phones as much time as computers, because a finger throws the page further than a wheel', () => {
+    // C6 and C9 are lists on phones: games to swipe through, and prices.
+    for (const { id, lengthVh } of READY_CHAPTERS.filter(({ id }) => id !== 'c6' && id !== 'c9'))
+      expect(lengthVh.mobile, id).toBeGreaterThanOrEqual(lengthVh.desktop * 0.9)
   })
 })

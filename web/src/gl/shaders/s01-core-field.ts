@@ -24,7 +24,7 @@ void main() {
 }`
 
 export const coreFieldFragment = /* glsl */ `
-uniform float uPixelRatio, uTheme, uMood, uGlow;
+uniform float uPixelRatio, uMood, uGlow;
 varying float vDrift;
 uniform vec2 uResolution, uPointer;
 uniform vec3 uAccent, uBackground, uTransition;
@@ -55,15 +55,11 @@ void main() {
 
   vec3 tint = mix(uAccent, LAMP, uMood);
 
-  /* Night adds light. It is limited so that muted text keeps a contrast of 4.5:1 (plan 4.1). */
+  /* The light is limited so that muted text keeps a contrast of 4.5:1 (plan 4.1). */
   vec3 glow = tint * light * 0.055;
   glow *= min(1.0, 0.036 / max(luma(glow), 0.0001));
-  vec3 night = uBackground + glow;
 
-  /* Day tints the paper instead of adding light. */
-  vec3 day = mix(uBackground, uBackground * mix(vec3(1.0), tint, 0.4) + 0.05 * tint, light * 0.42);
-
-  gl_FragColor = vec4(mix(night, day, uTheme), 1.0);
+  gl_FragColor = vec4(uBackground + glow, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`

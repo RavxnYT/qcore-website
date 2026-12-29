@@ -27,7 +27,7 @@ export default function MonitorScene({ progress, quality }: SceneProps) {
   const [place] = useState(() => ({ position: new Vector3(0, 0.4, 0.3), size: 0.5, turn: 0, tilt: 0 }))
 
   const [materials] = useState(() => {
-    const led = pick('uTime', 'uMode', 'uPointer', 'uAccent', 'uTheme')
+    const led = pick('uTime', 'uMode', 'uPointer', 'uAccent')
     const on = { value: 0 }
     const shape = { value: SCREEN.width / SCREEN.height }
     return {

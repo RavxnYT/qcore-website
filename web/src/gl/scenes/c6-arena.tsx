@@ -22,7 +22,7 @@ export default function ArenaScene() {
           fragmentShader: arenaFragment,
           defines: { ART: Math.max(0, ARENA_ART.indexOf(art)) },
           uniforms: {
-            ...pick('uTime', 'uTheme', 'uPointer', 'uAccent', 'uOctaves'),
+            ...pick('uTime', 'uPointer', 'uAccent', 'uOctaves'),
             uView: { value: new Vector2(1, 1) },
             /** Left, top, right and bottom of the chapter on the screen, in pixels. */
             uBox: { value: new Vector4() },

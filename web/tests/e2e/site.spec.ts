@@ -39,15 +39,10 @@ for (const path of PAGES) {
     )
     expect(overflow, 'sideways scrolling').toBeLessThanOrEqual(0)
 
-    for (const theme of ['night', 'day']) {
-      await page.evaluate((value) => void (document.documentElement.dataset.theme = value), theme)
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze()
-      expect(violations.map((v) => `${theme} ${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual(
-        [],
-      )
-    }
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([])
     expect(problems).toEqual([])
   })
 }
@@ -144,31 +139,43 @@ test('social buttons say the link is coming', async ({ page }) => {
   }
 })
 
-test('theme and RGB choices survive a reload without a flash', async ({ page }) => {
+test('the site is always dark, also at noon and for visitors who once chose the light version', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.clock.setFixedTime(new Date('2026-07-01T09:00:00Z'))
+  await page.addInitScript(() => localStorage.setItem('qcore-theme', 'day'))
+  await open(page, '/pricing')
+  const [bg, scheme] = await page.evaluate(() => [
+    getComputedStyle(document.documentElement).getPropertyValue('--bg'),
+    getComputedStyle(document.documentElement).colorScheme,
+  ])
+  expect([bg, scheme]).toEqual(['#060a07', 'dark'])
+  // No switch, neither in the footer nor in the menu.
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(page.getByRole('group', { name: '3D graphics' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^(day|night|light|dark)$/i })).toHaveCount(0)
+})
+
+test('the light colour survives a reload without a flash', async ({ page }) => {
   await open(page, '/')
   const footer = page.getByRole('contentinfo')
-  await footer.getByRole('button', { name: 'day', exact: true }).click()
   await footer.getByLabel('Light colour').fill('300')
   await page.addInitScript(() => {
-    // Records the theme at the moment the body first exists, which is before the first paint.
+    // Records the colour at the moment the body first exists, which is before the first paint.
     new MutationObserver((_, observer) => {
       if (!document.body) return
       observer.disconnect()
-      Object.assign(window, { firstTheme: document.documentElement.dataset.theme })
+      Object.assign(window, { firstColour: document.documentElement.style.getPropertyValue('--accent') })
     }).observe(document, { childList: true, subtree: true })
   })
-  const colour = await page.evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue('--accent-night'),
-  )
+  const colour = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--accent'))
+  const chosen = await colour()
+  expect(chosen).not.toBe('#38fc38')
   await page.reload()
-  expect(await page.evaluate(() => (window as unknown as { firstTheme: string }).firstTheme)).toBe('day')
-  expect(
-    await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent-night')),
-  ).toBe(colour)
+  expect(await page.evaluate(() => (window as unknown as { firstColour: string }).firstColour)).toBe(chosen)
   await footer.getByRole('button', { name: 'Reset to Qcore green' }).click()
-  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--accent-night'))).toBe(
-    '#38fc38',
-  )
+  expect(await colour()).toBe('#38fc38')
 })
 
 test('the menu opens, moves to a page and closes', async ({ page }) => {

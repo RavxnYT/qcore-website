@@ -24,11 +24,11 @@ import type { ActiveQuality } from '../../quality'
 import { pick } from '../../uniforms'
 import { faceGeometry, seeded } from '../mark-geometry'
 import { Many } from '../Many'
-import { placed, useOwned, useThemedMaterial, withAlong } from '../parts'
+import { placed, useOwned, useRoomMaterial, withAlong } from '../parts'
 import { PC_HALL, ROWS, SEAT, seats, SEATS_PER_SIDE } from './plan'
 
 const { deskHeight: H, deskDepth: D } = SEAT
-const LED_VALUES = ['uTime', 'uMode', 'uPointer', 'uAccent', 'uTheme'] as const
+const LED_VALUES = ['uTime', 'uMode', 'uPointer', 'uAccent'] as const
 
 /** Makes boxes with rounded edges. More steps are rounder; only High shows the difference. */
 const boxes =
@@ -85,11 +85,11 @@ const screenPicture = () => {
 type Props = { wake: { value: number }; cameraZ: { value: number }; quality: ActiveQuality }
 export function PcHall({ wake, cameraZ, quality }: Props) {
   const [box] = useState(() => boxes(quality === 'high' ? 2 : 1))
-  const dark = useThemedMaterial('#0b0f0c', '#232b25', { roughness: 0.45, env: 1.5 })
-  const chairSkin = useThemedMaterial('#0d110e', '#2a322c', { roughness: 0.55, env: 1.9 })
-  const stripe = useThemedMaterial('#1c8f22', '#1c8f22', { roughness: 0.5, env: 0.6 })
-  const deskTop = useThemedMaterial('#101511', '#dfe7de', { roughness: 0.35, env: 1.4 })
-  const keys = useThemedMaterial('#0c100d', '#e3eae4', { roughness: 0.6, env: 0.6 })
+  const dark = useRoomMaterial('#0b0f0c', { roughness: 0.45, env: 1.5 })
+  const chairSkin = useRoomMaterial('#0d110e', { roughness: 0.55, env: 1.9 })
+  const stripe = useRoomMaterial('#1c8f22', { roughness: 0.5, env: 0.6 })
+  const deskTop = useRoomMaterial('#101511', { roughness: 0.35, env: 1.4 })
+  const keys = useRoomMaterial('#0c100d', { roughness: 0.6, env: 0.6 })
 
   const room = useOwned(
     () =>

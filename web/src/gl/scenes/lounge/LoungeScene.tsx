@@ -6,7 +6,6 @@ import {
   Color,
   type Group,
   HalfFloatType,
-  type HemisphereLight,
   LinearFilter,
   type Mesh,
   PerspectiveCamera,
@@ -84,7 +83,6 @@ export default function LoungeScene({ quality }: SceneProps) {
   const hallRoom = useRef<Group>(null)
   const pcRoom = useRef<Group>(null)
   const billiardsRoom = useRef<Group>(null)
-  const daylight = useRef<HemisphereLight>(null)
   const lights = useRef<Array<PointLight | null>>([])
   const [alpha] = useState(() => ({ value: 0 }))
   const warm = useRef<string | null>(null)
@@ -110,7 +108,7 @@ export default function LoungeScene({ quality }: SceneProps) {
         fragmentShader: corridorFragment,
         side: BackSide,
         uniforms: {
-          ...pick('uTime', 'uMode', 'uPointer', 'uAccent', 'uTheme', 'uBackground'),
+          ...pick('uTime', 'uMode', 'uPointer', 'uAccent', 'uBackground'),
           uBrand: { value: new Color(BRAND_GREEN) },
           uWalk: walk,
         },
@@ -203,10 +201,8 @@ export default function LoungeScene({ quality }: SceneProps) {
       const [from, to] = LIGHTS[i]!
       light.position.set(...(toLamps < 0.5 ? from : to))
       light.color.copy(shared.uAccent.value).lerp(lampColor, toLamps)
-      light.intensity =
-        Math.abs(toLamps - 0.5) * 2 * (toLamps < 0.5 ? 4.2 * wake.value : 7) * (1 - shared.uTheme.value * 0.4)
+      light.intensity = Math.abs(toLamps - 0.5) * 2 * (toLamps < 0.5 ? 4.2 * wake.value : 7)
     })
-    if (daylight.current) daylight.current.intensity = shared.uTheme.value * 1.5
     gl.setRenderTarget(target)
     gl.clear()
     gl.render(world, camera)
@@ -223,7 +219,6 @@ export default function LoungeScene({ quality }: SceneProps) {
           {LIGHTS.map((_, i) => (
             <pointLight key={i} ref={(light) => void (lights.current[i] = light)} distance={9} decay={1.7} />
           ))}
-          <hemisphereLight ref={daylight} args={['#f4faff', '#c9d6c8', 0]} />
           <group ref={hallRoom}>
             <mesh material={hall} position={[0, CORRIDOR.height / 2, CORRIDOR.far + length / 2]}>
               <boxGeometry args={[CORRIDOR.halfWidth * 2, CORRIDOR.height, length]} />

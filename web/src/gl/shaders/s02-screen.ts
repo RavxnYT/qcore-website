@@ -23,7 +23,7 @@ ${LED}
 ${COVER_FIT}
 uniform sampler2D uPicture;
 uniform vec2 uResolution;
-uniform float uPixelRatio, uTheme, uOn, uFit, uShape;
+uniform float uPixelRatio, uOn, uFit, uShape;
 varying vec2 vUv;
 
 void main() {
@@ -46,8 +46,7 @@ void main() {
   float march = p.x + abs(p.y) * 0.62;
   float bars = step(abs(fract(march / 0.09) - 0.5), 0.16) * step(abs(p.y), 0.1) * step(abs(march), 0.135);
   float walk = 0.35 + 0.65 * smoothstep(0.3, 0.0, abs(fract(uTime * 0.6) - (march / 0.27 + 0.5)));
-  /* By day the panel is bright, so the dark logo in front of it stays readable. */
-  vec3 standby = mix(vec3(0.0035, 0.006, 0.004) + uAccent * bars * walk * 0.55, mix(vec3(0.74, 0.83, 0.75), uAccent * 0.8, bars * walk * 0.6), uTheme);
+  vec3 standby = vec3(0.0035, 0.006, 0.004) + uAccent * bars * walk * 0.55;
 
   /* Switching on opens from a bright line in the middle. */
   float open = uOn * 0.52;

@@ -12,13 +12,7 @@ export const PHONES = [
 ] as const
 
 /** The page on such a phone, with the 3D version running. The address bar has slid away. */
-export const openPhone = async (
-  browser: Browser,
-  width: number,
-  height: number,
-  bar: number,
-  query: string,
-) => {
+export const openPhone = async (browser: Browser, width: number, height: number, bar: number, query = '') => {
   const context = await browser.newContext({
     viewport: { width, height: height + bar },
     hasTouch: true,

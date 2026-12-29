@@ -33,7 +33,7 @@ test.describe('loading drawing', () => {
     await page.waitForSelector('html[data-stage="live"]', { state: 'attached' })
     await page.evaluate(() => sessionStorage.clear()) // as if it were the first visit
     await watch(page)
-    await page.goto('/?quality=low&theme=night')
+    await page.goto('/?quality=low')
     // Text and buttons are there from the first moment.
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.locator('#c1').getByRole('link', { name: 'Book a station' })).toBeVisible()

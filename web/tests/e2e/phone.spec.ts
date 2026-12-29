@@ -10,7 +10,7 @@ for (const [name, width, height, bar] of [
 ] as const)
   test(`no chapter flickers between standing still and scrolling (${name})`, async ({ browser }) => {
     // Without freeze, like for visitors: the page measures itself again whenever its height changes.
-    const page = await openPhone(browser, width, height, bar, 'theme=night')
+    const page = await openPhone(browser, width, height, bar)
     for (const size of [100, 120, 150, 200]) {
       await page.evaluate((percent) => {
         document.documentElement.style.fontSize = `${percent}%`
@@ -37,7 +37,7 @@ for (const [name, width, height, bar] of [
   })
 
 test('nothing jumps when the address bar slides away', async ({ browser }) => {
-  const page = await openPhone(browser, 390, 664, 85, 'theme=night&chapter=c4&progress=0.35')
+  const page = await openPhone(browser, 390, 664, 85, 'chapter=c4&progress=0.35')
   await page.waitForSelector('html[data-cards="live"]', { state: 'attached' })
   const read = () =>
     page.evaluate(() => {
@@ -61,7 +61,7 @@ test('nothing jumps when the address bar slides away', async ({ browser }) => {
 test('the sign stands above the branch name, never behind it', async ({ browser }) => {
   test.slow()
   for (const [name, width, height, bar] of PHONES) {
-    const page = await openPhone(browser, width, height, bar, 'theme=night&freeze=1&chapter=c4')
+    const page = await openPhone(browser, width, height, bar, 'freeze=1&chapter=c4')
     await page.waitForSelector('html[data-cards="live"]', { state: 'attached' })
     await page.addStyleTag({
       content: '.no-text .branch-text, .no-text :is(header, .hud) { opacity: 0 !important }',
@@ -92,7 +92,7 @@ test('the sign stands above the branch name, never behind it', async ({ browser 
 })
 
 test('"Skip the tour" is only there during the tour', async ({ browser }) => {
-  const page = await openPhone(browser, 390, 664, 85, 'theme=night')
+  const page = await openPhone(browser, 390, 664, 85)
   const skip = page.getByRole('link', { name: 'Skip the tour' })
   const shown = () => skip.evaluate((link) => Number(getComputedStyle(link).opacity))
   await page.evaluate(() => {

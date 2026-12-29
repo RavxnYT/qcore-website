@@ -54,7 +54,7 @@ export default function ExitScene({ progress }: SceneProps) {
     uOpen: { value: 0 },
   }))
   const [materials] = useState(() => {
-    const led = pick('uTime', 'uMode', 'uPointer', 'uAccent', 'uTheme')
+    const led = pick('uTime', 'uMode', 'uPointer', 'uAccent')
     const picture = { uMark: { value: markTexture() }, uBrand: { value: new Color(BRAND_GREEN) } }
     const on = { value: 1 }
     return {
@@ -89,7 +89,7 @@ export default function ExitScene({ progress }: SceneProps) {
     }
   })
   const [gates] = useState(() => {
-    const led = pick('uTime', 'uMode', 'uPointer', 'uAccent', 'uTheme')
+    const led = pick('uTime', 'uMode', 'uPointer', 'uAccent')
     const opening = { uOpen: values.uOpen, uEye: { value: new Vector2(0, EYE) } }
     return {
       wall: new ShaderMaterial({

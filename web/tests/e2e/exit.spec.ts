@@ -35,7 +35,7 @@ const colour = (image: Buffer) =>
   )
 
 test('the flight through the Q gives the same pictures forwards and backwards', async ({ page }) => {
-  await page.goto('/?quality=low&theme=night&freeze=1&chapter=c11')
+  await page.goto('/?quality=low&freeze=1&chapter=c11')
   await live(page)
   await hidePage(page)
   const places = [0, 0.14, 0.38, 0.46, 0.52, 0.6, 1]
@@ -56,7 +56,7 @@ test('the flight through the Q gives the same pictures forwards and backwards', 
 })
 
 test('the desk at the end has the light colour that the visitor chose', async ({ page }) => {
-  await page.goto('/?quality=low&theme=night&freeze=1&chapter=c11&progress=1')
+  await page.goto('/?quality=low&freeze=1&chapter=c11&progress=1')
   await live(page)
   await hidePage(page)
   const [red, green, blue] = colour(await picture(page))
@@ -76,7 +76,7 @@ test('the desk at the end has the light colour that the visitor chose', async ({
 
 for (const quality of ['low', 'medium'])
   test(`the flight leaves the camera of the other chapters alone (${quality})`, async ({ page }) => {
-    await page.goto(`/?quality=${quality}&theme=night&freeze=1&chapter=c1&progress=0`)
+    await page.goto(`/?quality=${quality}&freeze=1&chapter=c1&progress=0`)
     await live(page)
     await hidePage(page)
     await page.waitForTimeout(800)
@@ -119,7 +119,7 @@ test('texts keep clear of the header, the sign and the monitor', async ({ browse
       isMobile: phone,
     })
     const page = await context.newPage()
-    await page.goto('/?quality=low&theme=night&freeze=1&chapter=c11')
+    await page.goto('/?quality=low&freeze=1&chapter=c11')
     await live(page)
     const name = `${width}x${height}`
     await expect(page.locator('#c11[data-unpinned]'), name).toHaveCount(0)
@@ -148,7 +148,7 @@ test('texts keep clear of the header, the sign and the monitor', async ({ browse
 
 test('without 3D the chapter is the picture of the desk with its text', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/?theme=night')
+  await page.goto('/')
   await page.waitForSelector('html[data-scroll="ready"]', { state: 'attached' })
   await page.locator('#c11').evaluate((section) => section.scrollIntoView({ behavior: 'instant' }))
   await expect(page.locator('#c11 [data-still="loaded"]')).toBeVisible()

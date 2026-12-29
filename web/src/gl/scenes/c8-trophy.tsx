@@ -60,7 +60,7 @@ export default function TrophyScene({ progress, quality }: SceneProps) {
     uPoint: { value: 4 },
   }))
   const [material] = useState(() => {
-    const lit = { ...values, ...pick('uTheme', 'uAccent', 'uTime') }
+    const lit = { ...values, ...pick('uAccent', 'uTime') }
     const metal = (isMirror: number) =>
       new ShaderMaterial({
         vertexShader: trophyVertex,
@@ -139,7 +139,7 @@ export default function TrophyScene({ progress, quality }: SceneProps) {
     values.uMiddle.value.copy(group.position)
     values.uMiddle.value.y += size * 0.5
     values.uPoint.value = Math.max(2, height / 260) * gl.getPixelRatio()
-    beam.current.visible = at.lamp > 0 && shared.uTheme.value < 1
+    beam.current.visible = at.lamp > 0
     if (dust.current) dust.current.visible = beam.current.visible
   })
 

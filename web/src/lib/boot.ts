@@ -1,4 +1,4 @@
-import { BOOT_KEY } from './theme'
+import { BOOT_KEY } from './head-script'
 
 /**
  * C0: the logo draws itself while the 3D engine loads (plan C0). The script in <head> starts it and ends it

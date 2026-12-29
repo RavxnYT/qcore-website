@@ -6,7 +6,6 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  NormalBlending,
   type Points,
   ShaderMaterial,
   Vector2,
@@ -43,7 +42,7 @@ export function LogoParticles({
         vertexShader: particleVertex,
         fragmentShader: particleFragment,
         uniforms: {
-          ...pick('uTime', 'uMode', 'uPointer', 'uAccent', 'uTheme'),
+          ...pick('uTime', 'uMode', 'uPointer', 'uAccent'),
           uPull: { value: 0 },
           uSize: { value: 0.01 },
           uHeight: { value: 1 },
@@ -52,8 +51,9 @@ export function LogoParticles({
           uTarget: { value: new Vector2(SCREEN.width * 0.8, SCREEN.height * 0.8) },
           uScreenAt: { value: new Vector3(SCREEN.x, SCREEN.y, SCREEN.z + 0.002) },
           uBrand: { value: new Color(BRAND_GREEN) },
-          uInk: { value: new Color('#0b1a0e') },
         },
+        // Light adds up.
+        blending: AdditiveBlending,
         transparent: true,
         depthWrite: false,
       }),
@@ -70,13 +70,11 @@ export function LogoParticles({
     const { uPull, uSize, uHeight, uPushOn, uStrength } = material.uniforms
     uPull!.value = amount
     // Fewer particles are drawn larger, so the logo looks equally solid at every level.
-    uSize!.value = place.size * (1.35 / Math.sqrt(count)) * (1 + shared.uTheme.value * 0.7)
+    uSize!.value = place.size * (1.35 / Math.sqrt(count))
     uHeight!.value =
       (scrollState.viewport.height * gl.getPixelRatio()) / (2 * Math.tan((FOV * Math.PI) / 360))
     uPushOn!.value = scrollState.pointerSeen && !testMode().freeze ? 1 : 0
     uStrength!.value = 0.76
-    // Light adds up at night. By day the particles are ink and have to cover the bright wall.
-    material.blending = shared.uTheme.value > 0.5 ? NormalBlending : AdditiveBlending
     target.position.copy(place.position)
     target.scale.setScalar(place.size)
     target.rotation.set(

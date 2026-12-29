@@ -47,12 +47,12 @@ void main() {
     color = texture2D(uPhoto, (uv - 0.5) * fit + 0.5).rgb;
   } else color = branchArt((uv - 0.5) * vec2(aspect, 1.0), aspect);
 
-  /* At night only the bright side of a wave shows, by day also its shadow. */
-  color += mix(max(water.z, 0.0) * (uBrand * 0.1 + 0.06), vec3(water.z * 0.4), uTheme);
+  /* Only the bright side of a wave shows. */
+  color += max(water.z, 0.0) * (uBrand * 0.1 + 0.06);
   /* The edge of a card is a thin strip of the lounge lighting. */
   vec3 led = uMode > 1.5 ? hueTurn(uAccent, uMode < 2.5 ? vUv.x - uTime * 0.125 : uPointer.x * 0.5) : uAccent;
-  color = mix(color, led * mix(0.42, 0.75, uTheme), smoothstep(-1.6 - soft, -1.6, edge) * 0.8);
-  gl_FragColor = vec4(max(color, 0.0) * mix(uDim, mix(1.0, uDim, 0.6), uTheme), alpha);
+  color = mix(color, led * 0.42, smoothstep(-1.6 - soft, -1.6, edge) * 0.8);
+  gl_FragColor = vec4(max(color, 0.0) * uDim, alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`

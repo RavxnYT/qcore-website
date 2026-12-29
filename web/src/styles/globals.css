@@ -248,7 +248,7 @@
   /* LED light that follows the RGB control. Only decoration uses it, never text. */
   .led {
     background: var(--accent);
-    box-shadow: 0 0 calc(18px * var(--glow)) color-mix(in oklab, var(--accent) 70%, transparent);
+    box-shadow: 0 0 18px color-mix(in oklab, var(--accent) 70%, transparent);
   }
   [data-rgb='breathing'] .led,
   [data-rgb='breathing'] .led-glow {
@@ -485,7 +485,7 @@
 .chapter-pinned {
   --pinned: 1; /* read by scroll-engine.ts */
   position: relative;
-  height: calc(var(--length-mobile) * 1lvh);
+  height: calc(var(--length-mobile) * var(--longer, 1) * 1lvh);
 }
 .chapter-screen {
   position: sticky;
@@ -493,6 +493,12 @@
   isolation: isolate;
   min-height: 100lvh;
   overflow: clip;
+}
+/* Held sideways a phone is only half as high, but a finger moves as far as before. */
+@media (max-height: 30rem) and (width < 64rem) {
+  .chapter-pinned:not(#c6) {
+    --longer: 1.5;
+  }
 }
 @media (width >= 64rem) {
   .chapter-pinned {
@@ -944,12 +950,6 @@
   scroll-margin-top: 5.5rem;
 }
 
-/* Pictures that exist for day and night. Hidden ones are not downloaded, because they load lazily. */
-[data-theme='day'] [data-only='night'],
-[data-theme='night'] [data-only='day'] {
-  display: none;
-}
-
 /* C6: the games side by side. A row to swipe through, or moved by motion/arena.ts while scrolling (data-travels). */
 .arena-row {
   position: absolute;
@@ -989,17 +989,6 @@
       color-mix(in oklab, var(--page) 90%, transparent) 12%,
       color-mix(in oklab, var(--page) 58%, transparent) 34%,
       transparent 60%
-    );
-}
-/* By day the pictures are bright themselves, so the dark letters need less help. */
-[data-theme='day'] .arena-row > li::before {
-  background:
-    linear-gradient(180deg, color-mix(in oklab, var(--page) 58%, transparent), transparent 32%),
-    linear-gradient(
-      0deg,
-      color-mix(in oklab, var(--page) 78%, transparent) 10%,
-      color-mix(in oklab, var(--page) 30%, transparent) 36%,
-      transparent 58%
     );
 }
 .arena-title {
@@ -1393,10 +1382,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 7rem;
-  background: linear-gradient(
-    color-mix(in oklab, var(--accent) calc(var(--glow) * 16%), transparent),
-    transparent
-  );
+  background: linear-gradient(color-mix(in oklab, var(--accent) 16%, transparent), transparent);
   pointer-events: none;
 }
 /* The branches as a board: one line each, everything below each other in columns. */

@@ -2,7 +2,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
 import {
-  Color,
   Euler,
   type Group,
   type InstancedMesh,
@@ -32,7 +31,7 @@ import { LINE_OF } from './break/trails'
 import { useOwned } from './parts'
 import type { SceneProps } from './types'
 
-const LAMP_INK = { night: '#ffb14a', day: '#8a4b00' }
+const LAMP_INK = '#ffb14a'
 
 /** Radius of the 8 at the end, in units of the bracket. */
 const WINNER = 34
@@ -46,7 +45,6 @@ const place = new Vector3()
 const turned = new Quaternion()
 const size = new Vector3()
 const matrix = new Matrix4()
-const day = new Color()
 
 /** Called by the scene manager before the scene is shown for the first time. */
 export const prepare = () => breakStock.prepare()
@@ -201,7 +199,7 @@ export default function BreakScene({ progress, quality }: SceneProps) {
     values.uFade.value = 0.75 * show
     const { hue } = useLighting.getState()
     const ink = isLampBracket() ? LAMP_INK : hue === null ? BRAND_ACCENT : accentForHue(hue)
-    values.uInk.value.set(ink.night).lerp(day.set(ink.day), shared.uTheme.value)
+    values.uInk.value.set(ink)
   })
 
   return (

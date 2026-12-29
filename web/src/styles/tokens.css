@@ -10,10 +10,7 @@
   --core: #38fc38; /* the logo green, never changed by the RGB control */
   --lamp: #ffb14a;
   --on-accent: #060a07;
-  /* set by the RGB lighting control */
-  --accent-night: #38fc38;
-  --accent-day: #0a6e12;
-  --accent: var(--accent-night); /* light and fills */
+  --accent: #38fc38; /* light and fills, set by the RGB lighting control */
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
@@ -33,46 +30,18 @@
   --cut: 14px;
 }
 
-:root,
-[data-theme='night'] {
+:root {
   color-scheme: dark;
   --bg: #060a07;
-  --page: var(--chapter-night, var(--bg));
+  --page: var(--chapter, var(--bg));
   --surface: #0e1510;
   --line: #243129;
   --line-strong: #6b7d6e; /* 3:1 or more, for form borders */
   --text: #f1f6ee;
   --text-muted: #9db09f;
-  --accent-ink: var(--accent-night);
+  --accent-ink: var(--accent);
   --core-ink: #38fc38;
   --lamp-ink: #ffb14a;
   --danger-ink: #ff5a4f;
   --logo: #38fc38;
-  --glow: 1;
-}
-
-[data-theme='day'] {
-  color-scheme: light;
-  --bg: #eef4ec;
-  --page: var(--chapter-day, var(--bg));
-  --surface: #ffffff;
-  --line: #c9d6c8;
-  --line-strong: #6f8272;
-  --text: #0b1a0e;
-  --text-muted: #4a5f4e;
-  --accent-ink: var(--accent-day);
-  --core-ink: #0a6e12;
-  --lamp-ink: #8a4b00;
-  --danger-ink: #b3201a;
-  --logo: #0b1a0e;
-  --glow: 0.35;
-}
-
-/* The hexagon pattern is black; night turns it green-white. */
-:root,
-[data-theme='night'] {
-  --hex-filter: invert(1) opacity(0.35);
-}
-[data-theme='day'] {
-  --hex-filter: opacity(0.3);
 }

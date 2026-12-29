@@ -38,7 +38,7 @@ export function Hero({ branches, text }: { branches: BranchHours[]; text: string
         <div
           aria-hidden
           data-poster
-          className="led-glow absolute inset-0 -z-20 opacity-[calc(0.3*var(--glow))] [background:radial-gradient(620px_circle_at_var(--spot-x,72%)_var(--spot-y,45%),var(--accent),transparent_70%)]"
+          className="led-glow absolute inset-0 -z-20 opacity-30 [background:radial-gradient(620px_circle_at_var(--spot-x,72%)_var(--spot-y,45%),var(--accent),transparent_70%)]"
         />
         <ChapterStill id="c1" />
         <div aria-hidden data-leaves className="scrim" />

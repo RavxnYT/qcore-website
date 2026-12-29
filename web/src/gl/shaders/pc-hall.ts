@@ -17,15 +17,13 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
 }`
 
-/** S10: view through a window onto the sea, by day and by night (F40). */
+/** S10: view through a window onto the sea at night. */
 export const WINDOW = /* glsl */ `
-vec3 seaView(vec3 direction, float theme) {
+vec3 seaView(vec3 direction) {
   float height = direction.y / max(length(direction.xz), 0.001);
   float sky = smoothstep(-0.004, 0.004, height);
-  vec3 day = mix(vec3(0.2, 0.5, 0.56) * (0.8 + 0.4 * smoothstep(-0.35, 0.0, height)), mix(vec3(0.86, 0.95, 0.98), vec3(0.42, 0.68, 0.88), smoothstep(0.0, 0.7, height)), sky);
   float glitter = step(0.93, noise(vec2(atan(direction.z, direction.x) * 260.0, height * 420.0)));
-  vec3 night = mix(vec3(0.0022, 0.006, 0.0085) + glitter * vec3(0.006, 0.013, 0.013) * smoothstep(-0.14, -0.01, height), vec3(0.0026, 0.0062, 0.0082) + vec3(0.004, 0.012, 0.012) * exp(-max(height, 0.0) * 6.0), sky);
-  return mix(night, day, theme);
+  return mix(vec3(0.0022, 0.006, 0.0085) + glitter * vec3(0.006, 0.013, 0.013) * smoothstep(-0.14, -0.01, height), vec3(0.0026, 0.0062, 0.0082) + vec3(0.004, 0.012, 0.012) * exp(-max(height, 0.0) * 6.0), sky);
 }`
 
 /** PC hall. Hexagon LED frames on the ceiling, their reflection in the floor, windows on the left. */
@@ -35,7 +33,7 @@ ${NOISE}
 ${HEXAGON}
 ${WINDOW}
 uniform vec3 uBackground;
-uniform float uTheme, uWake;
+uniform float uWake;
 varying vec3 vWorld, vNormal2;
 const float TOP = ${f(top)};
 
@@ -55,7 +53,7 @@ vec3 frames(vec2 p, float blur, float share) {
   /* Far away the line is thinner than a pixel. It is then drawn one pixel wide and darker, so it never breaks up. */
   float px = min(max(length(dFdx(p)), length(dFdy(p))), 0.4);
   float line = smoothstep(0.024 + blur + px, 0.017 - blur * 0.4, d) / (1.0 + blur * 14.0 + px * 22.0);
-  return ledLight(id * 0.5 + p.y * 0.02) * lit * (line * mix(2.2, 1.0, uTheme) + exp(-d / 0.15) * mix(0.13, 0.1, uTheme));
+  return ledLight(id * 0.5 + p.y * 0.02) * lit * (line * 2.2 + exp(-d / 0.15) * 0.13);
 }
 float inside(float v, float from, float to, float soft) { return smoothstep(from - soft, from + soft, v) * smoothstep(to + soft, to - soft, v); }
 
@@ -73,7 +71,7 @@ float windowAt(float z, float y) {
 
 void main() {
   vec3 view = normalize(vWorld - cameraPosition);
-  vec3 wall = mix(uBackground * 0.85 + 0.002, uBackground * 0.8, uTheme);
+  vec3 wall = uBackground * 0.85 + 0.002;
   vec3 color;
 
   if (vNormal2.z < -0.5) {
@@ -87,17 +85,17 @@ void main() {
     vec2 out2 = vec2(max(max(${f(PASSAGE.from)} - vWorld.z, vWorld.z - ${f(PASSAGE.to)}), 0.0), max(vWorld.y - ${f(PASSAGE.height)}, 0.0));
     float d = length(out2);
     color = wall * (0.8 + 0.2 * step(0.012, abs(fract(vWorld.z / 1.2) - 0.5) * 1.2));
-    color += LAMP * (smoothstep(0.05, 0.035, abs(d - 0.06)) * mix(1.5, 0.8, uTheme) + exp(-d / 0.5) * 0.09);
+    color += LAMP * (smoothstep(0.05, 0.035, abs(d - 0.06)) * 1.5 + exp(-d / 0.5) * 0.09);
   } else if (vNormal2.x > 0.5) {
     float pane = windowAt(vWorld.z, vWorld.y);
     color = wall * (0.82 + 0.18 * step(0.012, abs(fract(vWorld.z / 1.2) - 0.5) * 1.2));
     color += ledLight(vWorld.z * 0.06) * exp(-abs(vWorld.y - 0.42) / 0.12) * 0.07;
-    color = mix(color, seaView(view, uTheme), pane);
+    color = mix(color, seaView(view), pane);
   } else if (vNormal2.z > 0.5) {
     /* Far wall: hexagon panels, some of them lit. */
     color = wall * 0.9 + frames(vWorld.xy * 1.5 + vec2(0.4, 0.55), 0.0, 0.46) * 0.8;
   } else if (vNormal2.y < -0.5) {
-    color = mix(uBackground * 0.4, uBackground * 0.95, uTheme) + frames(vWorld.xz, 0.0, 0.5);
+    color = uBackground * 0.4 + frames(vWorld.xz, 0.0, 0.5);
   } else {
     vec2 wave = vec2(noise(vWorld.xz * 3.1), noise(vWorld.zx * 3.1 + 7.0)) - 0.5;
     vec3 ray = reflect(view, normalize(vec3(wave.x * 0.012, 1.0, wave.y * 0.012)));
@@ -107,8 +105,8 @@ void main() {
     vec3 seen = wall * 0.7 + frames(hit.xz, 0.02 + travel * 0.006, 0.5) * onCeiling;
     float mirror = mix(0.16, 0.8, pow(max(1.0 - abs(view.y), 0.0), 4.0));
     float joint = smoothstep(0.0, 0.008, abs(fract(vWorld.x / 1.6) - 0.5) * 1.6) * smoothstep(0.0, 0.008, abs(fract(vWorld.z / 1.6) - 0.5) * 1.6);
-    vec3 base = mix(uBackground * 0.6, uBackground * 0.62, uTheme) * mix(0.6, 1.0, joint);
-    color = mix(base, seen, mirror * mix(1.0, 0.45, uTheme));
+    vec3 base = uBackground * 0.6 * mix(0.6, 1.0, joint);
+    color = mix(base, seen, mirror);
 
     /* Desks darken the floor under them, their screens light it in front. */
     float side = abs(vWorld.x) - ${f(rowFrom)};
@@ -119,24 +117,16 @@ void main() {
       return `dark = max(dark, ${both} * smoothstep(0.75, 0.2, abs(vWorld.z - ${f(z)})));
     glow += ${both} * smoothstep(0.2, 0.7, vWorld.z - ${f(z)}) * exp(-max(vWorld.z - ${f(z + 0.7)}, 0.0) / 0.7);`
     }).join('\n    ')}
-    color *= 1.0 - dark * beside * mix(0.8, 0.4, uTheme);
+    color *= 1.0 - dark * beside * 0.8;
     color += ledLight(vWorld.x * 0.1) * glow * beside * 0.03 * uWake;
     /* Lamp light from the billiards hall comes in through the passage. */
     float door = max(max(${f(PASSAGE.from)} - vWorld.z, vWorld.z - ${f(PASSAGE.to)}), 0.0);
-    color += LAMP * exp(-(${f(x1)} - vWorld.x) / 1.9) * exp(-door * door / 0.9) * mix(0.045, 0.02, uTheme) * (0.7 + 0.3 * joint);
-    /* Sun from the windows falls on the floor by day. */
-    float beam = 0.0;
-    for (int i = 0; i < 3; i++) {
-      float middle = -11.6 - float(i) * 3.6;
-      float along = vWorld.x - ${f(x0)};
-      beam += inside(vWorld.z - along * 0.35, middle - 1.15, middle + 1.15, 0.08) * inside(along, 0.9, 2.9, 0.12);
-    }
-    color += vec3(0.2, 0.18, 0.13) * min(beam, 1.0) * uTheme;
+    color += LAMP * exp(-(${f(x1)} - vWorld.x) / 1.9) * exp(-door * door / 0.9) * 0.045 * (0.7 + 0.3 * joint);
   }
   /* Air. Distant things melt into the background a little. */
   float far = smoothstep(9.0, 22.0, distance(vWorld, cameraPosition));
-  color = mix(color, uBackground, far * mix(0.35, 0.25, uTheme));
-  color *= mix(1.0, mix(uWake, 1.0, 0.25), 1.0 - uTheme);
+  color = mix(color, uBackground, far * 0.35);
+  color *= mix(uWake, 1.0, 0.25);
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -156,10 +146,10 @@ void main() {
 }`
 export const manyLedFragment = /* glsl */ `
 ${LED}
-uniform float uPower, uTheme;
+uniform float uPower;
 varying float vAlong, vLight;
 void main() {
-  gl_FragColor = vec4(ledLight(vAlong) * uPower * vLight * mix(2.0, 1.0, uTheme), 1.0);
+  gl_FragColor = vec4(ledLight(vAlong) * uPower * vLight * 2.0, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -184,7 +174,6 @@ void main() {
 export const screensFragment = /* glsl */ `
 ${LED}
 ${NOISE}
-uniform float uTheme;
 varying vec2 vUv, vSeat;
 varying float vOn;
 
@@ -240,7 +229,7 @@ void main() {
   float lit = step(d, open) * step(0.001, vOn);
   float edge = exp(-abs(d - open) * 40.0) * step(0.001, vOn) * (1.0 - smoothstep(0.85, 1.0, vOn));
   float standby = exp(-length(p - vec2(0.0, 0.0)) * 26.0) * 0.5;
-  vec3 dark = mix(vec3(0.002, 0.0035, 0.0025), vec3(0.03, 0.04, 0.032), uTheme) + uAccent * standby;
+  vec3 dark = vec3(0.002, 0.0035, 0.0025) + uAccent * standby;
   gl_FragColor = vec4(mix(dark, picture * 1.05, lit) + ledLight(0.0) * edge * 1.4, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

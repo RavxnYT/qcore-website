@@ -21,15 +21,12 @@ const BACKGROUNDS = Object.fromEntries(
   CHAPTERS.map(({ id, background }) => [
     id,
     {
-      night: new Color(background.night),
-      day: new Color(background.day),
+      color: new Color(background.color),
       mood: background.mood,
       glow: background.glow ?? 1,
     },
   ]),
 )
-const from = new Color()
-const to = new Color()
 const accent = new Color()
 /** Seconds without scrolling or pointer movement before drawing slows down to save power. */
 const IDLE_AFTER = 30
@@ -56,8 +53,6 @@ export function FrameDriver({ quality, onLive }: { quality: ActiveQuality; onLiv
     let skipped = false
     let shapesLeft = true
     let impatience = 0
-    let theme = useLighting.getState().theme === 'day' ? 1 : 0
-    shared.uTheme.value = theme
     shared.uOctaves.value = QUALITY_SETTINGS[quality].octaves
 
     const stop = onFrame((time, delta) => {
@@ -81,9 +76,7 @@ export function FrameDriver({ quality, onLive }: { quality: ActiveQuality; onLiv
       follow(shared.uPointer.value, 'x', freeze ? 0 : pointer.x, 0.15)
       follow(shared.uPointer.value, 'y', freeze ? 0 : pointer.y, 0.15)
 
-      theme = lighting.theme === 'day' ? 1 : 0
-      follow(shared.uTheme, 'value', theme, 0.35)
-      accent.set(lighting.hue === null ? BRAND_ACCENT.night : accentForHue(lighting.hue).night)
+      accent.set(lighting.hue === null ? BRAND_ACCENT : accentForHue(lighting.hue))
       if (freeze) shared.uAccent.value.copy(accent)
       else easing.dampC(shared.uAccent.value, accent, 0.12, step)
 
@@ -92,9 +85,7 @@ export function FrameDriver({ quality, onLive }: { quality: ActiveQuality; onLiv
       const current = BACKGROUNDS[blend?.current ?? 'c1']!
       const next = BACKGROUNDS[blend?.next ?? blend?.current ?? 'c1']!
       const mix = blend?.mix ?? 0
-      from.lerpColors(current.night, current.day, shared.uTheme.value)
-      to.lerpColors(next.night, next.day, shared.uTheme.value)
-      shared.uBackground.value.lerpColors(from, to, mix)
+      shared.uBackground.value.lerpColors(current.color, next.color, mix)
       const mood =
         current.mood[0] + (current.mood[1] - current.mood[0]) * chapterProgress(blend?.current ?? 'c1')
       shared.uMood.value = mood + (next.mood[0] - mood) * mix

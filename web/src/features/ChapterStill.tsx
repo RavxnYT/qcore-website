@@ -3,7 +3,6 @@ import { useState } from 'react'
 import type { ArenaArt, BranchArt } from '@/data/types'
 import { asset } from '@/lib/base-path'
 import { useStage } from '@/stores/stage'
-import { useLighting } from '@/stores/lighting'
 
 /**
  * A still picture of the 3D scene, for visitors without 3D or with reduced motion.
@@ -38,7 +37,6 @@ export function ChapterStill({ id, gapOnly = false }: Props) {
       // These scenes need a chapter that stands still. With very large type it does not (BUG-010).
       (NEEDS_PIN.includes(chapter) && state.unpinned.includes(chapter)),
   )
-  const theme = useLighting((state) => state.theme)
   const [missing, setMissing] = useState(false)
   const [loaded, setLoaded] = useState(false)
   if (!off || missing) return null
@@ -56,15 +54,15 @@ export function ChapterStill({ id, gapOnly = false }: Props) {
         <>
           <source
             media="(max-height: 30rem) and (min-width: 36rem)"
-            srcSet={asset(`/posters/${id}-${theme}-wide.webp`)}
+            srcSet={asset(`/posters/${id}-wide.webp`)}
           />
           <source
             media="(width < 26rem) and (min-aspect-ratio: 1/2)"
-            srcSet={asset(`/posters/${id}-${theme}-small.webp`)}
+            srcSet={asset(`/posters/${id}-small.webp`)}
           />
           <source
             media="(width < 64rem) and (min-aspect-ratio: 5/8)"
-            srcSet={asset(`/posters/${id}-${theme}-tablet.webp`)}
+            srcSet={asset(`/posters/${id}-tablet.webp`)}
           />
         </>
       )}
@@ -77,11 +75,11 @@ export function ChapterStill({ id, gapOnly = false }: Props) {
                 ? '(width < 36rem) and (max-aspect-ratio: 1)'
                 : '(width < 64rem) and (max-aspect-ratio: 1)'
           }
-          srcSet={asset(`/posters/${id}-${theme}-phone.webp`)}
+          srcSet={asset(`/posters/${id}-phone.webp`)}
         />
       )}
       <img
-        src={asset(`/posters/${id}-${theme}.webp`)}
+        src={asset(`/posters/${id}.webp`)}
         alt=""
         data-still={loaded ? 'loaded' : ''}
         onLoad={() => setLoaded(true)}

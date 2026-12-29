@@ -23,13 +23,12 @@ void main() {
 export const arenaFragment = /* glsl */ `
 uniform vec2 uView, uPointer;
 uniform vec4 uBox;
-uniform float uTime, uTheme, uShift, uLean, uFirst, uLast, uTall;
+uniform float uTime, uShift, uLean, uFirst, uLast, uTall;
 uniform vec3 uAccent;
 uniform int uOctaves;
 varying vec2 vScreen;
 ${NOISE}
 ${COLOR}
-vec3 themed(vec3 night, vec3 day) { return mix(night, day, uTheme); }
 /* Moves a layer less than the picture: far things pass by slowly (F02). depth 1 = on the horizon, 0 = right here. */
 vec2 layer(vec2 p, float depth) {
   return p + vec2((uShift * uView.x / uView.y) * depth * 0.62 - uPointer.x * 0.022 * (1.0 - depth), uPointer.y * 0.008 * (1.0 - depth));
@@ -74,7 +73,7 @@ void main() {
   vec3 color = arena(p, uView.x / height);
   /* A line of light runs along that border while it crosses the screen. */
   float edge = min(left, right);
-  color += themed(uAccent, uAccent * 0.6) * uLean * (exp(-edge / 2.5) + 0.35 * step(edge, 46.0) * step(fract(edge / 15.0), 0.3) * exp(-edge / 22.0));
+  color += uAccent * uLean * (exp(-edge / 2.5) + 0.35 * step(edge, 46.0) * step(fract(edge / 15.0), 0.3) * exp(-edge / 22.0));
 
   /* The first picture rises out of the page and the last one sinks back into it. */
   float above = clamp(uBox.y / height * 5.0, 0.0, 1.0), below = clamp((uView.y - uBox.w) / height * 5.0, 0.0, 1.0);

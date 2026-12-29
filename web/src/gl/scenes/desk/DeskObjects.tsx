@@ -15,7 +15,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { ledFragment, ledVertex } from '../../shaders/s07-led'
 import { pick } from '../../uniforms'
-import { useOwned, useThemedMaterial, withAlong } from '../parts'
+import { useOwned, useRoomMaterial, withAlong } from '../parts'
 import { ledGeometry, toShape, type Point } from '../mark-geometry'
 import { KEY, KEYBOARD, keyboardKeys } from './keyboard'
 import { SCREEN } from './path'
@@ -26,14 +26,14 @@ const useLed = (power: number) =>
       new ShaderMaterial({
         vertexShader: ledVertex,
         fragmentShader: ledFragment,
-        uniforms: { ...pick('uTime', 'uMode', 'uPointer', 'uAccent', 'uTheme'), uPower: { value: power } },
+        uniforms: { ...pick('uTime', 'uMode', 'uPointer', 'uAccent'), uPower: { value: power } },
         side: 2,
       }),
   )
 
 export function Monitor({ children }: { children: React.ReactNode }) {
-  const plastic = useThemedMaterial('#0b0e0c', '#1b211d', { roughness: 0.42, env: 0.7 })
-  const metal = useThemedMaterial('#1a201c', '#3a433d', { roughness: 0.3, metalness: 0.85 })
+  const plastic = useRoomMaterial('#0b0e0c', { roughness: 0.42, env: 0.7 })
+  const metal = useRoomMaterial('#1a201c', { roughness: 0.3, metalness: 0.85 })
   const body = useOwned(
     () => new RoundedBoxGeometry(SCREEN.width + 0.018, SCREEN.height + 0.026, 0.022, 3, 0.006),
   )
@@ -96,8 +96,8 @@ function keyGlow(keys: ReturnType<typeof keyboardKeys>) {
 export function Keyboard() {
   const keys = useMemo(() => keyboardKeys(), [])
   const mesh = useRef<InstancedMesh>(null)
-  const caps = useThemedMaterial('#0d110e', '#e9efeb', { roughness: 0.6, env: 0.6 })
-  const frame = useThemedMaterial('#0a0d0b', '#d5dcd3', { roughness: 0.35, metalness: 0.5, env: 0.8 })
+  const caps = useRoomMaterial('#0d110e', { roughness: 0.6, env: 0.6 })
+  const frame = useRoomMaterial('#0a0d0b', { roughness: 0.35, metalness: 0.5, env: 0.8 })
   const light = useLed(0.36)
   const cap = useOwned(() => new RoundedBoxGeometry(1, 1, 1, 2, 0.14))
   const glow = useOwned(() => keyGlow(keys))
@@ -122,8 +122,8 @@ export function Keyboard() {
 }
 
 export function MouseAndPad() {
-  const pad = useThemedMaterial('#0a0e0b', '#252d27', { roughness: 0.95, env: 0.3 })
-  const shell = useThemedMaterial('#101511', '#eef3ef', { roughness: 0.38, env: 0.9 })
+  const pad = useRoomMaterial('#0a0e0b', { roughness: 0.95, env: 0.3 })
+  const shell = useRoomMaterial('#101511', { roughness: 0.38, env: 0.9 })
   const edge = useLed(0.55)
   const wheel = useLed(0.8)
   const outline: Point[] = [
@@ -156,10 +156,10 @@ export function MouseAndPad() {
 }
 
 export function Tower() {
-  const shell = useThemedMaterial('#0a0e0b', '#e8ede6', { roughness: 0.4, metalness: 0.2 })
-  const dark = useThemedMaterial('#050705', '#20271f', { roughness: 0.25, env: 1.1 })
+  const shell = useRoomMaterial('#0a0e0b', { roughness: 0.4, metalness: 0.2 })
+  const dark = useRoomMaterial('#050705', { roughness: 0.25, env: 1.1 })
   const ring = useLed(0.85)
-  const hub = useThemedMaterial('#111712', '#39423a', { roughness: 0.5 })
+  const hub = useRoomMaterial('#111712', { roughness: 0.5 })
   const box = useOwned(() => new RoundedBoxGeometry(0.22, 0.46, 0.42, 3, 0.008))
   const fan = useOwned(() =>
     withAlong(new RingGeometry(0.056, 0.0605, 64), (_u, _v, x, y) => Math.atan2(y, x) / (Math.PI * 2) + 0.5),

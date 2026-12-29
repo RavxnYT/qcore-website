@@ -62,7 +62,7 @@ export const breakValues = () => ({
 })
 
 export function breakMaterials(values: ReturnType<typeof breakValues>, fields: Texture) {
-  const lit = { ...pick('uTheme'), uEye: values.uEye, uShow: values.uShow, uTop: values.uTop }
+  const lit = { uEye: values.uEye, uShow: values.uShow, uTop: values.uTop }
   return {
     table: new ShaderMaterial({
       vertexShader: tableVertex,
@@ -108,7 +108,7 @@ export function breakMaterials(values: ReturnType<typeof breakValues>, fields: T
       fragmentShader: trailFragment,
       uniforms: {
         ...values,
-        ...pick('uTheme', 'uResolution'),
+        ...pick('uResolution'),
         uHeight: { value: BALL_HEIGHT },
         uPaint: { value: Array.from({ length: BALLS }, (_, i) => new Color(PAINT[i > 8 ? i - 8 : i])) },
       },

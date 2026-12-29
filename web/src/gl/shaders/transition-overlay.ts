@@ -5,7 +5,7 @@ import { COLOR, HEXAGON, NOISE } from './common'
  * The page itself is cut with the same shapes in transitions/shapes.ts, so both edges line up.
  */
 export const overlayFragment = /* glsl */ `
-uniform float uTime, uPixelRatio, uTheme;
+uniform float uTime, uPixelRatio;
 uniform vec2 uResolution;
 uniform vec3 uAccent, uTransition;
 ${NOISE}
@@ -43,7 +43,7 @@ void main() {
     color = hash(vec2(row * 2.3, step4)) > 0.6 ? vec3(1.0, 0.1, 0.08) : uAccent;
   }
   if (strength < 0.004) discard;
-  gl_FragColor = vec4(color * mix(1.25, 0.9, uTheme), min(strength, 1.0));
+  gl_FragColor = vec4(color * 1.25, min(strength, 1.0));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`

@@ -1,9 +1,5 @@
 import { BASE_PATH } from './base-path'
-import { beirutClock } from './beirut'
 
-export type ThemeChoice = 'auto' | 'day' | 'night'
-export type Theme = 'day' | 'night'
-export const THEME_KEY = 'qcore-theme'
 export const RGB_KEY = 'qcore-rgb'
 export const GRAPHICS_KEY = 'qcore-graphics'
 export const BOOT_KEY = 'qcore-boot'
@@ -14,24 +10,14 @@ export const MOTION_KEY = 'qcore-motion'
  */
 export const BOOT_LIMIT = 1500
 
-/** Day is 06:30 to 18:30 in Beirut. */
-export const beirutTheme = (now: Date): Theme => {
-  const { minutes } = beirutClock(now)
-  return minutes >= 390 && minutes < 1110 ? 'day' : 'night'
-}
-export const resolveTheme = (choice: ThemeChoice, now: Date): Theme =>
-  choice === 'auto' ? beirutTheme(now) : choice
-
 /**
- * Runs in <head> before the first paint, so there is no flash of the wrong theme or lighting.
- * Pages stay static. theme.test.ts checks that it always agrees with resolveTheme().
+ * Runs in <head> before the first paint, so there is no flash of the wrong lighting. Pages stay static.
+ * Older visits saved the colour as { night, day }, from the time when there was a light version of the site.
  */
-export const BOOT_SCRIPT = `(function(){var d=document.documentElement,c='auto',s;
-try{c=localStorage.getItem('${THEME_KEY}')||'auto'}catch(e){}
-if(c!=='day'&&c!=='night'){var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Beirut',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':'),m=p[0]*60+ +p[1];c=m>=390&&m<1110?'day':'night'}
-d.dataset.theme=c;
+export const BOOT_SCRIPT = `(function(){var d=document.documentElement,s,a;
 try{s=JSON.parse(localStorage.getItem('${RGB_KEY}')||'null')}catch(e){}
-if(s&&s.accent&&/^#[0-9a-f]{6}$/.test(s.accent.night)&&/^#[0-9a-f]{6}$/.test(s.accent.day)){d.style.setProperty('--accent-night',s.accent.night);d.style.setProperty('--accent-day',s.accent.day)}
+a=s&&s.accent&&(s.accent.night||s.accent);
+if(/^#[0-9a-f]{6}$/.test(a))d.style.setProperty('--accent',a);
 if(s&&/^(static|breathing|wave|reactive)$/.test(s.mode))d.dataset.rgb=s.mode;
 try{if(localStorage.getItem('${GRAPHICS_KEY}')==='off')d.dataset.quality='off'}catch(e){}
 if(navigator.connection&&navigator.connection.saveData)d.dataset.quality='off';

@@ -7,7 +7,7 @@ import { toHours } from '@/data/pick'
 import type { Branch } from '@/data/types'
 import { telLink } from '@/lib/contact'
 import { FooterSettings } from './FooterSettings'
-import { GraphicsNote, LightStrip, ResetLight, ThemeChoice } from './LightingControls'
+import { GraphicsNote, LightStrip, ResetLight } from './LightingControls'
 import { OpenStatus } from './OpenStatus'
 import { SocialButtons } from './SocialButtons'
 
@@ -75,7 +75,6 @@ export async function Footer() {
       <div className="wrap">
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-t py-3 lg:py-4">
           <div className="flex flex-wrap items-center gap-x-5 lg:order-last">
-            <ThemeChoice hideLabel />
             <ResetLight />
             <FooterSettings />
           </div>

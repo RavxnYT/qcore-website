@@ -38,7 +38,7 @@ ${EDGE}
 ${NOISE}
 ${COLOR}
 ${LAMPS}
-uniform float uTheme, uShow;
+uniform float uShow;
 uniform vec3 uEye;
 /* The lamps of this table are a little whiter than in the hall, or the colours of the balls would be lost. */
 const vec3 WARM = vec3(1.0, 0.66, 0.33);`
@@ -50,14 +50,13 @@ export const tableFragment = /* glsl */ `
 ${HEAD}
 varying vec3 vAt, vNormal2;
 flat varying int vTone;
-/* Wood, cloth, hole, metal, inlay, maple, tip of the cue. By night and by day. */
-const vec3 NIGHT[7] = vec3[7](vec3(0.06, 0.026, 0.012), vec3(0.012, 0.13, 0.05), vec3(0.0), vec3(0.16, 0.14, 0.11), vec3(0.75, 0.68, 0.52), vec3(0.5, 0.3, 0.13), vec3(0.05, 0.14, 0.32));
-const vec3 DAY[7] = vec3[7](vec3(0.23, 0.105, 0.046), vec3(0.018, 0.2, 0.064), vec3(0.003), vec3(0.3, 0.28, 0.25), vec3(0.86, 0.8, 0.68), vec3(0.62, 0.4, 0.2), vec3(0.06, 0.18, 0.4));
+/* Wood, cloth, hole, metal, inlay, maple, tip of the cue. */
+const vec3 TONE[7] = vec3[7](vec3(0.06, 0.026, 0.012), vec3(0.012, 0.13, 0.05), vec3(0.0), vec3(0.16, 0.14, 0.11), vec3(0.75, 0.68, 0.52), vec3(0.5, 0.3, 0.13), vec3(0.05, 0.14, 0.32));
 void main() {
   cutEdge();
   vec3 n = normalize(vNormal2);
   vec3 view = normalize(vAt - uEye);
-  vec3 base = mix(NIGHT[vTone], DAY[vTone], uTheme);
+  vec3 base = TONE[vTone];
   float gloss = 0.0;
   if (vTone == 0) {
     /* The grain follows each side of the frame. The corners meet at 45 degrees. */
@@ -78,10 +77,9 @@ void main() {
     gloss = 0.5;
   }
   float up = 0.5 + 0.5 * n.y;
-  vec3 light = WARM * (pool(vAt.xz, 0.6) * 1.2 + 0.1) * up * up * mix(1.0, 0.62, uTheme);
+  vec3 light = WARM * (pool(vAt.xz, 0.6) * 1.2 + 0.1) * up * up;
   /* Light that comes back from the cloth. */
-  light += vec3(0.02, 0.1, 0.035) * (1.0 - up) * mix(1.0, 2.0, uTheme);
-  light += vec3(0.62, 0.68, 0.64) * uTheme * (0.35 + 0.75 * up);
+  light += vec3(0.02, 0.1, 0.035) * (1.0 - up);
   vec3 color = base * light;
   /* Lacquer mirrors the row of lamps as one soft band. */
   vec3 ray = reflect(view, n);
@@ -89,7 +87,7 @@ void main() {
     vec2 hit = vAt.xz + ray.xz * ((LAMP_Y - vAt.y) / ray.y);
     float band = exp(-sq(max(abs(hit.x) - 0.95, 0.0) / 0.35) - sq(hit.y / 0.34));
     float fresnel = 0.05 + 0.95 * pow(1.0 - clamp(-dot(view, n), 0.0, 1.0), 5.0);
-    color += (LAMP * band * 1.5 + vec3(0.5, 0.6, 0.55) * uTheme * 0.5) * fresnel * gloss;
+    color += LAMP * band * 1.5 * fresnel * gloss;
   }
   gl_FragColor = vec4(color, uShow);
   ${TAIL}
@@ -116,7 +114,7 @@ void main() {
   float marks = 0.1 * smoothstep(0.0011 + line, 0.0011, abs(vAt.x + ${f(TABLE.playLength / 4)}));
   marks = max(marks, 0.3 * smoothstep(0.0075 + line, 0.0075, distance(vAt, vec2(0.5, 0.0))));
   vec3 cloth = mix(vec3(0.012, 0.17, 0.066) * weave, vec3(0.5), marks);
-  vec3 color = cloth * (WARM * light * mix(0.92, 0.7, uTheme) + vec3(0.5, 0.62, 0.55) * mix(0.028, 1.05, uTheme)) * shadow;
+  vec3 color = cloth * (WARM * light * 0.92 + vec3(0.5, 0.62, 0.55) * 0.028) * shadow;
   gl_FragColor = vec4(color, uShow);
   ${TAIL}
 }`
@@ -167,7 +165,6 @@ void main() {
   vec3 paint = texture2D(uFields, vField).rgb;
   float above = smoothstep(-0.4, 1.0, n.y);
   vec3 light = WARM * (pool(vAt.xz, 0.66) * 0.95 + 0.1) * above + vec3(0.02, 0.16, 0.055) * smoothstep(0.3, -0.9, n.y) * 0.8;
-  light += vec3(0.55, 0.62, 0.58) * uTheme * (0.35 + 0.65 * above);
   vec3 color = paint * light * mix(0.6, 1.0, uShow);
   vec3 ray = reflect(view, n);
   float fresnel = 0.045 + 0.95 * pow(1.0 - clamp(-dot(view, n), 0.0, 1.0), 5.0);
@@ -190,12 +187,12 @@ void main() {
 }`
 export const groundFragment = /* glsl */ `
 ${EDGE}
-uniform float uTheme, uShow;
+uniform float uShow;
 varying vec2 vAt;
 void main() {
   cutEdge();
   vec2 q = max(abs(vAt) - vec2(${f(TABLE.length / 2 - 0.12)}, ${f(TABLE.width / 2 - 0.12)}), 0.0);
   float dark = smoothstep(0.62, 0.0, length(q));
-  gl_FragColor = vec4(vec3(0.0), dark * dark * mix(0.75, 0.3, uTheme) * uShow);
+  gl_FragColor = vec4(vec3(0.0), dark * dark * 0.75 * uShow);
 }`
 export const BALL_HEIGHT = TABLE.height + BALL

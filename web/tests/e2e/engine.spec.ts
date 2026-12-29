@@ -4,7 +4,7 @@ import { pageVisible } from './helpers'
 
 const live = (page: Page) =>
   page.waitForSelector('html[data-stage="live"][data-scroll="ready"]', { state: 'attached' })
-const frozen = (extra = '') => `/?freeze=1&quality=high&theme=night${extra}`
+const frozen = (extra = '') => `/?freeze=1&quality=high${extra}`
 async function open(page: Page, url: string) {
   await page.goto(url)
   await live(page)
@@ -180,37 +180,29 @@ test.describe('3D engine', () => {
   })
 
   test('all quality levels show the same colours, and text stays readable on them', async ({ browser }) => {
-    const shot = async (quality: string, theme: string) => {
+    const shot = async (quality: string) => {
       const page = await browser.newPage({ viewport: { width: 1200, height: 800 } })
-      await open(page, `/?freeze=1&chapter=c9&quality=${quality}&theme=${theme}`)
+      await open(page, `/?freeze=1&chapter=c9&quality=${quality}`)
       await page.addStyleTag({ content: 'body > *:not(#stage) { visibility: hidden !important }' })
       await page.waitForTimeout(400)
       const image = await page.screenshot()
       await page.close()
       return image
     }
-    for (const theme of ['night', 'day']) {
-      const [high, medium, low] = await Promise.all(
-        ['high', 'medium', 'low'].map((quality) => shot(quality, theme)),
-      )
-      expect(await difference(high!, medium!)).toBeLessThan(2.5)
-      expect(await difference(medium!, low!)).toBeLessThan(2.5)
+    const [high, medium, low] = await Promise.all(['high', 'medium', 'low'].map(shot))
+    expect(await difference(high!, medium!)).toBeLessThan(2.5)
+    expect(await difference(medium!, low!)).toBeLessThan(2.5)
 
-      const { data } = await pixels(high!)
-      const linear = (value: number) =>
-        value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4
-      const light = Array.from(
-        { length: data.length / 3 },
-        (_, i) =>
-          0.2126 * linear(data[i * 3]!) +
-          0.7152 * linear(data[i * 3 + 1]!) +
-          0.0722 * linear(data[i * 3 + 2]!),
-      )
-      const extreme = light.reduce((a, b) => (theme === 'night' ? Math.max(a, b) : Math.min(a, b)))
-      // Muted text needs 4.5:1. That is a background of at most 0.051 at night and at least 0.69 by day.
-      if (theme === 'night') expect(extreme).toBeLessThan(0.051)
-      else expect(extreme).toBeGreaterThan(0.69)
-    }
+    const { data } = await pixels(high!)
+    const linear = (value: number) =>
+      value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4
+    const light = Array.from(
+      { length: data.length / 3 },
+      (_, i) =>
+        0.2126 * linear(data[i * 3]!) + 0.7152 * linear(data[i * 3 + 1]!) + 0.0722 * linear(data[i * 3 + 2]!),
+    )
+    // Muted text needs 4.5:1. That is a background of at most 0.051.
+    expect(light.reduce((a, b) => Math.max(a, b))).toBeLessThan(0.051)
   })
 
   test('drawing stays inside the limits', async ({ page }) => {
@@ -293,7 +285,7 @@ test.describe('3D engine', () => {
       [390, 844, 'low'],
     ] as const) {
       const page = await browser.newPage({ viewport: { width, height } })
-      await open(page, `/?freeze=1&quality=${quality}&theme=night&chapter=c1&progress=0.8`)
+      await open(page, `/?freeze=1&quality=${quality}&chapter=c1&progress=0.8`)
       await page.addStyleTag({ content: 'body > *:not(#stage) { visibility: hidden !important }' })
       // One picture per scroll pixel around the switch at 85%.
       const from = await page.evaluate(() => {
@@ -318,26 +310,18 @@ test.describe('3D engine', () => {
   })
 
   for (const [part, places] of Object.entries(TEXT_PLACES))
-    test(`text on top of the 3D scenes is readable, day and night, computer and phone: ${part}`, async ({
-      browser,
-    }) => {
+    test(`text on top of the 3D scenes is readable, computer and phone: ${part}`, async ({ browser }) => {
       test.slow()
       const linear = (v: number) =>
         v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4
       const light = (r: number, g: number, b: number) =>
         0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
       const problems: string[] = []
-      const check = async (
-        width: number,
-        height: number,
-        theme: string,
-        chapter: string,
-        progress: number,
-      ) => {
+      const check = async (width: number, height: number, chapter: string, progress: number) => {
         const page = await browser.newPage({ viewport: { width, height } })
         await open(
           page,
-          `/?freeze=1&quality=${width < 800 ? 'low' : 'high'}&theme=${theme}&chapter=${chapter}&progress=${progress}`,
+          `/?freeze=1&quality=${width < 800 ? 'low' : 'high'}&chapter=${chapter}&progress=${progress}`,
         )
         await page.waitForTimeout(700)
         const texts = await page.evaluate((id) => {
@@ -399,7 +383,7 @@ test.describe('3D engine', () => {
           // Single bright particles behind a letter do not matter, so the worst 1% of the pixels is left out.
           const worst = ratios.sort((a, b) => a - b)[Math.floor(ratios.length * 0.01)] ?? 99
           if (worst < (text.large ? 3 : 4.5))
-            problems.push(`${chapter} ${progress} ${theme} ${width}px "${text.name}" ${worst.toFixed(2)}`)
+            problems.push(`${chapter} ${progress} ${width}px "${text.name}" ${worst.toFixed(2)}`)
         }
         await page.close()
       }
@@ -409,7 +393,7 @@ test.describe('3D engine', () => {
           [1024, 768],
           [390, 844],
         ] as const)
-          await Promise.all(['night', 'day'].map((theme) => check(width, height, theme, chapter, progress)))
+          await check(width, height, chapter, progress)
       expect(problems).toEqual([])
     })
 
@@ -421,23 +405,21 @@ test.describe('3D engine', () => {
 
   test('the tour never shows a black or empty picture', async ({ browser }) => {
     test.slow()
-    for (const theme of ['night', 'day']) {
-      const page = await browser.newPage({ viewport: { width: 960, height: 600 } })
-      await open(page, `/?freeze=1&quality=high&theme=${theme}&chapter=c2`)
-      await page.addStyleTag({ content: 'body > *:not(#stage) { visibility: hidden !important }' })
-      const empty: string[] = []
-      for (let step = 0; step <= 24; step++) {
-        await goTo(page, step / 26)
-        await page.waitForTimeout(160)
-        const { channels } = await sharp(await page.screenshot()).stats()
-        // One bad number in a shader spreads through the glow effect and turns everything black.
-        const contrast = Math.max(...channels.map((channel) => channel.stdev))
-        const brightness = Math.max(...channels.map((channel) => channel.mean))
-        if (contrast < 6 || brightness < 6) empty.push(`${theme} ${(step / 26).toFixed(2)}`)
-      }
-      expect(empty).toEqual([])
-      await page.close()
+    const page = await browser.newPage({ viewport: { width: 960, height: 600 } })
+    await open(page, `/?freeze=1&quality=high&chapter=c2`)
+    await page.addStyleTag({ content: 'body > *:not(#stage) { visibility: hidden !important }' })
+    const empty: string[] = []
+    for (let step = 0; step <= 24; step++) {
+      await goTo(page, step / 26)
+      await page.waitForTimeout(160)
+      const { channels } = await sharp(await page.screenshot()).stats()
+      // One bad number in a shader spreads through the glow effect and turns everything black.
+      const contrast = Math.max(...channels.map((channel) => channel.stdev))
+      const brightness = Math.max(...channels.map((channel) => channel.mean))
+      if (contrast < 6 || brightness < 6) empty.push((step / 26).toFixed(2))
     }
+    expect(empty).toEqual([])
+    await page.close()
   })
 
   test('the halls stay inside the drawing limits on computers and phones', async ({ browser }) => {
@@ -529,7 +511,7 @@ test.describe('3D engine', () => {
       [390, 844],
     ] as const) {
       const page = await browser.newPage({ viewport: { width, height } })
-      await open(page, `/?freeze=1&quality=low&theme=night&chapter=c3&progress=0.47`)
+      await open(page, `/?freeze=1&quality=low&chapter=c3&progress=0.47`)
       for (const [progress, title] of [
         [0.47, 'Billiards'],
         [0.92, 'Esports'],

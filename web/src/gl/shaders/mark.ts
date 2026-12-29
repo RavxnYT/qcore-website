@@ -11,19 +11,17 @@ void main() {
   gl_Position = projectionMatrix * view;
 }`
 
-/** The lit front of the sign: logo green at night, dark ink by day. Always the brand colour, never RGB. */
+/** The lit front of the sign: logo green. Always the brand colour, never RGB. */
 export const faceFragment = /* glsl */ `
-uniform float uTheme, uPower;
-uniform vec3 uBrand, uInk;
+uniform float uPower;
+uniform vec3 uBrand;
 varying vec2 vPosition2;
 varying vec3 vView, vNormal2;
 void main() {
   float facing = clamp(dot(normalize(vView), normalize(vNormal2)), 0.0, 1.0);
   /* Acrylic looks a little darker from the side. */
   vec3 lit = uBrand * mix(0.45, 1.0, smoothstep(0.2, 0.85, facing)) * uPower + uBrand * 0.03;
-  float sheen = pow(1.0 - abs(fract(vPosition2.y * 0.7 - vPosition2.x * 0.35 + facing * 3.0) * 2.0 - 1.0), 6.0);
-  vec3 ink = uInk + sheen * 0.05;
-  gl_FragColor = vec4(mix(lit, ink, uTheme), 1.0);
+  gl_FragColor = vec4(lit, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -31,12 +29,12 @@ void main() {
 /** Light that the sign throws on the wall behind it. Gives a glow at every quality level. */
 export const haloFragment = /* glsl */ `
 ${LED}
-uniform float uPower, uTheme;
+uniform float uPower;
 varying vec2 vUv;
 void main() {
   float d = length((vUv - 0.5) * 2.0);
   float fade = pow(max(0.0, 1.0 - d), 2.4);
-  gl_FragColor = vec4(ledLight(0.0) * 0.16 * uPower * (1.0 - uTheme), fade);
+  gl_FragColor = vec4(ledLight(0.0) * 0.16 * uPower, fade);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`

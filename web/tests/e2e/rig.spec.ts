@@ -108,8 +108,8 @@ for (const [group, screens] of [
 ] as const)
   test(`names never cover each other and stay on the screen: ${group}`, async ({ page }) => {
     test.slow()
-    // By day the names are dark, and so are many parts. A name on top of such a part could not be read.
-    await page.goto('/?quality=low&theme=day&freeze=1&chapter=c5&progress=0.67')
+    // The names are bright, and so are lit parts. A name on top of such a part could not be read.
+    await page.goto('/?quality=low&freeze=1&chapter=c5&progress=0.67')
     await live(page)
     await page.addStyleTag({
       content: '.no-texts :is(#page *, header, .hud) { visibility: hidden !important }',
@@ -136,8 +136,8 @@ for (const [group, screens] of [
           height: Math.floor(box.height),
         }
         const data = await picture.clone().extract(area).greyscale().raw().toBuffer()
-        const dark = data.reduce((count, value) => count + (value < 120 ? 1 : 0), 0) / data.length
-        expect(dark, `${width}x${height}: a dark part under ${name}`).toBeLessThan(0.02)
+        const bright = data.reduce((count, value) => count + (value > 120 ? 1 : 0), 0) / data.length
+        expect(bright, `${width}x${height}: a bright part under ${name}`).toBeLessThan(0.02)
       }
     }
   })
@@ -152,7 +152,7 @@ test('without 3D the same names stand around a still picture and point at the sa
     [1440, 900],
   ] as const) {
     await page.setViewportSize({ width, height })
-    await page.goto('/?theme=night')
+    await page.goto('/')
     await page.waitForSelector('html[data-scroll="ready"]', { state: 'attached' })
     await page.locator('.rig-names').evaluate((element) => element.scrollIntoView({ behavior: 'instant' }))
     await expect(page.locator('.rig-names [data-still="loaded"]')).toHaveCount(1)
@@ -167,7 +167,7 @@ test('the saved places still fit the 3D scene', async ({ page }) => {
     ['tall', 780, 1688],
   ] as const) {
     await page.setViewportSize({ width, height })
-    await page.goto('/?quality=low&theme=night&freeze=1&chapter=c5&progress=0.67')
+    await page.goto('/?quality=low&freeze=1&chapter=c5&progress=0.67')
     await live(page)
     await expect.poll(() => page.evaluate(() => window.__qcore.rigPoints().length)).toBe(8)
     const points = await page.evaluate(() => window.__qcore.rigPoints())
@@ -193,7 +193,7 @@ test('when 3D arrives late, the names move from the still picture to the real pa
     }
   })
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/?quality=low&theme=night&freeze=1&chapter=c5&progress=0.67')
+  await page.goto('/?quality=low&freeze=1&chapter=c5&progress=0.67')
   await expect(page.locator('.rig-names [data-still="loaded"]')).toHaveCount(1)
   const early = await readNames(page)
   checkNames(early, 1280, 800, 0)
@@ -213,7 +213,7 @@ test('when 3D arrives late, the names move from the still picture to the real pa
 
 test('scrolling back plays it backwards exactly, and it stays light', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/?quality=low&theme=night&freeze=1&chapter=c5&progress=0.36')
+  await page.goto('/?quality=low&freeze=1&chapter=c5&progress=0.36')
   await live(page)
   const shot = async (progress: number) => {
     await goTo(page, progress)
@@ -246,7 +246,7 @@ test('scrolling back plays it backwards exactly, and it stays light', async ({ p
 
 test('the pointer is the lamp', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/?quality=low&theme=night&chapter=c5&progress=0.12')
+  await page.goto('/?quality=low&chapter=c5&progress=0.12')
   await live(page)
   await page.waitForSelector('html[data-extras]', { state: 'attached' })
   await page.addStyleTag({ content: 'body > *:not(#stage), .crosshair { opacity: 0 !important }' })
@@ -265,7 +265,7 @@ test('the pointer is the lamp', async ({ page }) => {
 })
 
 test('the picture glitches once on the way to the next chapter, for less than 350 ms', async ({ page }) => {
-  await page.goto('/?quality=medium&theme=night&chapter=c5&progress=0.97')
+  await page.goto('/?quality=medium&chapter=c5&progress=0.97')
   await live(page)
   await page.waitForTimeout(600)
   await page.evaluate(() => {
@@ -299,7 +299,7 @@ test('the picture glitches once on the way to the next chapter, for less than 35
 })
 
 test('the Tab key finds the button at the end of the chapter', async ({ page }) => {
-  await page.goto('/?quality=low&theme=night&chapter=c5')
+  await page.goto('/?quality=low&chapter=c5')
   await live(page)
   await page.getByRole('link', { name: 'View branch Zouk' }).focus()
   await page.keyboard.press('Tab')

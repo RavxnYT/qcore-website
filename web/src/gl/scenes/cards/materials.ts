@@ -11,10 +11,9 @@ export const cardMaterial = (art: BranchArt, mark: Texture) =>
     fragmentShader: cardFragment,
     defines: { ART: BRANCH_ART.indexOf(art) },
     uniforms: {
-      ...pick('uTime', 'uMode', 'uPointer', 'uAccent', 'uTheme', 'uOctaves', 'uPixelRatio'),
+      ...pick('uTime', 'uMode', 'uPointer', 'uAccent', 'uOctaves', 'uPixelRatio'),
       uMark: { value: mark },
       uBrand: { value: new Color(BRAND_GREEN) },
-      uInk: { value: new Color('#0b1a0e') },
       uSize: { value: new Vector2(1, 1) },
       uCut: { value: 0 },
       uDim: { value: 1 },

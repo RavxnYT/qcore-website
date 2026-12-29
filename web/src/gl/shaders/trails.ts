@@ -55,7 +55,7 @@ void main() {
 export const trailFragment = /* glsl */ `
 ${COLOR}
 ${EDGE}
-uniform float uTheme, uShow, uWidth, uGlow, uFade, uReach;
+uniform float uShow, uWidth, uGlow, uFade, uReach;
 uniform vec3 uInk;
 uniform vec3 uPaint[16];
 flat varying vec2 vFrom, vTo, vBefore, vAfter;
@@ -83,11 +83,9 @@ void main() {
   float fresh = exp(-vInfo.x * 5.0) * (1.0 - straight);
   color = mix(color, vec3(1.0, 0.93, 0.8), fresh * 0.55) * (1.0 + fresh * 0.9);
   float alpha = ball == 0 ? uFade : 1.0;
-  /* On the light page of the day the line covers like ink. Everywhere else it adds light. */
-  float ink = uTheme * (1.0 - uShow);
-  float light = max(core, halo * uGlow * mix(1.0, 0.16, ink));
+  float light = max(core, halo * uGlow);
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-  gl_FragColor = vec4(gl_FragColor.rgb * light, mix(core, light, ink)) * alpha;
+  gl_FragColor = vec4(gl_FragColor.rgb * light, core) * alpha;
 }`

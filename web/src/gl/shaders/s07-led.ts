@@ -23,11 +23,11 @@ void main() {
 
 export const ledFragment = /* glsl */ `
 ${LED}
-uniform float uPower, uTheme;
+uniform float uPower;
 varying float vAlong;
 void main() {
-  /* Brighter than the screen at night, so it blooms. By day it is a plain bright line. */
-  gl_FragColor = vec4(ledLight(vAlong) * uPower * mix(2.1, 1.0, uTheme), 1.0);
+  /* Brighter than the screen, so it blooms. */
+  gl_FragColor = vec4(ledLight(vAlong) * uPower * 2.1, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`

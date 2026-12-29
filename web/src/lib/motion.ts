@@ -1,4 +1,4 @@
-import { MOTION_KEY } from './theme'
+import { MOTION_KEY } from './head-script'
 
 /**
  * Less motion comes from the device or from the switch in the menu (plan 17). Both end in one attribute on <html>,

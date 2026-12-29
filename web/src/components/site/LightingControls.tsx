@@ -46,18 +46,6 @@ export function Choices<T extends string>({
   )
 }
 
-export function ThemeChoice({ hideLabel }: { hideLabel?: boolean }) {
-  const { choice, setChoice } = useLighting()
-  return (
-    <Choices
-      label="Time of day"
-      hideLabel={hideLabel}
-      values={['auto', 'day', 'night']}
-      value={choice}
-      onChange={setChoice}
-    />
-  )
-}
 /** The colour of all lights on the site (F23), as a strip to drag along. */
 export function LightStrip({ className = '' }: { className?: string }) {
   const { hue, setHue } = useLighting()
@@ -143,7 +131,6 @@ export function GraphicsNote({ className = '' }: { className?: string }) {
 export function LightingControls() {
   return (
     <div className="grid gap-6">
-      <ThemeChoice />
       <div className="grid justify-items-start gap-2">
         <LightModes />
         <LightStrip className="max-w-80" />

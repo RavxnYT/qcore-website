@@ -44,11 +44,7 @@ export function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05)
 }
 
-export type Accent = { night: string; day: string }
-export const BRAND_ACCENT: Accent = { night: '#38fc38', day: '#0a6e12' }
+export const BRAND_ACCENT = '#38fc38'
 
-/** night is used for light and for text on dark; day is text on a light background. */
-export const accentForHue = (hue: number): Accent => ({
-  night: oklchToHex(0.82, 0.27, hue),
-  day: oklchToHex(0.44, 0.2, hue),
-})
+/** Used for light, and for text on the dark page. */
+export const accentForHue = (hue: number) => oklchToHex(0.82, 0.27, hue)

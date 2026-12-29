@@ -6,13 +6,12 @@ import { BALL_EIGHT, BALL_FIELD, BALL_RADIUS, BALL_STROKE } from '../scenes/shap
  * S06, second use: the same particles are first the Q, then a billiard ball, then a crosshair (F19).
  * Every position follows from the scroll progress, so scrolling back plays everything in reverse.
  */
-/* Black lacquer under one warm lamp: dark in front, lit from above, with a thin bright edge. By day black ink. */
+/* Black lacquer under one warm lamp: dark in front, lit from above, with a thin bright edge. */
 const BALL_BODY = /* glsl */ `
-vec3 ballBody(vec3 n, vec3 ink, float theme) {
+vec3 ballBody(vec3 n) {
   float shade = clamp(n.y * 0.62 + n.z * 0.3 + 0.12, 0.0, 1.0);
   float edge = 1.0 - clamp(n.z, 0.0, 1.0);
-  vec3 night = vec3(0.011, 0.009, 0.007) + LAMP * (0.3 * shade * shade * shade + 0.42 * edge * edge * edge * (0.25 + 0.75 * shade));
-  return mix(night, ink * (0.7 + 1.6 * shade), theme);
+  return vec3(0.011, 0.009, 0.007) + LAMP * (0.3 * shade * shade * shade + 0.42 * edge * edge * edge * (0.25 + 0.75 * shade));
 }`
 
 export const shapesVertex = /* glsl */ `
@@ -22,8 +21,8 @@ ${BALL_BODY}
 attribute vec4 random;
 attribute vec3 ball, crosshair;
 attribute float paint;
-uniform float uGather, uToBall, uToCrosshair, uRoll, uSize, uHeight, uPushOn, uTheme, uStrength;
-uniform vec3 uBrand, uInk;
+uniform float uGather, uToBall, uToCrosshair, uRoll, uSize, uHeight, uPushOn, uStrength;
+uniform vec3 uBrand;
 varying vec3 vColor;
 varying float vFront;
 
@@ -79,14 +78,10 @@ void main() {
   vec3 ivory = vec3(0.92, 0.84, 0.66);
   float white = step(0.5, paint) * step(paint, 1.5);
   float number = step(1.5, paint);
-  /* Night: light on a dark room. The 8 is simply missing light. */
-  vec3 body = ballBody(normal, uInk, uTheme);
-  vec3 ballNight = mix(mix(body, ivory * (0.35 + 0.75 * shade), white), LAMP * 0.012, number) + vec3(1.0, 0.86, 0.6) * shine * 1.8;
-  vec3 night = mix(mix(uBrand, ballNight, isBall), ledLight(0.0) * 0.25, toCross) * uStrength;
-  /* Day: ink on bright paper, like a real black 8-ball. */
-  vec3 ballDay = mix(mix(body, vec3(0.84, 0.8, 0.7), white), uInk, number) + vec3(0.9) * shine;
-  vec3 day = mix(mix(uInk, ballDay, isBall), uBrand * vec3(0.12, 0.17, 0.12), toCross);
-  vColor = mix(night, day, uTheme);
+  /* Light in a dark room. The 8 is simply missing light. */
+  vec3 body = ballBody(normal);
+  vec3 onTheBall = mix(mix(body, ivory * (0.35 + 0.75 * shade), white), LAMP * 0.012, number) + vec3(1.0, 0.86, 0.6) * shine * 1.8;
+  vColor = mix(mix(uBrand, onTheBall, isBall), ledLight(0.0) * 0.25, toCross) * uStrength;
 }`
 
 export const shapesFragment = /* glsl */ `
@@ -114,8 +109,8 @@ void main() {
 export const ballCoreFragment = /* glsl */ `
 ${LED}
 ${BALL_BODY}
-uniform float uTheme, uBall, uRoll;
-uniform vec3 uInk, uEye;
+uniform float uBall, uRoll;
+uniform vec3 uEye;
 uniform mat3 uTurn;
 varying vec2 vPlace;
 const float R = ${BALL_RADIUS.toFixed(4)};
@@ -138,8 +133,8 @@ void main() {
   float soft = max(length(fwidth(d)), 0.0005);
   float white = smoothstep(soft, -soft, field) * step(0.0, on.z);
   float number = smoothstep(soft, -soft, eight);
-  vec3 printed = mix(mix(vec3(0.62, 0.55, 0.42), vec3(0.84, 0.8, 0.7), uTheme) * (0.45 + 0.6 * clamp(n.y * 0.62 + n.z * 0.3 + 0.12, 0.0, 1.0)), mix(vec3(0.012, 0.01, 0.008), uInk, uTheme), number);
-  vec3 color = mix(ballBody(n, uInk, uTheme), printed, white);
+  vec3 printed = mix(vec3(0.62, 0.55, 0.42) * (0.45 + 0.6 * clamp(n.y * 0.62 + n.z * 0.3 + 0.12, 0.0, 1.0)), vec3(0.012, 0.01, 0.008), number);
+  vec3 color = mix(ballBody(n), printed, white);
   gl_FragColor = vec4(color, smoothstep(0.72, 1.0, uBall) * smoothstep(0.0, max(pixel * 1.5, 0.0001), miss));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -148,7 +143,7 @@ void main() {
 /** Light behind the shapes: a lamp cone from above for the ball, a soft light for the crosshair. */
 export const shapesLightFragment = /* glsl */ `
 ${LED}
-uniform float uTheme, uBall, uCross;
+uniform float uBall, uCross;
 varying vec2 vUv;
 void main() {
   vec2 p = (vUv - 0.5) * 2.0;
@@ -159,7 +154,7 @@ void main() {
   float r = length(p);
   float a = atan(p.y, p.x) / 6.28318;
   vec3 range = ledLight(a + 0.5) * exp(-r * r * 5.0) * 0.07 * uCross;
-  vec3 light = (lamp + range) * mix(1.0, 0.55, uTheme);
+  vec3 light = (lamp + range);
   gl_FragColor = vec4(light, max(max(light.r, light.g), light.b) > 0.0005 ? 1.0 : 0.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

@@ -35,7 +35,7 @@ for (const [width, height] of [
 ] as const)
   test(`every card gets its moment, forwards and backwards (${width}x${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    await page.goto('/?quality=low&theme=night&chapter=c4')
+    await page.goto('/?quality=low&chapter=c4')
     await live(page)
     await cardsLive(page)
     await expect(page.locator('#c4')).not.toHaveAttribute('data-unpinned')
@@ -58,7 +58,7 @@ for (const [width, height] of [
 
 test('the text of a card never shows through the picture of the next one', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/?quality=low&theme=night&freeze=1&chapter=c4')
+  await page.goto('/?quality=low&freeze=1&chapter=c4')
   await live(page)
   await cardsLive(page)
   // Only the texts of the first card, in a colour that no picture contains.
@@ -88,7 +88,7 @@ test('the text of a card never shows through the picture of the next one', async
 })
 
 test('the names jump to their card, Skip leaves the stack', async ({ page }) => {
-  await page.goto('/?quality=low&theme=night&chapter=c4')
+  await page.goto('/?quality=low&chapter=c4')
   await live(page)
   await cardsLive(page)
   const nav = page.getByRole('navigation', { name: 'Jump to a branch' })
@@ -103,7 +103,7 @@ test('the names jump to their card, Skip leaves the stack', async ({ page }) => 
 
 test('the Tab key reaches the buttons of every card in the right place', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/?quality=low&theme=night&chapter=c4')
+  await page.goto('/?quality=low&chapter=c4')
   await live(page)
   await cardsLive(page)
   await page.getByRole('link', { name: 'Skip the branches' }).focus()
@@ -132,7 +132,7 @@ test('the Tab key reaches the buttons of every card in the right place', async (
 
 test('the picture moves like water under the mouse and under a tap, then calms down', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/?quality=low&theme=night&chapter=c4&progress=0.05')
+  await page.goto('/?quality=low&chapter=c4&progress=0.05')
   await live(page)
   await cardsLive(page)
   await page.waitForSelector('html[data-extras]', { state: 'attached' })

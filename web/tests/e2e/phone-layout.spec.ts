@@ -14,7 +14,7 @@ for (const [name, width, height, bar] of PHONES)
   test(`texts stand at the lower edge, clear of the address bar and the header (${name})`, async ({
     browser,
   }) => {
-    const page = await openPhone(browser, width, height, bar, 'theme=night&freeze=1')
+    const page = await openPhone(browser, width, height, bar, 'freeze=1')
     // The canvas has the full height, so it never has to change its size.
     expect(await page.locator('canvas').evaluate((canvas) => canvas.clientHeight)).toBe(height + bar)
     for (const [id, progress, texts] of [
@@ -82,7 +82,7 @@ async function middleOfShape(page: Page, width: number, from: number, to: number
 
 for (const [name, width, height, bar] of PHONES)
   test(`logo, ball and crosshair stand in the middle (${name})`, async ({ browser }) => {
-    const page = await openPhone(browser, width, height, bar, 'theme=night&freeze=1')
+    const page = await openPhone(browser, width, height, bar, 'freeze=1')
     await page.addStyleTag({ content: '.no-text :is(#page, header, .hud) { visibility: hidden !important }' })
     // Touching the screen is not pointing at something. It once pushed the crosshair to the side.
     await page.evaluate((x) => {

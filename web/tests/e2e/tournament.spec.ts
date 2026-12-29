@@ -19,7 +19,7 @@ const stop = (page: Page, i: number) => chapter(page).locator('[data-stop]').nth
 
 test('all three situations have their own text and button', async ({ page }) => {
   // Test mode stands still on Monday 28 December 2026, 20:00 in Beirut. The demo event is on Saturday at 17:00.
-  await page.goto('/?quality=low&theme=night&freeze=1&chapter=c8')
+  await page.goto('/?quality=low&freeze=1&chapter=c8')
   await live(page)
   await expect(chapter(page).getByRole('heading', { name: 'Next tournament' })).toBeVisible()
   await expect(chapter(page).getByRole('timer')).toContainText(/\d days, 21 hours and 0 minutes/)
@@ -29,7 +29,7 @@ test('all three situations have their own text and button', async ({ page }) => 
   )
   await expect(stop(page, 1)).toContainText('3 of 8 places left')
 
-  await page.goto('/?quality=low&theme=night&freeze=1&chapter=c8&event=live')
+  await page.goto('/?quality=low&freeze=1&chapter=c8&event=live')
   await live(page)
   await expect(chapter(page).getByRole('heading', { name: 'Live now' })).toBeVisible()
   await expect(chapter(page).getByRole('timer')).toHaveCount(0)
@@ -40,7 +40,7 @@ test('all three situations have their own text and button', async ({ page }) => 
     /google\.com\/maps/,
   )
 
-  await page.goto('/?quality=low&theme=night&freeze=1&chapter=c8&event=none')
+  await page.goto('/?quality=low&freeze=1&chapter=c8&event=none')
   await live(page)
   await expect(chapter(page).getByRole('heading', { name: 'No date yet' })).toBeVisible()
   await expect(chapter(page)).not.toContainText('$')
@@ -51,7 +51,7 @@ test('all three situations have their own text and button', async ({ page }) => 
 })
 
 test('the countdown runs', async ({ page }) => {
-  await page.goto('/?quality=low&theme=night&chapter=c8')
+  await page.goto('/?quality=low&chapter=c8')
   await live(page)
   // On a Saturday evening the demo event is running and there is nothing to count.
   if ((await chapter(page).getAttribute('data-event')) === 'live') return
@@ -64,7 +64,7 @@ test('the countdown runs', async ({ page }) => {
 test('the trophy plays forwards and backwards, and the prizes count up to the exact sum', async ({
   page,
 }) => {
-  await page.goto('/?quality=low&theme=night&freeze=1&chapter=c8')
+  await page.goto('/?quality=low&freeze=1&chapter=c8')
   await live(page)
   const box = (await page.locator('[data-gl-anchor="c8-trophy"]').boundingBox())!
   const picture = async () =>
@@ -116,7 +116,7 @@ test('nothing stands under the header or outside the screen', async ({ browser }
         isMobile: phone,
       })
       const page = await context.newPage()
-      await page.goto(`/?quality=low&theme=night&freeze=1&chapter=c8&event=${event}`)
+      await page.goto(`/?quality=low&freeze=1&chapter=c8&event=${event}`)
       await live(page)
       const name = `${width}x${height} ${event}`
       // Where the texts do not fit, the chapter becomes two normal sections (BUG-010).
@@ -151,7 +151,7 @@ test('nothing stands under the header or outside the screen', async ({ browser }
 
 test('without 3D there are a still picture, the drawn bracket and the final numbers', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/?theme=night')
+  await page.goto('/')
   await page.waitForSelector('html[data-scroll="ready"]', { state: 'attached' })
   await chapter(page).evaluate((section) => section.scrollIntoView({ behavior: 'instant' }))
   await expect(page.locator('#c8 [data-bracket]')).toBeVisible()
@@ -163,7 +163,7 @@ test('without 3D there are a still picture, the drawn bracket and the final numb
 test('very large type keeps the picture of the table and the trophy', async ({ page }) => {
   // Suspicion of the reviewer, 28 December 2026: without a pinned chapter the 3D scene is missing.
   await page.setViewportSize({ width: 390, height: 560 })
-  await page.goto('/?quality=low&theme=night')
+  await page.goto('/?quality=low')
   await live(page)
   await page.addStyleTag({ content: 'html { font-size: 34px !important }' })
   await page.evaluate(() => dispatchEvent(new Event('resize')))
@@ -202,7 +202,7 @@ test('3D that arrives late stands in the same place as 3D that is there at once'
         await route.fulfill({ response, body })
       })
     }
-    await page.goto(`/?quality=low&theme=night&freeze=1&${address}`)
+    await page.goto(`/?quality=low&freeze=1&${address}`)
     if (late) await expect(page.locator('[data-still="loaded"]').first()).toBeAttached()
     await live(page)
     await page.waitForTimeout(900)

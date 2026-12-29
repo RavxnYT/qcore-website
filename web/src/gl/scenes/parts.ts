@@ -4,15 +4,12 @@ import { useEffect, useState } from 'react'
 import {
   BufferAttribute,
   type BufferGeometry,
-  Color,
-  MathUtils,
   Matrix4,
   MeshStandardMaterial,
   Object3D,
   type Scene,
   type ShaderMaterial,
 } from 'three'
-import { shared } from '../uniforms'
 
 /**
  * Three.js uses envMapIntensity only for a reflection picture that belongs to the material itself, not for the
@@ -24,22 +21,16 @@ export function reflectRoom(material: MeshStandardMaterial, scene: Scene) {
   material.needsUpdate = true
 }
 
-/** A material whose colour changes between day and night. */
-export function useThemedMaterial(
-  night: string,
-  day: string,
-  options: { roughness: number; metalness?: number; env?: number },
+/** A plain material that mirrors the room it stands in. */
+export function useRoomMaterial(
+  color: string,
+  { roughness, metalness = 0, env = 1 }: { roughness: number; metalness?: number; env?: number },
 ) {
   const [material] = useState(
-    () => new MeshStandardMaterial({ roughness: options.roughness, metalness: options.metalness ?? 0 }),
+    () => new MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: env * 0.55 }),
   )
-  const [colors] = useState(() => [new Color(night), new Color(day)] as const)
   useEffect(() => () => material.dispose(), [material])
-  useFrame(({ scene }) => {
-    reflectRoom(material, scene)
-    material.color.lerpColors(colors[0], colors[1], shared.uTheme.value)
-    material.envMapIntensity = (options.env ?? 1) * MathUtils.lerp(0.55, 1, shared.uTheme.value)
-  })
+  useFrame(({ scene }) => reflectRoom(material, scene))
   return material
 }
 

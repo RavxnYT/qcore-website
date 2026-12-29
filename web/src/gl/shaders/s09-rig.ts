@@ -9,9 +9,9 @@ export const rigVertex = /* glsl */ `
 attribute float tone, along;
 attribute vec4 spin;
 uniform mat4 uHome;
-uniform float uSpin, uTheme;
+uniform float uSpin;
 uniform vec3 uTransition;
-uniform vec3 uNight[TONES], uDay[TONES];
+uniform vec3 uPaint[TONES];
 uniform vec2 uSurface[TONES];
 varying vec3 vNormal3, vWorld, vRig, vPart, vColor, vPartNormal;
 varying vec2 vSurface;
@@ -30,7 +30,7 @@ void main() {
     n = turned(n, spin.w, uSpin);
   }
   vTone = int(tone + 0.5);
-  vColor = mix(uNight[vTone], uDay[vTone], uTheme);
+  vColor = uPaint[vTone];
   vSurface = uSurface[vTone];
   vAlong = along;
   vPart = p;
@@ -80,7 +80,7 @@ void studio(vec3 r, vec2 rough, out vec3 dull, out vec3 gloss) {
 export const rigFragment = /* glsl */ `
 ${LED}
 ${STUDIO}
-uniform float uTheme, uPower, uStudio, uApart, uShell, uScanAt, uScanOn, uTouched;
+uniform float uPower, uStudio, uApart, uShell, uScanAt, uScanOn, uTouched;
 uniform vec3 uBrand, uSpot;
 varying vec3 vNormal3, vWorld, vRig, vPart, vColor, vPartNormal;
 varying vec2 vSurface;
@@ -164,42 +164,41 @@ void main() {
   float keyShine = min(a * a / (3.14159 * d * d), 10.0) * 0.25;
   float hit = clamp(dot(n, l), 0.0, 1.0);
 
-  float day = uTheme;
-  float studioLight = mix(0.05 + 0.562 * uStudio, 1.0, day);
+  float studioLight = 0.05 + 0.562 * uStudio;
   float wrap = clamp(dot(n, key) * 0.8 + 0.2, 0.0, 1.0);
   float sky = 0.5 + 0.5 * n.y;
-  vec3 color = (matte * (wrap * mix(1.9, 1.0, day) + sky * mix(0.1, 0.52, day)) + fresnel * keyShine * wrap * mix(1.6, 0.5, day)) * studioLight * shade;
+  vec3 color = (matte * (wrap * 1.9 + sky * 0.1) + fresnel * keyShine * wrap * 1.6) * studioLight * shade;
   vec3 dull, gloss;
   studio(r, vec2(rough, 0.14), dull, gloss);
   vec3 around = dull * fresnel;
   /* Painted and plastic surfaces have a thin gloss that mirrors the light bars sharply. */
   if (vTone != 2 && vTone != 5 && vTone != 10) around += gloss * (0.05 + 0.6 * pow(1.0 - facing, 5.0));
   around *= mix(0.6, 1.0, metal);
-  color += around * mix(0.13 + 0.87 * uStudio, 0.75, day) * shade;
-  color += (matte * 3.4 + fresnel * shine * 0.8) * hit * spot * mix(vec3(0.96, 1.0, 0.92) * 3.4, vec3(1.0, 0.97, 0.88) * 0.35, day) * mix(shade, 1.0, 0.35);
-  color += around * spot * 2.2 * (1.0 - day) * mix(shade, 1.0, 0.35);
+  color += around * (0.13 + 0.87 * uStudio) * shade;
+  color += (matte * 3.4 + fresnel * shine * 0.8) * hit * spot * vec3(0.96, 1.0, 0.92) * 3.4 * mix(shade, 1.0, 0.35);
+  color += around * spot * 2.2 * mix(shade, 1.0, 0.35);
   /* A cool edge of light keeps the dark shape readable. */
-  color += vec3(0.34, 0.6, 0.45) * pow(1.0 - facing, 4.0) * (0.35 + 0.65 * clamp(n.y * 0.6 + 0.4, 0.0, 1.0)) * 0.17 * (1.0 - day) * mix(shade, 1.0, 0.4);
+  color += vec3(0.34, 0.6, 0.45) * pow(1.0 - facing, 4.0) * (0.35 + 0.65 * clamp(n.y * 0.6 + 0.4, 0.0, 1.0)) * 0.17 * mix(shade, 1.0, 0.4);
 
   /* Light strips throw their colour on what stands near them. */
   vec3 led = ledLight(vAlong);
   float power = max(uPower, uTouched * 0.85);
   float near = exp(-length((vRig - vec3(0.4, 0.0, 0.02)) * vec3(2.2, 1.1, 1.8)) * 1.5) + 0.7 * exp(-length(vRig - vec3(-0.17, 0.2, 0.05)) * 7.0) + 0.5 * exp(-abs(vRig.y - 0.34) * 9.0);
-  color += uAccent * uPower * near * (matte + f0 * 0.5 + 0.004) * mix(1.6, 0.25, day) * (1.0 - uApart);
+  color += uAccent * uPower * near * (matte + f0 * 0.5 + 0.004) * 1.6 * (1.0 - uApart);
 
   if (vTone == 11) {
-    vec3 off = mix(vec3(0.03, 0.036, 0.032), vec3(0.5, 0.56, 0.52), day) * (0.35 + studioLight + spot * (1.0 - day));
-    color = mix(off, led * mix(2.1, 1.0, day), power);
+    vec3 off = vec3(0.03, 0.036, 0.032) * (0.35 + studioLight + spot);
+    color = mix(off, led * 2.1, power);
   } else if (vTone == 12) {
     /* The Q is always Qcore green, never the RGB colour. */
-    vec3 off = mix(uBrand * 0.09, vec3(0.012, 0.035, 0.016), day) * (0.4 + 1.6 * studioLight + spot * 2.0);
-    color = mix(off, uBrand * mix(1.45, 1.0, day), power);
+    vec3 off = uBrand * 0.09 * (0.4 + 1.6 * studioLight + spot * 2.0);
+    color = mix(off, uBrand * 1.45, power);
   } else if (vTone == 9) {
-    color += led * power * 0.07 * (1.0 - day * 0.7);
+    color += led * power * 0.07;
   }
 
   /* The scan line itself, on everything that it passes. */
-  color += uAccent * uScanOn * (exp(-abs(above) * 90.0) * 1.9 + 0.22 * exp(-abs(above) * 14.0)) * (1.0 - uApart) * mix(1.0, 0.7, day);
+  color += uAccent * uScanOn * (exp(-abs(above) * 90.0) * 1.9 + 0.22 * exp(-abs(above) * 14.0)) * (1.0 - uApart);
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -208,7 +207,7 @@ void main() {
 /** The side window: reflections only, so everything behind it stays visible. */
 export const glassFragment = /* glsl */ `
 ${STUDIO}
-uniform float uTheme, uStudio, uFade;
+uniform float uStudio, uFade;
 uniform vec3 uSpot;
 varying vec3 vNormal3, vWorld;
 void main() {
@@ -217,13 +216,13 @@ void main() {
   float facing = clamp(dot(n, v), 0.0, 1.0);
   float mirror = 0.05 + 0.95 * pow(1.0 - facing, 5.0);
   float away = length(vWorld.xy - uSpot.xy);
-  float spot = exp(-away * away * 0.5) * uSpot.z * (1.0 - uTheme);
+  float spot = exp(-away * away * 0.5) * uSpot.z;
   vec3 r = normalize(reflect(-v, n) + vec3(vWorld.xy * 0.16, 0.0));
   vec3 dull, gloss;
   studio(r, vec2(0.02), dull, gloss);
-  vec3 light = (dull * 0.35 + vec3(0.86, 1.0, 0.88) * chevronBars(r, vec2(0.03)).x * 1.6) * mirror * (mix(0.3, 1.0, uTheme) + spot * 2.4);
-  vec3 tint = mix(vec3(0.004, 0.007, 0.005), vec3(0.3, 0.36, 0.32), uTheme);
-  float alpha = clamp(mix(0.05, 0.12, uTheme) + max(light.r, max(light.g, light.b)), 0.0, 1.0);
+  vec3 light = (dull * 0.35 + vec3(0.86, 1.0, 0.88) * chevronBars(r, vec2(0.03)).x * 1.6) * mirror * (0.3 + spot * 2.4);
+  vec3 tint = vec3(0.004, 0.007, 0.005);
+  float alpha = clamp(0.05 + max(light.r, max(light.g, light.b)), 0.0, 1.0);
   gl_FragColor = vec4(tint * 0.16 + light, alpha * uFade);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -237,14 +236,14 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`
 export const hologramFragment = /* glsl */ `
-uniform float uScanAt, uFade, uTheme, uTime;
+uniform float uScanAt, uFade, uTime;
 uniform vec3 uAccent;
 varying float vY;
 void main() {
   if (vY < uScanAt) discard;
   float near = exp(-(vY - uScanAt) * 9.0);
   float flow = 0.72 + 0.28 * sin(vY * 40.0 - uTime * 2.2);
-  gl_FragColor = vec4(mix(uAccent, uAccent * 0.32, uTheme) * (1.0 + near), (uFade * flow + near * 0.6) * mix(1.0, 0.8, uTheme));
+  gl_FragColor = vec4(uAccent * (1.0 + near), uFade * flow + near * 0.6);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -252,7 +251,7 @@ void main() {
 /** The floor: a shadow under the PC, the light of the pointer, and the light of the PC once it is on. */
 export const floorFragment = /* glsl */ `
 ${LED}
-uniform float uTheme, uPower, uFade, uStudio;
+uniform float uPower, uFade, uStudio;
 uniform vec3 uSpot;
 varying vec2 vUv;
 varying vec3 vWorld;
@@ -271,10 +270,9 @@ void main() {
   float lines = 0.0;
   for (int i = 0; i < 3; i++) lines += (1.0 - smoothstep(0.0, w, abs(hex - 0.46 - float(i) * 0.15) - 0.0012)) * (1.0 - float(i) * 0.3);
   vec3 glow = ledLight(atan(p.y, p.x) / 6.28318 + 0.5) * uPower * (0.34 * exp(-length(max(q, 0.0)) * 5.0) + lines * 0.5);
-  vec3 night = vec3(0.5, 0.62, 0.54) * (spot * 0.05 + uStudio * 0.012) * (1.0 + lines * 1.5) + glow * 0.55;
-  float dark = under * mix(0.85, 0.5, uTheme);
-  vec3 color = mix(night, glow * 0.5, uTheme);
-  float alpha = max(dark, max(max(night.r, night.g), night.b) * 1.2 * (1.0 - uTheme) + (lines * 0.12 + uPower * 0.14 * exp(-d * 3.0)) * uTheme) * edge * uFade;
+  vec3 color = vec3(0.5, 0.62, 0.54) * (spot * 0.05 + uStudio * 0.012) * (1.0 + lines * 1.5) + glow * 0.55;
+  float dark = under * 0.85;
+  float alpha = max(dark, max(max(color.r, color.g), color.b) * 1.2) * edge * uFade;
   gl_FragColor = vec4(color * (1.0 - under * 0.8), alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

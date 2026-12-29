@@ -21,7 +21,7 @@ ${LED}
 ${NOISE}
 ${HEXAGON}
 uniform vec3 uBackground, uBrand;
-uniform float uTheme, uWalk;
+uniform float uWalk;
 varying vec3 vWorld, vNormal2;
 const float W = ${f(CORRIDOR.halfWidth)};
 const float END = ${f(CORRIDOR.far)};
@@ -42,13 +42,13 @@ vec3 bars(float forward, float height, float blur) {
   float bar = smoothstep(0.023 + blur + px, 0.017 - blur * 0.5, d) * inRange / (1.0 + px * 22.0);
   float reach = max(abs(y) - 0.62, 0.0);
   float glow = exp(-d / 0.13) * exp(-reach / 0.2) * mix(0.55, 1.0, inRange);
-  return ledLight(index * 0.09) * lit * (bar * mix(2.4, 1.1, uTheme) / (1.0 + blur * 9.0) + glow * mix(0.17, 0.12, uTheme));
+  return ledLight(index * 0.09) * lit * (bar * 2.4 / (1.0 + blur * 9.0) + glow * 0.17);
 }
 /* The end wall with the glow of the sign. */
 vec3 endWall(vec2 p, float blur) {
   vec2 q = p - SIGN.xy;
   float body = smoothstep(1.0 + blur * 2.0, 0.9 - blur, logoHexagon(q, 0.78));
-  return uBrand * (exp(-length(q) / 0.62) * 0.22 + body * blur * 1.6) * mix(1.0, 0.3, uTheme);
+  return uBrand * (exp(-length(q) / 0.62) * 0.22 + body * blur * 1.6);
 }
 /* An open door on the right with warm lamp light behind it: the billiards room. */
 vec3 door(float forward, float height, float blur) {
@@ -56,7 +56,7 @@ vec3 door(float forward, float height, float blur) {
   float open = inX * smoothstep(2.12 + blur, 2.1 - blur, height);
   float away = length(vec2(max(abs(forward - 10.65) - 1.05, 0.0), max(height - 2.1, 0.0)));
   vec3 room = LAMP * mix(0.85, 0.3, smoothstep(0.2, 2.0, height));
-  return (room * open + LAMP * exp(-away / 0.3) * 0.07 * (1.0 - open)) * mix(1.0, 0.8, uTheme);
+  return (room * open + LAMP * exp(-away / 0.3) * 0.07 * (1.0 - open));
 }
 /* What you see through the door: a lamp over a table, with a warm wall behind. */
 vec3 billiardsRoom(vec3 from, vec3 view) {
@@ -75,7 +75,7 @@ vec3 billiardsRoom(vec3 from, vec3 view) {
   color = mix(color, at.y > 0.8 ? felt : wood * step(0.0, at.y) * (at.y > 0.62 ? 1.0 : step(0.8, abs(z))) + (at.y <= 0.62 && abs(z) < 0.8 ? LAMP * 0.02 : vec3(0.0)), table);
   float shade = step(abs(z), 0.6) * step(1.62, at.y) * step(at.y, 1.74);
   color = mix(color, at.y < 1.645 ? LAMP * 2.2 : vec3(0.02, 0.07, 0.03), shade);
-  return mix(color, color * 1.9 + vec3(0.17, 0.13, 0.085), uTheme);
+  return color;
 }
 float doorway(float forward, float height) {
   return step(9.58, forward) * step(forward, 11.72) * step(height, 2.11);
@@ -83,7 +83,7 @@ float doorway(float forward, float height) {
 
 void main() {
   float forward = ${f(CORRIDOR.near)} - vWorld.z;
-  vec3 wallColor = mix(uBackground * 0.8 + 0.0025, uBackground * 0.78, uTheme);
+  vec3 wallColor = uBackground * 0.8 + 0.0025;
   vec3 color;
 
   if (abs(vNormal2.x) > 0.5) {
@@ -114,13 +114,13 @@ void main() {
     } else if (ground) seen += endWall(hit.xy, min(blur * 1.6, 0.3));
     float mirror = mix(0.2, 0.75, pow(max(1.0 - abs(view.y), 0.0), 4.0)) * (ground ? 1.0 : 0.35);
     float joint = smoothstep(0.0, 0.01, abs(fract(vWorld.z / 1.3) - 0.5) * 1.3) * smoothstep(0.0, 0.01, abs(fract(vWorld.x / 0.9 + 0.5) - 0.5) * 0.9);
-    vec3 base = mix(uBackground * 0.55, uBackground * (ground ? 0.62 : 0.95), uTheme) * mix(0.55, 1.0, joint);
+    vec3 base = uBackground * 0.55 * mix(0.55, 1.0, joint);
     /* Light from the bars that falls on floor and ceiling next to the walls. */
     float near = exp(-(W - abs(vWorld.x)) / 0.45);
-    base += ledLight(0.3) * near * 0.028 * (1.0 - uTheme * 0.6);
+    base += ledLight(0.3) * near * 0.028;
     /* Lamp light falling out of the door onto the floor. */
     if (ground) base += LAMP * exp(-(W - vWorld.x) / 0.8) * exp(-pow(abs(forward - 10.65) / 1.15, 4.0)) * 0.13;
-    color = mix(base, seen, mirror * mix(1.0, 0.45, uTheme));
+    color = mix(base, seen, mirror);
   }
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>

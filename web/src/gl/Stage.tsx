@@ -146,7 +146,6 @@ function CoreField() {
           'uPixelRatio',
           'uScroll',
           'uVelocity',
-          'uTheme',
           'uMood',
           'uGlow',
           'uOctaves',
@@ -178,7 +177,7 @@ function TransitionOverlay() {
       new ShaderMaterial({
         vertexShader: coreFieldVertex,
         fragmentShader: overlayFragment,
-        uniforms: pick('uTime', 'uPixelRatio', 'uTheme', 'uResolution', 'uAccent', 'uTransition'),
+        uniforms: pick('uTime', 'uPixelRatio', 'uResolution', 'uAccent', 'uTransition'),
         depthTest: false,
         depthWrite: false,
         transparent: true,

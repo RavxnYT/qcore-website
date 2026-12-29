@@ -91,11 +91,10 @@ try {
       SIZES.filter(({ shape }) => !shape || /^c[13]-|^c1$|^c5-rig|^c11/.test(name))
         // A part of the picture is the same for every screen.
         .filter(({ suffix }) => (!part && !single) || !suffix)
-        .flatMap((size) => ['night', 'day'].map((theme) => ({ ...size, theme })))
-        .map(async ({ suffix, width, height, density = 1, theme }) => {
+        .map(async ({ suffix, width, height, density = 1 }) => {
           const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: density })
           await page.goto(
-            `http://localhost:${PORT}/?chapter=${id}&progress=${progress}&freeze=1&quality=high&theme=${theme}`,
+            `http://localhost:${PORT}/?chapter=${id}&progress=${progress}&freeze=1&quality=high`,
           )
           await page.waitForSelector('html[data-stage="live"][data-scroll="ready"]', { state: 'attached' })
           await page.addStyleTag({
@@ -107,7 +106,7 @@ try {
               row.scrollTo({ left: index * row.clientWidth, behavior: 'instant' })
             }, game)
           await page.waitForTimeout(800)
-          const file = `public/posters/${name}-${theme}${suffix}.webp`
+          const file = `public/posters/${name}${suffix}.webp`
           // Without the cut corners, because the page cuts them itself.
           const box = card && (await page.locator(card).boundingBox())
           const clip =
@@ -121,7 +120,7 @@ try {
           const { size } = await sharp(await page.screenshot(clip ? { clip } : {}))
             .webp({ quality: 76, effort: 6 })
             .toFile(file)
-          if (points && theme === 'night') {
+          if (points) {
             const places = await page.evaluate(() => window.__qcore.rigPoints())
             saved[points] ??= {}
             saved[points][suffix ? 'tall' : 'wide'] = places.map(({ x, y }) => [

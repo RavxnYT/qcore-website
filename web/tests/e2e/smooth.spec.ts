@@ -37,7 +37,7 @@ for (const [name, spin] of [
 ] as const)
   test(`the page never races: ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/?quality=low&theme=night')
+    await page.goto('/?quality=low')
     await live(page)
     await page.waitForTimeout(500)
     await page.mouse.move(640, 400)
@@ -56,7 +56,7 @@ for (const [name, spin] of [
   })
 
 test('single wheel steps count fully and end without a jerk', async ({ page }) => {
-  await page.goto('/?quality=low&theme=night')
+  await page.goto('/?quality=low')
   await live(page)
   await page.waitForTimeout(500)
   await page.mouse.move(640, 400)
@@ -70,7 +70,7 @@ test('single wheel steps count fully and end without a jerk', async ({ page }) =
 
 test('a link far down changes with a wipe and does not race through the page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/?quality=low&theme=night')
+  await page.goto('/?quality=low')
   await live(page)
   await page.waitForTimeout(500)
   await record(page)
@@ -101,7 +101,7 @@ test('only colours are copied, and only once per frame inside the lounge', async
       return blitFramebuffer.apply(this, values)
     }
   })
-  await page.goto('/?quality=medium&theme=night&chapter=c2&progress=0.32')
+  await page.goto('/?quality=medium&chapter=c2&progress=0.32')
   await live(page)
   await page.waitForTimeout(1500)
   const { copies, colour } = await page.evaluate(async () => {
@@ -117,7 +117,7 @@ test('only colours are copied, and only once per frame inside the lounge', async
 })
 
 test('the next scenes are loaded while resting and stay on computers', async ({ page }) => {
-  await page.goto('/?quality=medium&theme=night')
+  await page.goto('/?quality=medium')
   await live(page)
   const scenes = () => page.evaluate(() => window.__qcore.scenes().mounted.join())
   await expect.poll(scenes, { timeout: 20_000 }).toBe('c1,c11,c2,c3,c4,c5,c6,c7,c8')

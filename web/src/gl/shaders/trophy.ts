@@ -22,7 +22,7 @@ void main() {
 
 export const trophyFragment = /* glsl */ `
 ${NOISE}
-uniform float uTheme, uFade, uLamp, uEngraved, uMirror, uSize;
+uniform float uFade, uLamp, uEngraved, uMirror, uSize;
 uniform vec3 uAccent, uBrand, uMiddle;
 uniform sampler2D uMark;
 varying vec3 vOwn, vNormal2, vWorld, vOwnNormal;
@@ -49,11 +49,7 @@ vec3 hall(vec3 r, float soft) {
     + 0.16 * smoothstep(-0.2, 1.0, r.y) + 0.07 * smoothstep(0.1, -0.9, r.y));
   /* Two thin lamps behind it draw the edge. They are there from the beginning. */
   night += uAccent * (box(r, normalize(vec3(-0.93, 0.12, -0.34)), up, vec2(1.6, 0.13), 0.08) + box(r, normalize(vec3(0.95, 0.05, -0.3)), up, vec2(1.6, 0.11), 0.08)) * mix(1.7, 0.02, uLamp);
-  vec3 day = mix(vec3(0.3, 0.33, 0.29), vec3(0.95, 1.0, 0.94), smoothstep(-0.5, 0.7, r.y)) * (0.55 + 0.35 * uLamp)
-    + WARM * uLamp * (0.75 * box(r, normalize(vec3(-0.7, 0.3, 0.64)), up, vec2(1.2, 0.14), 0.2 + soft) + 1.3 * box(r, normalize(vec3(0.05, 0.86, 0.5)), vec3(1.0, 0.0, 0.0), vec2(0.42, 0.24), 0.15));
-  /* Dark cards between the bright walls. Without them gold looks like yellow paint. */
-  day *= 1.0 - 0.72 * box(r, normalize(vec3(0.55, 0.0, 0.83)), up, vec2(1.6, 0.2), 0.12) - 0.6 * box(r, normalize(vec3(-0.3, -0.1, 0.95)), up, vec2(1.6, 0.1), 0.12);
-  return mix(night, day, uTheme);
+  return night;
 }
 
 void main() {
@@ -86,7 +82,7 @@ void main() {
   if (vTone == 2) {
     /* Polished black stone. */
     float vein = smoothstep(0.04, 0.0, abs(noise(vOwn.xy * vec2(7.0, 11.0) + noise(vOwn.zy * 9.0) * 2.0) - 0.5));
-    vec3 base = mix(vec3(0.006, 0.007, 0.0065), vec3(0.03, 0.034, 0.031), uTheme) + vein * 0.007 * uLamp;
+    vec3 base = vec3(0.006, 0.007, 0.0065) + vein * 0.007 * uLamp;
     color = base * (0.4 + uLamp * 2.0 * max(n.y * 0.7 + 0.3, 0.0)) + hall(r, 0.03) * (0.05 + 0.95 * edge) * 0.8;
   } else {
     vec3 gold = vTone == 3 ? vec3(1.0, 0.76, 0.42) : vec3(1.0, 0.66, 0.24);
@@ -96,17 +92,17 @@ void main() {
     vec3 f0 = gold + (1.0 - gold) * edge;
     color = hall(r, vTone == 1 ? 0.35 : 0.06) * f0;
     /* Second bounce: gold that sees gold. */
-    color += gold * gold * (0.004 + 0.085 * uLamp) * mix(1.0, 2.2, uTheme) * (0.4 + 0.6 * smoothstep(-1.0, 1.0, n.y));
+    color += gold * gold * (0.004 + 0.085 * uLamp) * (0.4 + 0.6 * smoothstep(-1.0, 1.0, n.y));
     if (vTone == 1) color *= mix(0.16, 1.0, smoothstep(0.45, 0.97, vOwn.y)) * vec3(1.0, 0.86, 0.66);
     /* Less light under the bowl and beside the knot. */
     color *= 0.45 + 0.55 * max(smoothstep(0.4, 0.52, vOwn.y), smoothstep(0.42, 0.18, vOwn.y));
-    color = mix(color, color * 0.16 + uBrand * mix(1.05, 0.42, uTheme) * (0.75 + 0.25 * uLamp), mark * mix(0.9, 0.86, uTheme));
+    color = mix(color, color * 0.16 + uBrand * 1.05 * (0.75 + 0.25 * uLamp), mark * 0.9);
     color = mix(color, color * 0.12, wall * 0.9) + WARM * lip * (0.25 + 1.1 * uLamp);
     color += uBrand * line * 3.0;
   }
   float alpha = uFade;
   /* The picture in the floor gets weaker with the distance from it. */
-  if (uMirror > 0.5) alpha *= smoothstep(0.34, 0.0, vOwn.y) * mix(0.42, 0.2, uTheme);
+  if (uMirror > 0.5) alpha *= smoothstep(0.34, 0.0, vOwn.y) * 0.42;
   gl_FragColor = vec4(color, alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -120,14 +116,13 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`
 export const poolFragment = /* glsl */ `
-uniform float uTheme, uLamp, uFade;
+uniform float uLamp, uFade;
 varying vec2 vAt;
 void main() {
   float far = length(vAt);
   float light = exp(-far * far * 7.5) * smoothstep(1.0, 0.6, far) * uLamp;
-  float shadow = exp(-pow(far / 0.29, 4.0)) * mix(0.75, 0.5, uTheme);
-  shadow = max(shadow, uTheme * 0.24 * exp(-far * far * 9.0));
-  vec3 color = vec3(1.0, 0.62, 0.26) * light * mix(0.2, 0.0, uTheme);
+  float shadow = exp(-pow(far / 0.29, 4.0)) * 0.75;
+  vec3 color = vec3(1.0, 0.62, 0.26) * light * 0.2;
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -138,7 +133,7 @@ void main() {
 /** S08: the cone of the lamp, drawn on a flat rectangle behind the trophy. x from -1 to 1, y from 0 at the lamp to 1. */
 export const beamFragment = /* glsl */ `
 ${NOISE}
-uniform float uTheme, uLamp, uTime;
+uniform float uLamp, uTime;
 varying vec2 vAt;
 void main() {
   float down = 0.5 - vAt.y * 0.5;
@@ -147,7 +142,7 @@ void main() {
   float body = smoothstep(1.0, 0.25, across) * (0.35 + 0.65 * smoothstep(1.0, 0.0, across));
   float smoke = 0.72 + 0.4 * noise(vec2(vAt.x * 2.4 + uTime * 0.05, down * 3.0 - uTime * 0.07));
   float fade = mix(1.0, 0.16, smoothstep(0.0, 0.95, down)) * smoothstep(1.0, 0.82, down);
-  gl_FragColor = vec4(vec3(1.0, 0.68, 0.34) * body * smoke * fade * uLamp * mix(0.3, 0.0, uTheme), 1.0);
+  gl_FragColor = vec4(vec3(1.0, 0.68, 0.34) * body * smoke * fade * uLamp * 0.3, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -168,11 +163,11 @@ void main() {
   gl_PointSize = uPoint * (0.6 + seed) ;
 }`
 export const dustFragment = /* glsl */ `
-uniform float uLamp, uTheme;
+uniform float uLamp;
 varying float vLight;
 void main() {
   float dot2 = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5));
-  gl_FragColor = vec4(vec3(1.0, 0.78, 0.48) * dot2 * vLight * uLamp * mix(0.7, 0.0, uTheme), 1.0);
+  gl_FragColor = vec4(vec3(1.0, 0.78, 0.48) * dot2 * vLight * uLamp * 0.7, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`

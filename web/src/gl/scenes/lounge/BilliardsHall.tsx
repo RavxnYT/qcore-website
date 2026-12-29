@@ -37,7 +37,7 @@ import type { ActiveQuality } from '../../quality'
 import { pick } from '../../uniforms'
 import { seeded } from '../mark-geometry'
 import { Many } from '../Many'
-import { placed, useOwned, useThemedMaterial } from '../parts'
+import { placed, useOwned, useRoomMaterial } from '../parts'
 import { ballFields } from './ball-fields'
 import { BALL, HERO_TABLE, LAMP, rack, TABLE, TABLES } from './plan'
 
@@ -90,11 +90,11 @@ const GAME = [
 
 /** Third stop: five tables under warm lamps. The tour ends at the last one, in front of a full rack. */
 export function BilliardsHall({ quality }: { quality: ActiveQuality }) {
-  const wood = useThemedMaterial('#3a1f10', '#6a4529', { roughness: 0.34, env: 0.06 })
-  const enamel = useThemedMaterial('#0f3d20', '#1d6335', { roughness: 0.3, env: 0.25 })
-  const cushion = useThemedMaterial('#0a3a1a', '#1f7a3c', { roughness: 0.95, env: 0 })
-  const black = useThemedMaterial('#030303', '#0c0d0c', { roughness: 0.8, env: 0 })
-  const maple = useThemedMaterial('#b98a50', '#cfa368', { roughness: 0.35, env: 0.1 })
+  const wood = useRoomMaterial('#3a1f10', { roughness: 0.34, env: 0.06 })
+  const enamel = useRoomMaterial('#0f3d20', { roughness: 0.3, env: 0.25 })
+  const cushion = useRoomMaterial('#0a3a1a', { roughness: 0.95, env: 0 })
+  const black = useRoomMaterial('#030303', { roughness: 0.8, env: 0 })
+  const maple = useRoomMaterial('#b98a50', { roughness: 0.35, env: 0.1 })
 
   const room = useOwned(
     () =>
@@ -102,7 +102,7 @@ export function BilliardsHall({ quality }: { quality: ActiveQuality }) {
         vertexShader: roomVertex,
         fragmentShader: billiardsFragment,
         side: BackSide,
-        uniforms: pick('uTheme', 'uBackground'),
+        uniforms: pick('uBackground'),
       }),
   )
   const hero = useMemo(() => rack(), [])
@@ -111,7 +111,7 @@ export function BilliardsHall({ quality }: { quality: ActiveQuality }) {
       vertexShader: feltVertex,
       fragmentShader: feltFragment,
       uniforms: {
-        ...pick('uTheme', 'uBackground'),
+        ...pick('uBackground'),
         uBalls: {
           value: Array.from({ length: 16 }, (_, i) =>
             balls[i] ? new Vector3(balls[i].x, balls[i].z, 1) : new Vector3(),
@@ -126,7 +126,6 @@ export function BilliardsHall({ quality }: { quality: ActiveQuality }) {
       new ShaderMaterial({
         vertexShader: coneVertex,
         fragmentShader: coneFragment,
-        uniforms: pick('uTheme'),
         blending: AdditiveBlending,
         transparent: true,
         depthWrite: false,
@@ -138,7 +137,6 @@ export function BilliardsHall({ quality }: { quality: ActiveQuality }) {
       new ShaderMaterial({
         vertexShader: glowVertex,
         fragmentShader: glowFragment,
-        uniforms: pick('uTheme'),
         side: BackSide,
       }),
   )
@@ -149,7 +147,7 @@ export function BilliardsHall({ quality }: { quality: ActiveQuality }) {
       new ShaderMaterial({
         vertexShader: ballVertex,
         fragmentShader: ballFragment,
-        uniforms: { ...pick('uTheme', 'uBackground'), uFields: { value: fields } },
+        uniforms: { ...pick('uBackground'), uFields: { value: fields } },
       }),
   )
 

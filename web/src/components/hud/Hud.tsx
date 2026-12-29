@@ -50,13 +50,8 @@ export function Hud() {
   // The page behind the canvas takes the chapter colour too, for visitors without 3D (F20).
   useEffect(() => {
     const root = document.documentElement
-    const { night, day } = sections[active]!.background
-    root.style.setProperty('--chapter-night', night)
-    root.style.setProperty('--chapter-day', day)
-    return () => {
-      root.style.removeProperty('--chapter-night')
-      root.style.removeProperty('--chapter-day')
-    }
+    root.style.setProperty('--chapter', sections[active]!.background.color)
+    return () => void root.style.removeProperty('--chapter')
   }, [active])
 
   const label = sections[active]?.hudLabel ?? ''

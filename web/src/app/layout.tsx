@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Archivo, Martian_Mono } from 'next/font/google'
 import { env } from '@/env'
-import { BOOT_SCRIPT } from '@/lib/theme'
+import { BOOT_SCRIPT } from '@/lib/head-script'
 import '@/styles/globals.css'
 
 const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-archivo' })
@@ -16,21 +16,13 @@ export const metadata: Metadata = {
     'Esports and billiards in Tabarja, Aqua, Kfarhabab and Zouk. Find a branch, book a station and join tournaments.',
 }
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#060a07' },
-    { media: '(prefers-color-scheme: light)', color: '#eef4ec' },
-  ],
+  themeColor: '#060a07',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // The script below changes attributes on <html> before React starts, so a difference here is expected.
-    <html
-      lang="en"
-      data-theme="night"
-      className={`${archivo.variable} ${martian.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${archivo.variable} ${martian.variable}`} suppressHydrationWarning>
       <head>
         <noscript>
           <style>

@@ -15,8 +15,6 @@ export const shared = {
   uScroll: { value: 0 },
   uVelocity: { value: 0 },
   uAccent: { value: new Color('#38fc38') },
-  /** 0 night, 1 day. */
-  uTheme: { value: 0 },
   uOctaves: { value: 3 },
   /** RGB mode: 0 static, 1 breathing, 2 wave, 3 reactive. */
   uMode: { value: 0 },

@@ -3,25 +3,21 @@ import { parseTestMode } from './test-mode'
 
 describe('test mode', () => {
   it('reads every setting', () => {
-    expect(parseTestMode('?chapter=c5&progress=0.6&freeze=1&quality=high&theme=night&rgb=470', true)).toEqual(
-      {
-        chapter: 'c5',
-        progress: 0.6,
-        freeze: true,
-        quality: 'high',
-        theme: 'night',
-        rgb: 110,
-        event: null,
-      },
-    )
+    expect(parseTestMode('?chapter=c5&progress=0.6&freeze=1&quality=high&rgb=470', true)).toEqual({
+      chapter: 'c5',
+      progress: 0.6,
+      freeze: true,
+      quality: 'high',
+      rgb: 110,
+      event: null,
+    })
   })
   it('ignores nonsense', () => {
-    expect(parseTestMode('?chapter=c99&progress=abc&freeze=yes&quality=ultra&theme=x&rgb=', true)).toEqual({
+    expect(parseTestMode('?chapter=c99&progress=abc&freeze=yes&quality=ultra&rgb=', true)).toEqual({
       chapter: null,
       progress: 0,
       freeze: false,
       quality: null,
-      theme: null,
       rgb: null,
       event: null,
     })

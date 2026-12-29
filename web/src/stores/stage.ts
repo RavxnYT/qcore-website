@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 import type { ActiveQuality, QualityChoice, QualityLevel } from '@/gl/quality'
 import { lowerQuality } from '@/gl/quality'
-import { GRAPHICS_KEY } from '@/lib/theme'
+import { GRAPHICS_KEY } from '@/lib/head-script'
 import type { ChapterId } from '@/motion/chapters'
 
 const KEY = GRAPHICS_KEY

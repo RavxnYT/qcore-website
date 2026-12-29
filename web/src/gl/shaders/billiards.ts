@@ -26,7 +26,6 @@ ${NOISE}
 ${COLOR}
 ${LAMPS}
 uniform vec3 uBackground;
-uniform float uTheme;
 varying vec3 vWorld, vNormal2;
 
 vec2 table(int i) {
@@ -41,15 +40,15 @@ vec3 wallColor(vec3 at, float along) {
   /* Wooden slats below, plaster above, a wall light every 2.6 m. */
   float slat = abs(fract(along / 0.14) - 0.5) * 0.14;
   float wood = step(at.y, 1.15);
-  vec3 plaster = mix(vec3(0.012, 0.0095, 0.0065), uBackground * 0.82, uTheme);
-  vec3 planks = mix(vec3(0.016, 0.0085, 0.0042), vec3(0.34, 0.22, 0.13), uTheme) * (0.65 + 0.5 * hash(vec2(floor(along / 0.14), 3.0))) * mix(smoothstep(0.002, 0.009, slat), 0.9, smoothstep(3.0, 10.0, distance(at, cameraPosition)));
+  vec3 plaster = vec3(0.012, 0.0095, 0.0065);
+  vec3 planks = vec3(0.016, 0.0085, 0.0042) * (0.65 + 0.5 * hash(vec2(floor(along / 0.14), 3.0))) * mix(smoothstep(0.002, 0.009, slat), 0.9, smoothstep(3.0, 10.0, distance(at, cameraPosition)));
   vec3 color = mix(plaster, planks, wood);
   float across = (fract(along / 2.6) - 0.5) * 2.6;
   float up = at.y - 1.95;
   float wash = exp(-abs(across) / 0.42) * exp(-abs(up) / 0.62);
   float fixture = step(abs(across), 0.05) * step(abs(up), 0.14);
-  color += LAMP * wash * mix(0.2, 0.1, uTheme) * mix(1.0, 0.7, wood);
-  color = mix(color, LAMP * mix(1.5, 0.9, uTheme), fixture);
+  color += LAMP * wash * 0.2 * mix(1.0, 0.7, wood);
+  color = mix(color, LAMP * 1.5, fixture);
   color *= 1.0 - 0.6 * step(abs(at.y - 1.15), 0.018);
   return color;
 }
@@ -63,17 +62,17 @@ void main() {
   } else if (abs(vNormal2.z) > 0.5) {
     color = wallColor(vWorld, vWorld.x);
   } else if (vNormal2.y < -0.5) {
-    color = mix(vec3(0.006, 0.0052, 0.004), uBackground * 0.92, uTheme);
-    for (int i = 0; i < ${TABLES.length}; i++) color += LAMP * exp(-length(vWorld.xz - table(i)) / 1.1) * 0.02 * (1.0 - uTheme);
+    color = vec3(0.006, 0.0052, 0.004);
+    for (int i = 0; i < ${TABLES.length}; i++) color += LAMP * exp(-length(vWorld.xz - table(i)) / 1.1) * 0.02;
   } else {
     /* Floor boards along the room. */
     float board = floor(vWorld.z / 0.16);
     float grain = noise(vec2(vWorld.x * 1.3 + board * 7.0, vWorld.z * 60.0));
-    vec3 wood = mix(vec3(0.022, 0.0125, 0.0068), vec3(0.42, 0.29, 0.18), uTheme) * (0.6 + 0.35 * hash(vec2(board, 1.0)) + 0.3 * grain);
+    vec3 wood = vec3(0.022, 0.0125, 0.0068) * (0.6 + 0.35 * hash(vec2(board, 1.0)) + 0.3 * grain);
     float joint = smoothstep(0.0, 0.006, abs(fract(vWorld.z / 0.16) - 0.5) * 0.16);
     /* Joints fade out where they would be thinner than a pixel. */
     joint = mix(min(joint, 1.0), 0.94, smoothstep(2.5, 9.0, distance(vWorld, cameraPosition)));
-    float light = mix(0.35, 0.95, uTheme);
+    float light = 0.35;
     vec3 mirror = vec3(0.0);
     vec3 ray = reflect(view, normalize(vec3((grain - 0.5) * 0.02, 1.0, (hash(vec2(board, 5.0)) - 0.5) * 0.02)));
     vec2 hit = vWorld.xz + ray.xz * (LAMP_Y / max(ray.y, 0.03));
@@ -82,15 +81,15 @@ void main() {
       float d = boxDistance(at, vec2(${f(TABLE.length / 2)}, ${f(TABLE.width / 2)}));
       /* The table keeps the light off the floor right beside it: long soft shadows. */
       light *= 1.0 - 0.85 * exp(-max(d, 0.0) / 0.16);
-      light += exp(-abs(d - 0.75) / 0.6) * mix(1.1, 0.15, uTheme);
+      light += exp(-abs(d - 0.75) / 0.6) * 1.1;
       float blur = 0.05 + length(hit - vWorld.xz) * 0.05;
       mirror += LAMP * smoothstep(0.17 + blur, 0.17 - blur, nearestLamp(hit - table(i))) / (1.0 + blur * 9.0);
     }
-    color = wood * light * joint * mix(vec3(1.0, 0.78, 0.5), vec3(1.0), uTheme);
-    color += mirror * mix(0.05, 0.5, pow(max(1.0 - abs(view.y), 0.0), 4.0)) * mix(1.0, 0.5, uTheme);
+    color = wood * light * joint * vec3(1.0, 0.78, 0.5);
+    color += mirror * mix(0.05, 0.5, pow(max(1.0 - abs(view.y), 0.0), 4.0));
   }
   float far = smoothstep(9.0, 20.0, distance(vWorld, cameraPosition));
-  color = mix(color, mix(vec3(0.011, 0.008, 0.005), uBackground, uTheme), far * 0.4);
+  color = mix(color, vec3(0.011, 0.008, 0.005), far * 0.4);
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -114,7 +113,6 @@ export const feltFragment = /* glsl */ `
 ${NOISE}
 ${COLOR}
 ${LAMPS}
-uniform float uTheme;
 uniform vec3 uBackground;
 uniform vec3 uBalls[16]; /* x, z, 1 = there is a ball */
 varying vec2 vAt;
@@ -136,7 +134,7 @@ void main() {
   vec2 toRail = vec2(${f(TABLE.playLength / 2 - 0.045)}, ${f(TABLE.playWidth / 2 - 0.045)}) - abs(vAt);
   shadow *= 1.0 - 0.45 * exp(-max(min(toRail.x, toRail.y), 0.0) / 0.018);
   vec3 cloth = vec3(0.018, 0.2, 0.062) * weave;
-  vec3 color = cloth * (LAMP * light * 1.5 * mix(1.0, 0.7, uTheme) + vec3(0.5, 0.62, 0.55) * mix(0.03, 1.15, uTheme)) * shadow;
+  vec3 color = cloth * (LAMP * light * 1.5 + vec3(0.5, 0.62, 0.55) * 0.03) * shadow;
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -159,7 +157,6 @@ export const ballFragment = /* glsl */ `
 ${COLOR}
 ${LAMPS}
 uniform sampler2D uFields;
-uniform float uTheme;
 uniform vec3 uBackground;
 varying vec2 vField;
 varying vec3 vWorld, vNormal2, vTable;
@@ -170,7 +167,6 @@ void main() {
   vec2 at = vWorld.xz - vTable.xy;
   float above = smoothstep(-0.35, 1.0, n.y);
   vec3 light = LAMP * (pool(at, 0.6) * 1.15 + 0.1) * above + vec3(0.02, 0.16, 0.055) * smoothstep(0.3, -0.9, n.y) * 0.8;
-  light += vec3(0.55, 0.62, 0.58) * uTheme * (0.35 + 0.65 * above);
   vec3 color = paint * light;
   /* Polished surface. */
   vec3 ray = reflect(view, n);
@@ -179,7 +175,7 @@ void main() {
     vec2 hit = at + ray.xz * ((LAMP_Y - vWorld.y) / ray.y);
     float d = nearestLamp(hit);
     color += LAMP * smoothstep(0.19, 0.15, d) * (0.35 + fresnel * 2.0) * 2.4;
-    color += mix(vec3(0.02, 0.014, 0.009), uBackground * 0.7, uTheme) * fresnel;
+    color += vec3(0.02, 0.014, 0.009) * fresnel;
   } else color += vec3(0.02, 0.2, 0.06) * LAMP * fresnel;
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
@@ -199,13 +195,12 @@ void main() {
 }`
 export const coneFragment = /* glsl */ `
 ${COLOR}
-uniform float uTheme;
 varying float vDown;
 varying vec3 vNormal2, vView;
 void main() {
   float soft = pow(clamp(abs(dot(normalize(vNormal2), normalize(vView))), 0.0001, 1.0), 2.2);
   float fade = pow(clamp(1.0 - vDown, 0.0, 1.0), 1.6) * soft;
-  gl_FragColor = vec4(LAMP * mix(0.26, 0.12, uTheme), fade);
+  gl_FragColor = vec4(LAMP * 0.26, fade);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -215,9 +210,8 @@ export const glowVertex = /* glsl */ `
 void main() { gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`
 export const glowFragment = /* glsl */ `
 ${COLOR}
-uniform float uTheme;
 void main() {
-  gl_FragColor = vec4(mix(LAMP * 2.3, vec3(1.1, 0.9, 0.62), uTheme * 0.6), 1.0);
+  gl_FragColor = vec4(LAMP * 2.3, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`

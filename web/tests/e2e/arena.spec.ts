@@ -28,7 +28,7 @@ const difference = (a: Buffer, b: Buffer) =>
   a.reduce((sum, value, i) => sum + Math.abs(value - b[i]!), 0) / a.length
 
 test('every game has its own picture, forwards and backwards', async ({ page }) => {
-  await page.goto('/?quality=low&theme=night&freeze=1&chapter=c6')
+  await page.goto('/?quality=low&freeze=1&chapter=c6')
   await live(page)
   await hidePage(page)
   await expect(page.locator('#c6[data-travels]')).toHaveCount(1)
@@ -50,7 +50,7 @@ test('every game has its own picture, forwards and backwards', async ({ page }) 
 })
 
 test('the arrow keys and Enter lead through the games, and the choice is announced', async ({ page }) => {
-  await page.goto('/?quality=low&theme=night&chapter=c6&progress=0.02')
+  await page.goto('/?quality=low&chapter=c6&progress=0.02')
   await live(page)
   await expect(page.locator('#c6[data-travels]')).toHaveCount(1)
   await page.locator('#c6').getByRole('link', { name: 'All games' }).focus()
@@ -83,7 +83,7 @@ test('the arrow keys and Enter lead through the games, and the choice is announc
 })
 
 test('a quick hand over the names never makes the picture jump or go dark', async ({ page }) => {
-  await page.goto('/?quality=low&theme=night&chapter=c6&progress=0.05')
+  await page.goto('/?quality=low&chapter=c6&progress=0.05')
   await live(page)
   await expect(page.locator('#c6[data-travels]')).toHaveCount(1)
   await page.waitForTimeout(700)
@@ -134,7 +134,7 @@ test('phones swipe through the games', async ({ browser }) => {
     isMobile: true,
   })
   const page = await context.newPage()
-  await page.goto('/?quality=low&theme=night&freeze=1&chapter=c6')
+  await page.goto('/?quality=low&freeze=1&chapter=c6')
   await live(page)
   await hidePage(page)
   await expect(page.locator('#c6[data-travels]')).toHaveCount(0)
@@ -163,7 +163,7 @@ test('phones swipe through the games', async ({ browser }) => {
 
 test('without 3D the games are the same row, with still pictures', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('qcore-graphics', 'off'))
-  await page.goto('/?theme=night')
+  await page.goto('/')
   await page.waitForSelector('html[data-scroll="ready"]', { state: 'attached' })
   await page.locator('#c6').evaluate((section) => section.scrollIntoView({ behavior: 'instant' }))
   await expect(page.locator('#c6 [data-still="loaded"]').first()).toBeVisible()

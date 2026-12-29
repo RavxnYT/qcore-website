@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { beirutTheme, BOOT_SCRIPT, resolveTheme, type ThemeChoice } from './theme'
+import { BOOT_SCRIPT } from './head-script'
 
 type Page = { path?: string; search?: string; seen?: boolean; reduced?: boolean }
 function boot(
   stored: Record<string, string>,
-  now: Date,
   { path = '/', search = '', seen = false, reduced = false }: Page = {},
 ) {
   const props: Record<string, string> = {}
@@ -14,15 +13,9 @@ function boot(
     style: { setProperty: (key: string, value: string) => void (props[key] = value) },
     timers: [] as Array<{ run: () => void; after: number }>,
   }
-  const FakeDate = class extends Date {
-    constructor() {
-      super(now.getTime())
-    }
-  }
   new Function(
     'document',
     'localStorage',
-    'Date',
     'sessionStorage',
     'location',
     'matchMedia',
@@ -31,7 +24,6 @@ function boot(
   )(
     { documentElement: root },
     { getItem: (key: string) => stored[key] ?? null },
-    FakeDate,
     { getItem: () => (seen ? '1' : null) },
     { pathname: path, search },
     () => ({ matches: reduced }),
@@ -41,9 +33,8 @@ function boot(
 }
 
 describe('loading drawing', () => {
-  const now = new Date()
   it('starts on the first visit to the home page and always ends within 1.8 seconds', () => {
-    const root = boot({}, now)
+    const root = boot({})
     expect(root.dataset.boot).toBe('on')
     expect(root.timers).toHaveLength(1)
     expect(root.timers[0]!.after).toBeLessThanOrEqual(1500)
@@ -57,33 +48,31 @@ describe('loading drawing', () => {
     ['3D switched off', { 'qcore-graphics': 'off' }, {}],
     ['a frozen test picture', {}, { search: '?chapter=c1&freeze=1' }],
   ] as Array<[string, Record<string, string>, Page]>)('is skipped for %s', (_, stored, page) => {
-    const root = boot(stored, now, page)
+    const root = boot(stored, page)
     expect(root.dataset.boot).toBeUndefined()
     expect(root.timers).toHaveLength(0)
   })
 })
 
-describe('day and night', () => {
-  it('follows the Beirut clock', () => {
-    expect(beirutTheme(new Date('2026-12-28T04:29:00Z'))).toBe('night') // 06:29
-    expect(beirutTheme(new Date('2026-12-28T04:30:00Z'))).toBe('day') // 06:30
-    expect(beirutTheme(new Date('2026-12-28T16:30:00Z'))).toBe('night') // 18:30
-    expect(beirutTheme(new Date('2026-07-01T15:29:00Z'))).toBe('day') // 18:29 in summer
-  })
-  it('the script in <head> agrees with the app for every half hour and choice', () => {
-    for (let i = 0; i < 48; i++)
-      for (const choice of ['auto', 'day', 'night'] as ThemeChoice[]) {
-        const now = new Date(Date.UTC(2026, 6, 1, 0, i * 30))
-        expect(boot({ 'qcore-theme': choice }, now).dataset.theme).toBe(resolveTheme(choice, now))
-      }
-  })
+describe('saved settings', () => {
   it('knows before the first paint that 3D is switched off, so the page does not jump later', () => {
-    expect(boot({ 'qcore-graphics': 'off' }, new Date()).dataset.quality).toBe('off')
-    expect(boot({ 'qcore-graphics': 'high' }, new Date()).dataset.quality).toBeUndefined()
+    expect(boot({ 'qcore-graphics': 'off' }).dataset.quality).toBe('off')
+    expect(boot({ 'qcore-graphics': 'high' }).dataset.quality).toBeUndefined()
+  })
+  it('shows the saved colour, also from the time when there was a light version', () => {
+    const accent = (value: unknown) => boot({ 'qcore-rgb': JSON.stringify({ mode: 'wave', accent: value }) })
+    expect(accent('#ff8800').props).toMatchObject({ '--accent': '#ff8800' })
+    expect(accent('#ff8800').dataset.rgb).toBe('wave')
+    expect(accent({ night: '#ff8800', day: '#663300' }).props).toMatchObject({ '--accent': '#ff8800' })
+  })
+  it('is always dark, also for visitors who had chosen the light version', () => {
+    expect(boot({ 'qcore-theme': 'day' }).dataset.theme).toBeUndefined()
   })
   it('ignores damaged or unsafe saved lighting', () => {
-    const bad = JSON.stringify({ mode: 'x', accent: { night: 'url(evil)', day: '#000000' } })
-    expect(boot({ 'qcore-rgb': bad }, new Date(), { path: '/games' }).props).toEqual({})
-    expect(boot({ 'qcore-rgb': '{broken' }, new Date()).dataset.rgb).toBeUndefined()
+    for (const accent of ['url(evil)', { night: 'url(evil)', day: '#000000' }, 7])
+      expect(boot({ 'qcore-rgb': JSON.stringify({ mode: 'x', accent }) }, { path: '/games' }).props).toEqual(
+        {},
+      )
+    expect(boot({ 'qcore-rgb': '{broken' }).dataset.rgb).toBeUndefined()
   })
 })

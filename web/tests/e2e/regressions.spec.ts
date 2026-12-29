@@ -79,7 +79,7 @@ test('BUG-008: data saver beats a saved choice and nothing is downloaded', async
 
 test('BUG-009: a picture fills the gap while lost 3D starts again', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/?quality=low&theme=night&chapter=c2&progress=0.72')
+  await page.goto('/?quality=low&chapter=c2&progress=0.72')
   await live(page)
   await page.waitForTimeout(600)
   await page.evaluate(() => window.__qcore.loseContext())
@@ -100,7 +100,7 @@ test('BUG-010: the hero links can be reached on a phone held sideways', async ({
     [667, 375],
   ] as const) {
     await page.setViewportSize({ width, height })
-    await page.goto('/?quality=low&theme=night')
+    await page.goto('/?quality=low')
     await live(page)
     for (const name of ['Book a station', 'Next tournament']) {
       const box = (await page.locator('#c1').getByRole('link', { name }).boundingBox())!
@@ -115,7 +115,7 @@ test('BUG-010: with very large text the chapters scroll like normal content', as
   await page.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = '200%'))
   })
-  await page.goto('/?quality=low&theme=night')
+  await page.goto('/?quality=low')
   await live(page)
   await expect(page.locator('#c1')).toHaveAttribute('data-unpinned')
   const link = page.locator('#c1').getByRole('link', { name: 'Next tournament' })
@@ -130,7 +130,7 @@ test('BUG-011: the Tab key walks through the tour and always lands on something 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/?quality=low&theme=night')
+  await page.goto('/?quality=low')
   await live(page)
   await page.locator('#c1').getByRole('link', { name: 'Next tournament' }).focus()
   const focused = () =>
@@ -169,7 +169,7 @@ test('BUG-011: the Tab key walks through the tour and always lands on something 
 
 test('BUG-012: turning the phone keeps the place in the tour', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/?quality=low&theme=night&chapter=c2&progress=0.32')
+  await page.goto('/?quality=low&chapter=c2&progress=0.32')
   await live(page)
   await page.waitForTimeout(500)
   const before = await progressOf(page, 'c2')
@@ -201,7 +201,7 @@ test('BUG-013: the open menu fits on the smallest phones', async ({ page }) => {
 
 test('BUG-009, second part: the picture in the gap is a real picture, not a dark panel', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 700 })
-  await page.goto('/?quality=low&theme=night&chapter=c2&progress=0.32')
+  await page.goto('/?quality=low&chapter=c2&progress=0.32')
   await live(page)
   await page.evaluate(() => window.__qcore.loseContext())
   await page.waitForFunction(() =>
@@ -218,7 +218,7 @@ test('BUG-009, second part: the picture in the gap is a real picture, not a dark
 // BUG-014 is checked by scripts/check-budgets.mjs, which measures in a browser and is part of `pnpm verify`.
 
 test('BUG-016: the glitch lasts no longer than 350 ms in total', async ({ page }) => {
-  await page.goto('/games?quality=low&theme=night')
+  await page.goto('/games?quality=low')
   await live(page)
   await page.evaluate(() => {
     const state = { active: 0, last: performance.now() }
@@ -290,7 +290,7 @@ test('BUG-018: a link to the open page closes the menu too', async ({ page }) =>
 
 test('BUG-019: phones show the name of the current chapter', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/?chapter=c2&progress=0.72&freeze=1&quality=low&theme=night')
+  await page.goto('/?chapter=c2&progress=0.72&freeze=1&quality=low')
   await live(page)
   const name = page.locator('[data-hud-name]')
   await expect(name).toHaveText('Lounge')
@@ -349,7 +349,7 @@ test('BUG-023: the browser console stays clean', async ({ page }) => {
     if (/error|warning/.test(message.type()) && !message.text().includes('THREE.Clock'))
       messages.push(message.text())
   })
-  await page.goto('/?quality=low&theme=night')
+  await page.goto('/?quality=low')
   await live(page)
   for (const id of ['c2', 'c3', 'c7', 'c8', 'c11', 'c1']) {
     await page.evaluate((chapter) => document.getElementById(chapter)!.scrollIntoView(), id)
@@ -360,7 +360,7 @@ test('BUG-023: the browser console stays clean', async ({ page }) => {
 
 for (const quality of ['low', 'medium'])
   test(`no room of the lounge has to be prepared while scrolling (${quality})`, async ({ page }) => {
-    await page.goto(`/?quality=${quality}&theme=night`)
+    await page.goto(`/?quality=${quality}`)
     await live(page)
     await page.waitForTimeout(1000)
     const steps = await page.evaluate(async () => {
@@ -470,7 +470,7 @@ test('BUG-025: while the 3D engine is on its way, the tour shows its still pictu
     })
     watch.observe(document, { childList: true, subtree: true })
   })
-  await page.goto('/?theme=night')
+  await page.goto('/')
   await page.waitForSelector('html[data-scroll="ready"]', { state: 'attached' })
   await expect(page.locator('[data-still]').first()).toBeAttached()
   expect(await page.evaluate(() => (window as unknown as { __stillsAt: number }).__stillsAt)).toBeLessThan(
@@ -512,7 +512,7 @@ test('BUG-027: the still ball and crosshair are whole on every screen', async ({
   ] as const) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
     const page = await context.newPage()
-    await page.goto('/?theme=night')
+    await page.goto('/')
     await page.waitForSelector('html[data-scroll="ready"]', { state: 'attached' })
     await goTo(page, 'c3', 1)
     await expect.poll(async () => (await seenStills(page)).join()).toContain('c3-crosshair')
@@ -554,7 +554,7 @@ test('BUG-028: the crosshair stays clear of its heading on small phones', async 
     [390, 844],
   ] as const) {
     await page.setViewportSize({ width, height })
-    await page.goto('/?chapter=c3&progress=0.92&freeze=1&quality=low&theme=day')
+    await page.goto('/?chapter=c3&progress=0.92&freeze=1&quality=low')
     await live(page)
     const shape = (await page.locator('[data-gl-anchor="c3-shape"]').boundingBox())!
     const heading = (await page.getByRole('heading', { name: 'Esports', exact: true }).boundingBox())!
@@ -566,7 +566,7 @@ test('BUG-028: the crosshair stays clear of its heading on small phones', async 
 test('BUG-029: with less motion the ball fades into the crosshair without moving', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/?theme=night')
+  await page.goto('/')
   await page.waitForSelector('html[data-scroll="ready"]', { state: 'attached' })
   const read = async (progress: number) => {
     await goTo(page, 'c3', progress)

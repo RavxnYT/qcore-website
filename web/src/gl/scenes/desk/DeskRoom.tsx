@@ -1,6 +1,6 @@
 'use client'
 import { type ReactNode, type Ref, useImperativeHandle, useRef } from 'react'
-import type { DirectionalLight, PointLight, ShaderMaterial, Vector3 } from 'three'
+import type { PointLight, ShaderMaterial, Vector3 } from 'three'
 import { shared } from '../../uniforms'
 import { EightBall, Keyboard, Monitor, MouseAndPad, Tower } from './DeskObjects'
 import { SCREEN } from './path'
@@ -21,30 +21,24 @@ type Props = {
 export function DeskRoom({ screen, wall, top, lamps, children }: Props) {
   const screenLight = useRef<PointLight>(null)
   const logoLight = useRef<PointLight>(null)
-  const lamp = useRef<PointLight>(null)
-  const sun = useRef<DirectionalLight>(null)
   useImperativeHandle(lamps, () => ({
     light(on, floating, logoAt) {
-      const day = shared.uTheme.value
       if (screenLight.current) {
         screenLight.current.color.copy(shared.uAccent.value)
-        screenLight.current.intensity = (0.04 + on * 0.16) * (1 - day * 0.8)
+        screenLight.current.intensity = 0.04 + on * 0.16
       }
       if (logoLight.current) {
         if (logoAt) logoLight.current.position.copy(logoAt)
         logoLight.current.color.copy(shared.uAccent.value)
-        logoLight.current.intensity = floating * 0.2 * (1 - day)
+        logoLight.current.intensity = floating * 0.2
       }
-      if (lamp.current) lamp.current.intensity = 0.75 * (1 - day * 0.7)
-      if (sun.current) sun.current.intensity = day * 1.7
     },
   }))
   return (
     <>
       <pointLight ref={screenLight} position={[0, 0.4, 0.12]} distance={2.5} decay={1.6} />
       <pointLight ref={logoLight} distance={2} decay={1.6} />
-      <pointLight ref={lamp} position={[0.86, 0.42, 0.36]} color="#ffb14a" distance={1.6} decay={1.8} />
-      <directionalLight ref={sun} position={[-1.6, 2.4, 1.8]} color="#fbfdff" />
+      <pointLight position={[0.86, 0.42, 0.36]} color="#ffb14a" intensity={0.75} distance={1.6} decay={1.8} />
 
       <mesh material={wall} position={[0, 0.7, -0.5]}>
         <planeGeometry args={[14, 8]} />

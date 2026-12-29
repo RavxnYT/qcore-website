@@ -17,26 +17,22 @@ const covering = (page: Page) =>
 const topOf = (page: Page, id: string) =>
   page.evaluate((chapter) => Math.abs(document.getElementById(chapter)!.getBoundingClientRect().top), id)
 
-for (const theme of ['night', 'day'] as const)
-  test(`BUG-033: a click on Book during the wipe opens Book (${theme})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto(`/?quality=low&theme=${theme}`)
-    await live(page)
-    const book = (await page
-      .locator('header')
-      .getByRole('link', { name: 'Book', exact: true })
-      .boundingBox())!
-    await chapterLink(page, 'Exit').click()
-    await covering(page)
-    await page.mouse.click(book.x + book.width / 2, book.y + book.height / 2)
-    await expect(page).toHaveURL('/book')
-    await pageVisible(page)
-    await expect(page.locator('main h1')).toBeFocused()
-  })
+test('BUG-033: a click on Book during the wipe opens Book', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/?quality=low')
+  await live(page)
+  const book = (await page.locator('header').getByRole('link', { name: 'Book', exact: true }).boundingBox())!
+  await chapterLink(page, 'Exit').click()
+  await covering(page)
+  await page.mouse.click(book.x + book.width / 2, book.y + book.height / 2)
+  await expect(page).toHaveURL('/book')
+  await pageVisible(page)
+  await expect(page.locator('main h1')).toBeFocused()
+})
 
 test('BUG-033: the last of two clicks in the chapter list wins', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/?quality=low&theme=night')
+  await page.goto('/?quality=low')
   await live(page)
   await chapterLink(page, 'Exit').click()
   await covering(page)
@@ -55,7 +51,7 @@ test('BUG-033: the last of two clicks in the chapter list wins', async ({ page }
 
 test('BUG-034: a trackpad moves a wide table sideways, and the page up and down', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 844 })
-  await page.goto('/pricing?quality=low&theme=night')
+  await page.goto('/pricing?quality=low')
   await live(page)
   // As with packages that contain a lot. The table of today fits.
   await page.addStyleTag({ content: 'table { min-width: 1100px !important }' })
@@ -79,7 +75,7 @@ test('BUG-034: a trackpad moves a wide table sideways, and the page up and down'
 
 test('BUG-035: after Back the focus is on something that can be seen', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/?quality=low&theme=night')
+  await page.goto('/?quality=low')
   await live(page)
   const play = chapterLink(page, 'Play')
   await play.focus()
@@ -113,7 +109,7 @@ for (const [width, height] of [
     page,
   }) => {
     await page.setViewportSize({ width, height })
-    await page.goto('/?quality=low&theme=night#branch-zouk')
+    await page.goto('/?quality=low#branch-zouk')
     await live(page)
     await cardsLive(page)
     await expect(page.locator('#c4 [aria-current]')).toHaveText('Zouk')
@@ -143,7 +139,7 @@ for (const [width, height] of [
   test(`BUG-031: the sign stands beside the longest branch name (${width}x${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     for (const quality of ['low', 'off']) {
-      await page.goto(`/?quality=${quality}&theme=night&freeze=1&chapter=c4&progress=0.65`)
+      await page.goto(`/?quality=${quality}&freeze=1&chapter=c4&progress=0.65`)
       if (quality === 'low') await cardsLive(page)
       else {
         await page.locator('#branch-kfarhabab').evaluate((card) => card.scrollIntoView({ block: 'center' }))
@@ -195,7 +191,7 @@ for (const quality of ['low', 'medium', 'high'] as const)
         if (/error|warning/.test(message.type()) && !message.text().includes('THREE.Clock'))
           messages.push(message.text().slice(0, 400))
       })
-      await page.goto(`/?quality=${quality}&theme=night&chapter=c4&progress=0.35`)
+      await page.goto(`/?quality=${quality}&chapter=c4&progress=0.35`)
       await live(page)
       await cardsLive(page)
       const complete = () =>

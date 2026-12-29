@@ -9,9 +9,9 @@ export const particleVertex = /* glsl */ `
 ${NOISE}
 ${LED}
 attribute vec4 random;
-uniform float uPull, uSize, uHeight, uPushOn, uTheme, uStrength;
+uniform float uPull, uSize, uHeight, uPushOn, uStrength;
 uniform vec2 uTarget;
-uniform vec3 uScreenAt, uBrand, uInk;
+uniform vec3 uScreenAt, uBrand;
 varying vec3 vColor;
 varying float vLight;
 
@@ -53,9 +53,7 @@ void main() {
   float grow = (0.65 + 0.7 * random.y) * mix(1.0, 0.6, loose);
   gl_PointSize = max(uSize * grow * uHeight / -view.z * (1.0 - go * 0.45), 1.0);
   /* The logo keeps its own green. On the way into the screen it takes the lighting colour. One colour per particle. */
-  vec3 night = mix(uBrand, ledLight(0.0) * 1.6, go) * uStrength;
-  vec3 day = mix(uInk, uBrand * 0.55, go);
-  vColor = mix(night, day, uTheme);
+  vColor = mix(uBrand, ledLight(0.0) * 1.6, go) * uStrength;
   vLight = (0.72 + 0.28 * breath) * (1.0 - smoothstep(0.93, 1.0, t)) * mix(1.0, 0.45, loose);
   /* What has arrived in the screen is not drawn any more. */
   if (vLight < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);

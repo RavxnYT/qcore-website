@@ -99,9 +99,9 @@ const difference = (a: Buffer, b: Buffer) => {
 }
 
 for (const [name, size, query] of [
-  ['phone, night', { width: 390, height: 844 }, 'quality=low&theme=night'],
-  ['phone, day', { width: 390, height: 844 }, 'quality=medium&theme=day'],
-  ['computer', { width: 1280, height: 800 }, 'quality=high&theme=night'],
+  ['phone', { width: 390, height: 844 }, 'quality=low'],
+  ['strong phone', { width: 390, height: 844 }, 'quality=medium'],
+  ['computer', { width: 1280, height: 800 }, 'quality=high'],
 ] as const)
   test(`every scene looks the same on a strict graphics chip (${name})`, async ({ browser }) => {
     test.setTimeout(120_000)
