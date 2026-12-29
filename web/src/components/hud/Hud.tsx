@@ -18,20 +18,22 @@ export function Hud() {
     const update = () => {
       frame = 0
       const middle = innerHeight / 2
+      const y = scrollY
       // The scroll engine knows where every chapter is. Asking the page in every frame would cost a new layout.
       const index =
         scrollState.chapters.length === sections.length
           ? sections.findLastIndex(
               ({ id }) =>
-                (scrollState.chapters.find((span) => span.id === id)?.top ?? Infinity) <= scrollY + middle,
+                (scrollState.chapters.find((span) => span.id === id)?.top ?? Infinity) <= y + middle,
             )
           : sections.findLastIndex(
               ({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= middle,
             )
       const next = Math.max(0, index)
       if (next !== current) setActive((current = next))
-      name.current?.toggleAttribute('data-shown', scrollY > 80)
-      const done = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
+      name.current?.toggleAttribute('data-shown', y > 80)
+      const length = scrollState.length || document.documentElement.scrollHeight - innerHeight
+      const done = Math.min(1, y / Math.max(1, length))
       progress.current?.style.setProperty('transform', `scaleX(${done})`)
     }
     const request = () => (frame ||= requestAnimationFrame(update))

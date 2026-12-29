@@ -105,10 +105,21 @@ const along = (at: number, pick: (key: Key) => Vec3): Vec3 => [
   curve(at, (key) => pick(key)[1]),
   curve(at, (key) => pick(key)[2]),
 ]
-export const cameraAt = (walk: number) => ({
-  position: along(walk, (key) => key.position),
-  look: along(walk, (key) => key.look),
-})
+/** An upright screen shows only a narrow strip of the room. In the PC hall it has to show the PCs and not the aisle. */
+const ASIDE = { from: 0.42, full: 0.49, until: 0.56, to: 0.64, look: [-3.4, -0.5], step: 0.75 } as const
+const ramp = (a: number, b: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+export function cameraAt(walk: number, aspect = 2) {
+  const [x, y, z] = along(walk, (key) => key.position)
+  const [lookX, lookY, lookZ] = along(walk, (key) => key.look)
+  const share =
+    ramp(1, 0.6, aspect) * ramp(ASIDE.from, ASIDE.full, walk) * (1 - ramp(ASIDE.until, ASIDE.to, walk))
+  const position: Vec3 = [x + ASIDE.step * share, y, z]
+  const look: Vec3 = [lookX + ASIDE.look[0] * share, lookY + ASIDE.look[1] * share, lookZ]
+  return { position, look }
+}
 
 /** Which rooms can be seen. The others are not drawn. */
 export const roomsAt = (walk: number) => ({

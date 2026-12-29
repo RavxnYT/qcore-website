@@ -152,7 +152,7 @@ test('without 3D the chapter is the picture of the desk with its text', async ({
   await page.waitForSelector('html[data-scroll="ready"]', { state: 'attached' })
   await page.locator('#c11').evaluate((section) => section.scrollIntoView({ behavior: 'instant' }))
   await expect(page.locator('#c11 [data-still="loaded"]')).toBeVisible()
-  await expect(page.getByText('One last door')).toBeHidden()
+  await expect(page.getByText('Back outside')).toBeHidden()
   await expect(page.getByRole('heading', { name: 'See you inside' })).toBeInViewport()
   await expect(page.locator('#c11').getByRole('link', { name: 'Book a station' })).toBeVisible()
 })

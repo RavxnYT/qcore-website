@@ -469,9 +469,9 @@ test.describe('3D engine', () => {
   test('captions follow the camera and the tour can be skipped', async ({ page }) => {
     await open(page, '/?quality=low&chapter=c2')
     for (const [progress, title] of [
-      [0, 'Follow the lights'],
-      [0.32, 'Take a seat'],
-      [0.72, 'Or take a shot'],
+      [0, 'Come in'],
+      [0.32, 'The PC room'],
+      [0.72, 'The tables'],
     ] as const) {
       await goTo(page, progress)
       const heading = page.locator('#c2').getByRole('heading', { name: title })
@@ -501,7 +501,7 @@ test.describe('3D engine', () => {
       const page = await context.newPage()
       await page.goto('/')
       await page.waitForSelector('html[data-scroll="ready"][data-quality="off"]', { state: 'attached' })
-      for (const title of ['Follow the lights', 'Take a seat', 'Or take a shot']) {
+      for (const title of ['Come in', 'The PC room', 'The tables']) {
         const stop = page.locator('#c2 [data-stop]', { hasText: title })
         await stop.evaluate((element) => element.scrollIntoView())
         await page.waitForTimeout(500)

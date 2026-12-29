@@ -33,6 +33,21 @@ let calmTime = 0
 /** The time at which the browser shows this frame. The moment in which this code runs is later and uneven. */
 const frameTime = () => Number(document.timeline?.currentTime ?? performance.now()) / 1000
 
+/** Height that the address bar gives free right now. Asked only when the browser says that something has changed. */
+let gone = 0
+function readBar() {
+  const { height, free } = scrollState.viewport
+  gone = Math.max(0, Math.min(height - free, innerHeight - free))
+}
+/** Moves the 3D objects after the address bar, as fast as the texts do it in the style sheet. */
+function followBar(delta: number) {
+  if (scrollState.drop === gone) return
+  const next = scrollState.drop + (gone - scrollState.drop) * (1 - Math.exp(-delta * 11))
+  scrollState.drop = testMode().freeze || Math.abs(gone - next) < 0.3 ? gone : next
+  for (const anchor of Object.values(scrollState.anchors))
+    if (anchor.base !== undefined) anchor.y = anchor.base + scrollState.drop / 2
+}
+
 /** The one clock (plan 13.2): smooth scrolling, then scroll values, then everything that draws. */
 function tick() {
   const time = frameTime()
@@ -49,6 +64,7 @@ function tick() {
   scrollState.velocity += (target - scrollState.velocity) * (1 - Math.exp(-delta * 10))
   if (y !== scrollState.y) scrollState.lastInput = time
   scrollState.y = y
+  followBar(delta)
 
   if (!resizing) {
     const current = chapterBlend(scrollState.chapters, y, scrollState.viewport.height)?.current
@@ -79,6 +95,8 @@ const isPinned = (section: HTMLElement) =>
 const changes = new Map<string, number>()
 let changesOn = ''
 const MOST_CHANGES = 3
+/** Height of the header above a text, in rem. */
+const HEADER = 4.25
 function settled(id: string, was: boolean, wanted: boolean) {
   if (was === wanted) return wanted
   const count = (changes.get(id) ?? 0) + 1
@@ -105,16 +123,23 @@ function checkFit() {
     const stops = [...section.querySelectorAll<HTMLElement>('[data-stop]')]
     const parts = stops.length ? stops : [...section.querySelectorAll<HTMLElement>('[data-pinned-screen]')]
     const tooHigh = parts.some((part) => {
-      // Parts that wait outside the screen say how much room they need besides their text.
-      const text = part.querySelector<HTMLElement>('[data-fit]')
+      // The text says how much room it needs besides its own height. Usually that is the header.
+      const text =
+        part.querySelector<HTMLElement>('[data-fit]') ?? part.querySelector<HTMLElement>('.low:not(.mid)')
       return (
-        (text ? text.offsetHeight + Number(text.dataset.fit) * rem : part.scrollHeight) >
-        free + 2 + (part.matches('[data-pinned-screen]') ? barRoom() : 0)
+        (text ? text.offsetHeight + Number(text.dataset.fit ?? HEADER) * rem : part.scrollHeight) >
+        free + 2 + (!text && part.matches('[data-pinned-screen]') ? barRoom() : 0)
       )
     })
     section.toggleAttribute('data-unpinned', settled(section.id, before.has(section), tooHigh))
   }
-  sections.forEach((section) => section.toggleAttribute('data-measuring', false))
+  // The texts go back to where the address bar has moved them, at once. Otherwise they would slide there again.
+  sections.forEach((section) => {
+    section.toggleAttribute('data-measured', true)
+    section.toggleAttribute('data-measuring', false)
+  })
+  void document.body.offsetHeight
+  sections.forEach((section) => section.toggleAttribute('data-measured', false))
   const unpinned = sections.filter((section) => section.matches('[data-unpinned]')).map(({ id }) => id)
   if (unpinned.join() !== useStage.getState().unpinned.join()) useStage.setState({ unpinned })
 }
@@ -134,6 +159,7 @@ function readViewport() {
 const barRoom = () => scrollState.viewport.height - scrollState.viewport.free
 
 function onResize() {
+  readBar()
   // The address bar of a phone also causes this event, all the time. That is not a new layout.
   const { width, height, free } = readViewport()
   const known = scrollState.viewport
@@ -153,9 +179,31 @@ function returnToPlace() {
   })
 }
 
+/** How far the style sheet has moved this element after the address bar, see "low" and "mid" in globals.css. */
+function movedBy(element: HTMLElement) {
+  const moved = element.closest('.low, .mid')
+  return moved ? parseFloat(getComputedStyle(moved).translate.split(' ')[1] ?? '0') || 0 : 0
+}
+/** Tells every place for a 3D object how high the text below it is, so that it can stand in the middle above it. */
+function measureRooms() {
+  const rooms = [...document.querySelectorAll<HTMLElement>('[data-room]')]
+  const heights = rooms.map((room) =>
+    Math.max(
+      0,
+      ...[...(room.closest('[data-pinned]')?.querySelectorAll<HTMLElement>(room.dataset.room!) ?? [])].map(
+        (text) => text.offsetHeight,
+      ),
+    ),
+  )
+  rooms.forEach((room, i) => room.style.setProperty('--text', `${heights[i]}px`))
+}
+
 function measure() {
   scrollState.viewport = readViewport()
+  readBar()
   checkFit()
+  measureRooms()
+  scrollState.length = document.documentElement.scrollHeight - scrollState.viewport.free
   scrollState.measured = true
   scrollState.chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')].flatMap((element) => {
     const id = element.dataset.chapter ?? null
@@ -171,10 +219,16 @@ function measure() {
       // Inside a pinned screen the box does not move while scrolling, so it is measured from that screen.
       const section = element.closest<HTMLElement>('[data-pinned]')
       const pinnedScreen = section && isPinned(section) ? element.closest('[data-pinned-screen]') : null
-      const top = pinnedScreen ? box.top - pinnedScreen.getBoundingClientRect().top : box.top + window.scrollY
+      const top = pinnedScreen
+        ? box.top - pinnedScreen.getBoundingClientRect().top - movedBy(element)
+        : box.top + window.scrollY
+      const size = { x: box.left, width: box.width, height: box.height, fixed: !!pinnedScreen }
+      // Only the places of 3D objects move. A text is asked for where it begins while the address bar is there.
       return [
         element.dataset.glAnchor,
-        { x: box.left, y: top, width: box.width, height: box.height, fixed: !!pinnedScreen },
+        element.closest('[data-room]') && pinnedScreen
+          ? { ...size, y: top + scrollState.drop / 2, base: top }
+          : { ...size, y: top },
       ]
     }),
   )
@@ -300,12 +354,14 @@ export function startScroll() {
   addEventListener('click', onLink)
   addEventListener('popstate', onHistory)
   const pointer = (event: PointerEvent) => {
+    scrollState.lastInput = clock.now
+    // A finger scrolls the page. As a pointer it would leave every object leaning to where it touched last.
+    if (event.pointerType === 'touch') return
     scrollState.pointer = {
       x: (event.clientX / scrollState.viewport.width) * 2 - 1,
       y: 1 - (event.clientY / scrollState.viewport.height) * 2,
     }
     scrollState.pointerSeen = true
-    scrollState.lastInput = clock.now
   }
   measure()
   void document.fonts.ready.then(refresh)

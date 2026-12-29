@@ -9,6 +9,7 @@ const WITH_3D = [
   '**/cards.spec.ts',
   '**/rig.spec.ts',
   '**/phone.spec.ts',
+  '**/phone-layout.spec.ts',
   '**/phone-chip.spec.ts',
   '**/arena.spec.ts',
   '**/break.spec.ts',

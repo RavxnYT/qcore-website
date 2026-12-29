@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  BALL_RADIUS,
-  ballPaint,
-  ballParticles,
-  CROSSHAIR,
-  crosshairParticles,
-  shapeParticles,
-} from './points'
+import { ballPaint, ballParticles, CROSSHAIR, crosshairParticles, shapeParticles } from './points'
+import { BALL_RADIUS } from './ball'
 import { SHAPE_STOPS, shapesAt } from './timeline'
 
 const COUNT = 12_000

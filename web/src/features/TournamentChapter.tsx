@@ -105,50 +105,56 @@ export function TournamentChapter({ events, contact }: Props) {
       style={chapterLength('c8')}
     >
       <div data-pinned-screen className="chapter-screen">
-        <div data-stop className="chapter-stop event-now items-center!">
-          <div className="wrap event-grid">
-            <div className="event-text">
-              <h2 id="event-title" className="event-kicker">
-                {kind === 'live' && <span aria-hidden className="live-dot" />}
-                {kind === 'live' ? 'Live now' : kind === 'none' ? 'Tournaments' : 'Next tournament'}
-              </h2>
-              <h3 className="event-name">{tournament ? tournament.title : 'Next bracket is loading'}</h3>
-              {tournament ? (
-                <>
+        <div data-stop className="chapter-stop event-now lg:items-center! short:items-center!">
+          <div data-fit={0} className="wrap event-grid">
+            <div className="event-text event-poster">
+              <div className="event-head">
+                <h2 id="event-title" className="event-kicker">
+                  {kind === 'live' && <span aria-hidden className="live-dot" />}
+                  {kind === 'live' ? 'Live now' : kind === 'none' ? 'Tournaments' : 'Next tournament'}
+                </h2>
+                <h3 className="event-name">{tournament ? tournament.title : 'No date yet'}</h3>
+                {tournament && (
                   <p className="flex flex-wrap items-center gap-3 text-lg font-semibold">
                     {tournament.gameName} {tournament.isDemo && <DemoTag what="Demo event" />}
                   </p>
-                  {kind === 'upcoming' && <Countdown until={event.start} />}
-                  <dl className="event-facts">
-                    {(
-                      [
+                )}
+              </div>
+              {kind === 'upcoming' && <Countdown until={event.start} />}
+              <div className="event-foot low caption">
+                {tournament ? (
+                  <>
+                    <dl className="event-facts">
+                      {(
                         [
-                          kind === 'live' ? 'Started' : 'Starts',
-                          <EventDate key="date" tournament={tournament} />,
-                        ],
-                        ['Where', tournament.branch?.name ?? 'To be announced'],
-                        ['Format', tournament.format],
-                        ['Size', `${tournament.capacity} ${unitOf(tournament)}`],
-                      ] as const
-                    ).map(([term, value]) => (
-                      <div key={term}>
-                        <dt>{term}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </>
-              ) : (
-                <p className="max-w-[36ch] text-lg">
-                  No tournament is planned at the moment. Send us a message and you hear about the next one
-                  first.
-                </p>
-              )}
-              <div className="action-row">
-                {action && <ButtonLink href={action.href}>{action.label}</ButtonLink>}
-                <ButtonLink href="/tournaments" variant="secondary">
-                  All tournaments
-                </ButtonLink>
+                          [
+                            kind === 'live' ? 'Started' : 'Starts',
+                            <EventDate key="date" tournament={tournament} />,
+                          ],
+                          ['Where', tournament.branch?.name ?? 'To be announced'],
+                          ['Format', tournament.format],
+                          ['Size', `${tournament.capacity} ${unitOf(tournament)}`],
+                        ] as const
+                      ).map(([term, value]) => (
+                        <div key={term}>
+                          <dt>{term}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </>
+                ) : (
+                  <p className="max-w-[36ch] text-lg">
+                    No tournament is planned at the moment. Send us a message and you hear about the next one
+                    first.
+                  </p>
+                )}
+                <div className="action-row">
+                  {action && <ButtonLink href={action.href}>{action.label}</ButtonLink>}
+                  <ButtonLink href="/tournaments" variant="link">
+                    All tournaments
+                  </ButtonLink>
+                </div>
               </div>
             </div>
             <PrizeBracket tournament={tournament} anchor className="event-bracket" />
@@ -156,12 +162,14 @@ export function TournamentChapter({ events, contact }: Props) {
         </div>
 
         <div data-stop className="chapter-stop event-prizes lg:items-center!">
-          <div className="wrap event-grid pb-9 sm:pb-14 lg:pb-0 short:pb-4">
-            <div data-gl-anchor="c8-trophy" className="event-cup">
-              <ChapterStill id="c8-trophy" />
+          <div className="wrap event-grid">
+            <div data-room=".prize-text" className="room event-cup">
+              <div data-gl-anchor="c8-trophy" className="size-full">
+                <ChapterStill id="c8-trophy" />
+              </div>
             </div>
-            <div className="event-text">
-              <h3 className="event-name">{tournament ? 'Put your name on it' : 'The cup is waiting'}</h3>
+            <div className="event-text prize-text low caption">
+              <h3 className="event-name">{tournament ? 'The prizes' : 'The next cup'}</h3>
               {tournament ? (
                 <>
                   <p className="flex flex-wrap items-end gap-x-4 gap-y-1">
@@ -192,7 +200,7 @@ export function TournamentChapter({ events, contact }: Props) {
                 </>
               ) : (
                 <p className="max-w-[34ch] text-lg">
-                  Bring a team, or come alone. We will tell you when it starts.
+                  Teams and single players are welcome. Ask us for the date.
                 </p>
               )}
               {action && (

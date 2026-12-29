@@ -22,7 +22,8 @@ export function Scramble({ text, wrap = false }: { text: string; wrap?: boolean 
           const rest = [...text.slice(fixed)].map((letter) =>
             letter === ' ' ? ' ' : SIGNS[Math.floor(Math.random() * SIGNS.length)],
           )
-          element.textContent = text.slice(0, fixed) + rest.join('')
+          // The same piece of text gets new letters. Replacing it would cost a new layout every time.
+          element.firstChild!.nodeValue = text.slice(0, fixed) + rest.join('')
           if (done < 1) frame = requestAnimationFrame(step)
         }
         frame = requestAnimationFrame(step)

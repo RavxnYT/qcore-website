@@ -10,12 +10,23 @@ import { useChapterFrame } from '@/motion/use-chapter-frame'
 import { ChapterStill } from './ChapterStill'
 
 const CAPTIONS = [
-  { still: 'c2-entrance', title: 'Follow the lights', text: 'Esports and billiards, under one sign.' },
-  { still: 'c2-pcs', title: 'Take a seat', text: 'Rows of gaming PCs, ready for your squad.' },
+  {
+    still: 'c2-entrance',
+    title: 'Come in',
+    text: 'PCs on one side, billiard tables on the other.',
+    link: { href: '/branches', label: 'Find your branch' },
+  },
+  {
+    still: 'c2-pcs',
+    title: 'The PC room',
+    text: 'Play alone, or take a whole row with your team.',
+    link: { href: '/games', label: 'See the games' },
+  },
   {
     still: 'c2-billiards',
-    title: 'Or take a shot',
-    text: 'Tables under warm lamps, and a rack that wants to be broken.',
+    title: 'The tables',
+    text: 'Play a few racks before your match, after it, or instead of it.',
+    link: { href: '/pricing', label: 'See prices' },
   },
 ] as const
 /** Share of the chapter in which a caption fades in or out. */
@@ -67,32 +78,27 @@ export function Arrival() {
       </h2>
       <div data-pinned-screen className="chapter-screen chapter-stops">
         <ChapterStill id={CAPTIONS[current]!.still} gapOnly />
-        {CAPTIONS.map(({ still, title, text }, i) => (
+        {CAPTIONS.map(({ still, title, text, link }, i) => (
           <div key={still} data-stop className="chapter-stop">
             <ChapterStill id={still} />
             {/* data-fit: the text alone decides whether it fits, not the shade behind it. */}
-            <div data-fit={0} className="relative w-full pt-40 pb-14 lg:pb-20 short:pt-20 short:pb-4">
+            <div data-fit={0} className="low caption relative w-full pt-40 lg:pb-20! short:pt-20">
               <div aria-hidden className="caption-shade" />
-              <div className="wrap grid justify-items-start gap-5 short:gap-3">
-                <h3 className="text-[clamp(2.1rem,5.2vw,4.75rem)]! leading-[0.95]! uppercase">
+              <div className="wrap grid justify-items-start gap-4 short:gap-3">
+                <h3 className="lounge-title">
                   <Scramble key={current === i ? 'shown' : 'waiting'} text={title} wrap />
                 </h3>
                 <p className="max-w-[36ch] text-lg">{text}</p>
-                {i === 1 && <ButtonLink href="/book">Book a station</ButtonLink>}
-                {i !== 1 && (
-                  <ButtonLink href="/branches" variant="secondary">
-                    See the branches
-                  </ButtonLink>
-                )}
+                <ButtonLink href={link.href} variant="link">
+                  {link.label}
+                </ButtonLink>
               </div>
             </div>
           </div>
         ))}
-        <a
-          href="#c3"
-          className="skip-chapter btn btn-secondary cut panel min-h-11! [--panel-line:var(--line-strong)]"
-        >
-          Skip the tour
+        <a href="#c3" className="skip-chapter btn-link">
+          Skip
+          <span className="sr-only"> the tour of the lounge</span>
         </a>
       </div>
     </section>

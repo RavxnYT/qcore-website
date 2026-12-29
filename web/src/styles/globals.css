@@ -184,6 +184,39 @@
     --panel-line: var(--accent-ink);
     color: var(--accent-ink);
   }
+  /* Quiet, but always there: this value is not confirmed yet. */
+  .demo-tag {
+    display: inline-block;
+    padding: 0.1em 0.5em 0.15em;
+    background: color-mix(in oklab, var(--text) 13%, transparent);
+    color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-stretch: 100%;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+    vertical-align: 0.1em;
+  }
+  .btn-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.6em;
+    font-weight: 700;
+    font-stretch: 108%;
+    line-height: 1.1;
+  }
+  .btn-link svg {
+    transition: translate var(--dur-2) var(--ease-out);
+  }
+  .btn-link:hover {
+    color: var(--accent-ink);
+  }
+  .btn-link:hover svg {
+    translate: 0.25em 0;
+  }
   .btn-quiet {
     min-height: 44px;
     padding-inline: 0;
@@ -231,10 +264,6 @@
     filter: hue-rotate(var(--rgb-shift, 0deg));
   }
 
-  .hex-grid {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='146' viewBox='0 0 84 146' fill='none' stroke='%23000'%3E%3Cpath d='M42 1 83 25v48L42 97 1 73V25ZM42 97v49M83 73l1 .6M1 73l-1 .6'/%3E%3C/svg%3E");
-  }
-
   /* Header: full bar at the top of the page, floating pill after scrolling. */
   .site-bar {
     max-width: 100%;
@@ -262,6 +291,24 @@
   .site-bar[data-compact='true']::before {
     opacity: 1;
   }
+  /* Phones: no floating box. The bar has the whole width, and the page fades away behind it. */
+  @media (width < 64rem) {
+    .site-bar[data-compact='true'] {
+      max-width: 100%;
+      margin-top: 0;
+      padding-inline: var(--gutter);
+      clip-path: none;
+    }
+    .site-bar::before {
+      inset: 0 0 -1.25rem;
+      background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--bg) 88%, transparent) 30%,
+        color-mix(in oklab, var(--bg) 60%, transparent) 65%,
+        transparent
+      );
+    }
+  }
   .site-bar .bar-word {
     width: 92px;
     opacity: 1;
@@ -282,10 +329,18 @@
       visibility var(--dur-2);
   }
   /* Hidden links must not take any room, or they push the menu button out of the pill. */
-  .site-bar[data-compact='true'] .bar-links {
-    max-width: 0;
-    opacity: 0;
-    visibility: hidden;
+  @media (width < 80rem) {
+    .site-bar[data-compact='true'] .bar-links {
+      max-width: 0;
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  /* On computers there is room for them, so the bar is never an empty box. */
+  @media (width >= 80rem) {
+    .site-bar[data-compact='true'] {
+      max-width: 780px;
+    }
   }
 
   dialog.menu {
@@ -408,11 +463,20 @@
 .hud-name[data-shown] {
   opacity: 1;
 }
-
-@media (width < 23rem) {
-  .hud-name {
-    font-size: 0.5625rem;
-    letter-spacing: 0;
+/* A plain word next to the logo, in the same type as everything else. */
+.hud.hud-name {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+@media (width < 64rem) {
+  .hud.hud-name {
+    top: 1.25rem;
+    left: calc(var(--gutter) + 3.1rem);
   }
 }
 
@@ -445,11 +509,32 @@
   --pinned: 0;
   height: auto;
 }
+/* Titles of the chapters: as large as the longest one allows. Beside a 3D object they are smaller. */
+@media (width >= 64rem) {
+  .chapter-screen .shape-title {
+    font-size: clamp(2.2rem, 3.7vw, 4.2rem);
+  }
+  .exit-first .rig-title {
+    font-size: clamp(2.4rem, min(4.5vw, 11svh), 5.2rem);
+  }
+}
+/* C2: the rooms of the lounge. */
+.lounge-title {
+  font-size: clamp(2.5rem, min(11.4vw, 5.2vw + 1.3rem), 4.75rem);
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+/* On one line it has to end where its shade ends. */
+@media (width >= 64rem) {
+  .lounge-title {
+    font-size: clamp(2.5rem, 5vw, 4.75rem);
+  }
+}
 /* Captions of a tour share one place while the chapter is pinned, and follow each other when it is not. */
 .shape-title {
   /* The longest word, BILLIARDS, has to fit beside the shape. */
-  font-size: clamp(2.2rem, 3.7vw, 4.2rem);
-  line-height: 0.95;
+  font-size: clamp(2.5rem, min(11.4vw, 3.7vw + 1.6rem), 4.2rem);
+  line-height: 0.92;
   text-transform: uppercase;
 }
 .chapter-stop {
@@ -458,6 +543,145 @@
   inset: 0 0 var(--bar-room);
   display: flex;
   align-items: flex-end;
+}
+/*
+ * Upright screens: a text stands at the lower edge and follows the address bar down when it slides away. The 3D object
+ * has the room between header and text for itself, and moves by half of that, so it always stands in the middle.
+ */
+.low,
+.mid {
+  translate: 0 var(--bar-gone);
+  transition: translate 320ms var(--ease-out);
+}
+.mid {
+  translate: 0 calc(var(--bar-gone) / 2);
+}
+.caption {
+  padding-bottom: var(--edge);
+}
+.room {
+  position: absolute;
+  /* Inside of a text screen the room behind the address bar is left out already. */
+  --below: var(--bar-room);
+  inset: var(--head) var(--gutter) min(calc(var(--below) + var(--edge) + var(--text, 13rem) + 1.75rem), 62%);
+  display: grid;
+  place-items: center;
+  container-type: size;
+  pointer-events: none;
+}
+.chapter-stop .room {
+  --below: 0px;
+}
+/* A square, as large as the room allows. */
+.room-object {
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+}
+[data-freeze] :is(.low, .mid),
+[data-measuring] :is(.low, .mid),
+[data-measured] :is(.low, .mid) {
+  transition: none;
+}
+[data-measuring] :is(.low, .mid) {
+  translate: none;
+}
+:is([data-unpinned], [data-quality='off'], [data-motion='less']) :is(.low, .mid) {
+  translate: none;
+}
+@media (width >= 64rem) {
+  .caption {
+    padding-bottom: 0;
+  }
+}
+@media (max-height: 30rem) and (min-width: 36rem) {
+  .caption {
+    padding-bottom: 1rem;
+  }
+}
+/* C1: the text at the lower edge, the logo in the middle above it. Side by side on wide screens. */
+.hero {
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: var(--bar-room);
+}
+.hero-text {
+  display: grid;
+  gap: 1.25rem;
+}
+.hero-mark {
+  position: relative;
+  aspect-ratio: 669 / 819;
+  height: min(30svh, 82cqh);
+}
+@media (width >= 64rem) or ((max-height: 30rem) and (min-width: 36rem)) {
+  .hero {
+    align-items: center;
+    padding-block: 5rem 6rem;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    gap: 2.5rem;
+  }
+  .hero-text {
+    gap: 1.75rem;
+  }
+  .hero-room {
+    position: relative;
+    inset: auto;
+    display: block;
+    container-type: normal;
+  }
+  .hero-mark {
+    height: 58svh;
+    margin-inline: auto;
+  }
+}
+@media (max-height: 30rem) and (min-width: 36rem) {
+  .hero {
+    padding-block: 4rem calc(0.75rem + var(--bar-room));
+  }
+  .hero-grid {
+    gap: 1.5rem;
+  }
+  .hero-text {
+    gap: 0.5rem;
+    padding-bottom: 0;
+  }
+  .hero-text h1 {
+    font-size: clamp(2rem, 5.4vw, 2.6rem);
+  }
+  .hero-text > p {
+    font-size: 1.0625rem;
+  }
+  /* Both on one line, or the smallest phones have no room for the 3D version. */
+  :is(.hero-text, .exit-last) .action-row {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .hero-mark {
+    height: 62svh;
+  }
+}
+/* C3: Q, ball and crosshair. Between the texts on wide screens, on the right on low ones. */
+@media (width >= 64rem) {
+  .shape-room {
+    inset: 21svh 0;
+  }
+  .shape-room > .room-object {
+    width: min(42vw, 58svh);
+  }
+}
+@media (max-height: 30rem) and (min-width: 36rem) {
+  .shape-room {
+    inset: 20svh 6vw auto auto;
+    display: block;
+    container-type: normal;
+  }
+  .shape-room > .room-object {
+    width: 68svh;
+  }
 }
 /* Darkens only the corner where the caption stands, so the room stays visible. */
 .caption-shade {
@@ -480,6 +704,9 @@
 }
 .skip-chapter {
   position: absolute;
+  padding-inline: 0.9rem;
+  /* The room behind it is bright in one place and dark in the next. */
+  background: color-mix(in oklab, var(--page) 78%, transparent);
   inset-inline-end: var(--gutter);
   bottom: calc(1.5rem + var(--bar-room));
 }
@@ -490,7 +717,7 @@
 }
 @media (width < 40rem) {
   .skip-chapter {
-    top: 5.5rem;
+    top: 5.25rem;
     bottom: auto;
   }
 }
@@ -566,8 +793,9 @@
   clip-path: inset(50%);
 }
 .branch-slot {
+  bottom: 0;
   align-items: stretch;
-  padding: 5.25rem var(--gutter) 1.25rem;
+  padding: 5.25rem var(--gutter) 1rem;
   pointer-events: none;
 }
 .branch-frame {
@@ -607,12 +835,14 @@
   display: grid;
   width: 100%;
   gap: clamp(1rem, 2.4svh, 1.75rem);
+  /* The card goes on behind the address bar, its text does not. */
+  margin-bottom: var(--bar-room);
   padding: clamp(3.5rem, 14svh, 8rem) clamp(1rem, 2.6vw, 2.5rem) clamp(1.25rem, 3svh, 2.25rem);
 }
 .branch-text::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 calc(-1 * var(--bar-room));
   z-index: -1;
   background: linear-gradient(
     0deg,
@@ -636,10 +866,10 @@
     padding-inline: 0.5em;
   }
   .branch-actions .btn:nth-of-type(3),
-  .branch-actions .hud {
+  .branch-actions .demo-tag {
     grid-column: 1 / -1;
   }
-  .branch-actions .hud {
+  .branch-actions .demo-tag {
     justify-self: start;
   }
 }
@@ -657,14 +887,26 @@
 }
 @media (max-height: 30rem) and (min-width: 36rem) {
   .branch-slot {
-    padding-block: 4.75rem 0.5rem;
+    padding-block: 4.5rem 0.5rem;
   }
   .branch-bar {
-    --bar-top: 4.75rem;
+    --bar-top: 4.5rem;
   }
   .branch-text {
-    gap: 0.6rem;
-    padding-block: 3.25rem 0.75rem;
+    gap: 0.4rem;
+    padding-block: 2.75rem 0.75rem;
+  }
+  .branch-text .btn {
+    padding-inline: 0.9em;
+  }
+  .branch-facts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+  }
+  /* A screen this low has no room for it. It is also on the page of the branch. */
+  .branch-near {
+    display: none;
   }
   /* The text stands on the left, so the sign on the right stays bright. */
   .branch-text::before {
@@ -769,7 +1011,7 @@
 }
 .arena-foot {
   position: absolute;
-  inset: auto 0 calc(var(--bar-room) + 0.75rem);
+  inset: auto 0 calc(var(--bar-room) + 0.5rem);
   display: grid;
   width: 100%;
   max-width: 1600px;
@@ -828,7 +1070,7 @@
   .arena-row > li {
     padding-bottom: calc(var(--bar-room) + 7.25rem);
   }
-  .arena-foot > .btn {
+  .arena-foot > a {
     justify-self: end;
   }
 }
@@ -853,7 +1095,7 @@
     align-items: end;
     bottom: calc(var(--bar-room) + 0.25rem);
   }
-  .arena-foot > .btn {
+  .arena-foot > a {
     order: 1;
   }
 }
@@ -867,21 +1109,117 @@
   will-change: transform;
 }
 
-/* Packages on a phone: one row to swipe through, from edge to edge. */
-@media (width < 40rem) {
-  .class-row {
+/* Packages. On phones a price list that can be read at once, on larger screens cards side by side. */
+.packs {
+  border-bottom: 1px solid var(--line);
+}
+.pack {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 0.35rem 1.25rem;
+  padding-block: 1.35rem;
+  border-top: 1px solid var(--line);
+}
+.pack[data-kind='billiards'] {
+  --card: var(--lamp-ink);
+}
+.pack-kind {
+  display: none;
+  color: var(--card, var(--accent-ink));
+  font-weight: 600;
+}
+.pack h3 {
+  font-size: 1.6rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.pack-price {
+  grid-area: 1 / 2 / span 3;
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+.pack-price b {
+  color: var(--text);
+  font-size: 2.6rem;
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.85;
+}
+.pack-list {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.pack-list li {
+  display: inline;
+}
+.pack-list li::after {
+  content: '. ';
+}
+.pack > a {
+  display: none;
+}
+@media (width >= 40rem) {
+  /* Three beside each other. A last row with fewer cards shares the whole width, so there is never a hole. */
+  .packs {
     display: flex;
-    margin-inline: calc(-1 * var(--gutter));
-    padding-inline: var(--gutter);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: var(--gutter);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    gap: 1px;
+    padding: 1px;
+    border: 0;
   }
-  .class-row > li {
-    flex: 0 0 min(78vw, 19rem);
-    scroll-snap-align: start;
+  .pack {
+    display: flex;
+    flex: 1 1 30%;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.75rem 1.5rem;
+    border: 0;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .pack-kind {
+    display: block;
+  }
+  .pack-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem 0.5rem;
+  }
+  .pack-price b {
+    font-size: 3rem;
+  }
+  .pack-demo {
+    width: 100%;
+  }
+  .pack-list {
+    display: grid;
+    gap: 0.4rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+    font-size: 1rem;
+  }
+  .pack-list li {
+    display: list-item;
+  }
+  .pack-list li::after {
+    content: none;
+  }
+  .pack > a {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-top: auto;
+  }
+}
+@media (width >= 80rem) {
+  /* Up to five fit in one row. */
+  .packs:not(:has(> :nth-child(6))) > .pack {
+    flex-basis: 0;
   }
 }
 
@@ -898,6 +1236,14 @@
 }
 .break-start:has(picture) {
   align-items: center;
+}
+/* Words that belong to the still picture. */
+.without-3d {
+  display: none;
+}
+[data-unpinned] .without-3d,
+:is([data-quality='off'], [data-motion='less']) .without-3d {
+  display: inline;
 }
 .break-start:has(picture) .break-shade,
 [data-unpinned] .with-3d,
@@ -936,32 +1282,36 @@
     display: none;
   }
 }
-/* The bracket takes the room between the header and the text. */
-.break-end > .wrap {
-  display: grid;
-  grid-template-rows: minmax(8rem, 1fr) auto;
-  gap: clamp(1.25rem, 4svh, 2.5rem);
-  height: 100%;
-  padding-top: 6.25rem;
+/* The bracket has the room between header and text. On wide screens it is the right column, exactly like in C8. */
+.break-room {
+  inset-inline: 0;
 }
-.break-box {
-  align-self: end;
+.break-room > .wrap {
+  display: grid;
   width: 100%;
   height: 100%;
-  max-height: min(46svh, 78vw);
+  align-items: center;
+}
+.break-box {
+  /* Right of the lines the bracket keeps room for the prize. Here it is empty, so it may leave the screen. */
+  width: 138%;
+  height: 100%;
+  max-height: min(46svh, 82vw);
 }
 @media (width >= 64rem) or ((max-height: 30rem) and (min-width: 36rem)) {
+  .break-room {
+    inset: 0 0 var(--bar-room);
+  }
+  .break-room > .wrap,
   .break-end > .wrap {
-    grid-template-rows: auto;
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
     gap: 2.5rem;
-    height: auto;
-    padding-top: 0;
   }
   .break-box {
-    order: 1;
-    align-self: center;
+    grid-column: 2;
+    width: 100%;
     height: 62svh;
     max-height: none;
   }
@@ -1230,25 +1580,67 @@
   border-color: var(--ink);
   background: var(--ink);
 }
-/* Upright screens: below the header. */
-.event-now > .event-grid {
-  padding-top: 5.25rem;
+.event-head,
+.event-foot {
+  display: grid;
+  justify-items: start;
+  gap: clamp(0.75rem, 2.2svh, 1.5rem);
+}
+.event-foot {
+  width: 100%;
+}
+/* Upright screens: like a poster. The name at the top, the days in the middle, everything to do at the lower edge. */
+@media (width < 64rem) and ((min-height: 30.01rem) or (width < 36rem)) {
+  .event-now > .event-grid {
+    height: 100%;
+    padding-top: calc(var(--head) + 0.75rem);
+  }
+  .event-poster {
+    grid-template-rows: auto 1fr auto;
+    align-content: stretch;
+  }
+  .event-poster > .countdown {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    align-self: center;
+    justify-content: start;
+    gap: 0.9rem 1.75rem;
+  }
+  .event-poster > .countdown > span:nth-child(2) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+  }
+  .event-poster > .countdown > span:nth-child(2) b {
+    font-size: clamp(4.5rem, min(34vw, 19svh), 11rem);
+    line-height: 0.8;
+  }
+  .event-poster > .countdown > span:nth-child(2) small {
+    font-size: 1.5rem;
+  }
+  /* Low phones: only when and where. The rest is on the page of the tournament. */
+  @media (height < 44rem) {
+    .event-poster > .countdown {
+      gap: 0.5rem 1.5rem;
+    }
+    .event-poster > .countdown > span:nth-child(2) b {
+      font-size: clamp(3.5rem, 13svh, 5.5rem);
+    }
+    .event-poster .event-facts > :nth-child(n + 3) {
+      display: none;
+    }
+    @media (width < 22rem) {
+      .event-poster > .countdown > span:nth-child(2) b {
+        font-size: 3rem;
+      }
+    }
+  }
 }
 @media (width < 40rem) {
   .event-text > .action-row {
     width: 100%;
   }
-}
-/* Upright screens: the cup takes the room between the header and the text. */
-.event-prizes > .event-grid {
-  grid-template-rows: minmax(9rem, 1fr) auto;
-  gap: 1rem;
-  height: 100%;
-  padding-top: 5.5rem;
-}
-.event-cup {
-  position: relative;
-  min-height: 0;
 }
 /* The bracket has just been seen in C7. Without 3D it is only here. */
 .event-bracket {
@@ -1265,8 +1657,12 @@
     padding-top: 0;
   }
   .event-cup {
+    position: relative;
+    inset: auto;
+    display: block;
     order: 1;
     height: min(78svh, 46rem);
+    container-type: normal;
   }
 }
 @media (width >= 64rem) {
@@ -1278,30 +1674,29 @@
 @media (max-height: 30rem) and (min-width: 36rem) and (width < 64rem) {
   .event-now > .event-grid {
     display: block;
-    padding-top: 4.5rem;
+    padding-top: 4rem;
   }
   .event-now .event-text {
     grid-template-columns: 1fr 1fr;
-    column-gap: 2.5rem;
+    align-items: start;
+    gap: 0.9rem 2.5rem;
   }
-  .event-now .event-text > :is(.event-facts, .action-row) {
-    grid-column: 2;
+  .event-now .event-foot {
+    grid-area: 1 / 2 / span 2;
+    gap: 0.9rem;
+    padding-bottom: 0;
   }
-  .event-now .event-facts {
-    grid-row: 1 / 4;
-    align-self: center;
-  }
-  .event-now .action-row {
-    grid-row: 4;
-  }
-  .event-now .countdown {
-    align-self: start;
+  .event-now .event-head {
+    gap: 0.5rem;
   }
   .event-prizes > .event-grid {
     padding-top: 4.75rem;
   }
   .event-prizes .event-text {
-    gap: 0.6rem;
+    gap: 0.5rem;
+  }
+  .event-prizes .places {
+    display: none;
   }
   .event-prizes .event-name {
     font-size: 1.6rem;
@@ -1330,9 +1725,6 @@
 :is([data-quality='off'], [data-motion='less']) .event-bracket {
   display: block;
 }
-:is([data-quality='off'], [data-motion='less']) .event-stop {
-  min-height: 0;
-}
 .trophy-still {
   width: auto;
   max-width: 100%;
@@ -1342,14 +1734,14 @@
   /* The picture has the background of the chapter around it. Its edges fade into the page. */
   mask-image: radial-gradient(closest-side, #000 74%, transparent);
 }
-/* Without 3D the picture needs a height of its own. */
-:is([data-quality='off'], [data-motion='less']) .event-prizes > .event-grid {
-  height: auto;
-  grid-template-rows: auto auto;
-}
+/* Without 3D the picture stands above the text and needs a height of its own. */
 [data-unpinned] .event-cup,
 :is([data-quality='off'], [data-motion='less']) .event-cup {
+  position: relative;
+  inset: auto;
+  display: block;
   height: min(52svh, 30rem);
+  container-type: normal;
 }
 /* scroll-engine.ts asks whether the texts alone fit on the screen, without still pictures. */
 [data-measuring] picture,
@@ -1360,18 +1752,20 @@
 [data-measuring] .event-cup {
   height: 9rem;
 }
+[data-measuring] .event-now > .event-grid {
+  height: auto;
+}
+[data-measuring] .room:not(.event-cup) {
+  display: none;
+}
 
 /* C11: places of the giant Q and of the monitor behind it. Beside the text on wide screens, above it on others. */
-.exit-mark,
 .exit-desk {
-  position: absolute;
   inset-inline: 0;
-  top: max(13svh, 5.75rem);
-  height: min(44svh, 100svh - 19rem);
 }
-.exit-desk {
-  top: 5.5rem;
-  height: clamp(8rem, 100svh - 27rem, 46svh);
+/* The whole sign fits on the screen, so its height depends on the width too. */
+.exit-mark > div {
+  height: min(100cqh, 112cqw);
 }
 /* No room for the hint on low screens. */
 @media (height < 39rem) {
@@ -1381,13 +1775,14 @@
 }
 @media (width >= 64rem) or ((max-height: 30rem) and (min-width: 36rem)) {
   .exit-mark {
-    inset-inline: 46% 4%;
-    top: 17svh;
+    inset: 17svh 4% auto 46%;
     height: 66svh;
   }
+  .exit-mark > div {
+    height: 100%;
+  }
   .exit-desk {
-    inset-inline: 42% 4%;
-    top: 14svh;
+    inset: 14svh 4% auto 42%;
     height: 62svh;
   }
 }
@@ -1481,7 +1876,7 @@ button.bracket-match:hover {
 
 /* C5: names around the open PC. rig-names.ts places them, so that they never cover each other. */
 .rig-title {
-  font-size: clamp(2.6rem, 6.2vw, 6.5rem);
+  font-size: clamp(2.5rem, min(11.4vw, 6.2vw + 1.1rem), 6.5rem);
   line-height: 0.92;
   text-transform: uppercase;
 }
@@ -1714,6 +2109,10 @@ button.bracket-match:hover {
 }
 .march path:nth-child(4) {
   animation-delay: 0.3s;
+}
+/* Nobody sees the games yet, so nothing has to move there. */
+#c6:not([data-seen]) .march path {
+  animation: none;
 }
 @keyframes march {
   50% {

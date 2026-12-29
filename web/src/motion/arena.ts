@@ -23,6 +23,7 @@ export function startArena(section: HTMLElement) {
   let travels = false
   let shown = -1
   let current = -1
+  let inView = false
 
   const spanOfArena = () => scrollState.chapters.find(({ id }) => id === 'c6')
   const go = (index: number) => {
@@ -49,6 +50,11 @@ export function startArena(section: HTMLElement) {
       else panels.forEach((panel) => panel.removeAttribute('style'))
       shown = -1
     }
+    // Asking how far the row is swiped costs a new layout, so only while somebody can see it.
+    const { y, viewport } = scrollState
+    const seen = y + viewport.height > span.top && y < span.bottom
+    if (seen !== inView) section.toggleAttribute('data-seen', (inView = seen))
+    if (!seen && current >= 0) return
     const place = travels
       ? arenaAt(chapterProgress('c6'), count)
       : row.scrollLeft / Math.max(1, row.clientWidth)

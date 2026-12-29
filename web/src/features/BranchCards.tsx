@@ -67,15 +67,19 @@ export function BranchCards({ branches }: { branches: Branch[] }) {
                     <ChapterStill id={`c4-${branch.art}`} />
                   )}
                   {/* data-fit: room above and below a pinned card in rem, see .branch-slot. */}
-                  <div data-fit={5.5} className="branch-text">
+                  <div data-fit={5.5} className="branch-text low">
                     <h3 tabIndex={-1}>{branch.shortName}</h3>
-                    <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[1fr_auto] lg:items-end short:grid-cols-[1fr_auto] short:items-end">
-                      <div className="grid justify-items-start gap-1">
+                    <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[1fr_auto] lg:items-end short:gap-y-1.5">
+                      <div className="branch-facts grid justify-items-start gap-1">
                         <OpenStatus branch={toHours(branch)} />
                         <p>
                           <BranchAddress branch={branch} />
                         </p>
-                        {branch.coordinates && <NearMe name={branch.name} coordinates={branch.coordinates} />}
+                        {branch.coordinates && (
+                          <div className="branch-near">
+                            <NearMe name={branch.name} coordinates={branch.coordinates} />
+                          </div>
+                        )}
                       </div>
                       <div className="branch-actions">
                         <ButtonLink

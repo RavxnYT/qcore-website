@@ -1,6 +1,5 @@
 import { ButtonLink } from '@/components/ui/Button'
 import type { RigPart } from '@/data/types'
-import { countWord } from '@/lib/words'
 import { chapterLength } from '@/motion/chapters'
 import { ChapterStill } from './ChapterStill'
 import { RigMotion } from './RigMotion'
@@ -23,16 +22,16 @@ export function Rig({ parts }: { parts: RigPart[] }) {
       <div data-pinned-screen className="chapter-screen">
         <div data-stop className="chapter-stop lg:items-center!">
           <ChapterStill id="c5-rig" />
-          <div className="wrap pb-9 sm:pb-14 lg:pb-0 short:pb-4">
+          <div className="wrap low caption">
             <div
               data-gl-anchor="c5-intro"
-              className="grid justify-items-start gap-5 lg:max-w-[30vw] short:max-w-[40vw] short:gap-3"
+              className="grid justify-items-start gap-4 lg:max-w-[30vw] short:max-w-[40vw] short:gap-3"
             >
               <h2 id="rig-title" className="rig-title">
                 Look inside
               </h2>
               <p className="max-w-[30ch] text-lg">
-                {countWord(parts.length)} parts make a gaming PC. Scroll to take one apart.
+                This is what stands under your desk. Scroll to take it apart.
               </p>
             </div>
           </div>
@@ -61,15 +60,13 @@ export function Rig({ parts }: { parts: RigPart[] }) {
         </div>
 
         <div data-stop className="chapter-stop rig-end lg:items-center!">
-          <div className="wrap pb-9 sm:pb-14 lg:pb-0 short:pb-4">
+          <div className="wrap low caption">
             <div
               data-gl-anchor="c5-end"
-              className="grid justify-items-start gap-5 lg:max-w-[30vw] short:max-w-[40vw] short:gap-3"
+              className="grid justify-items-start gap-4 lg:max-w-[30vw] short:max-w-[40vw] short:gap-3"
             >
-              <h3 className="rig-title">Your turn</h3>
-              <p className="max-w-[30ch] text-lg">
-                Back in one piece and switched on. All that is missing is you.
-              </p>
+              <h3 className="rig-title">Ready to play</h3>
+              <p className="max-w-[30ch] text-lg">Pick a branch and a time, and book your PC.</p>
               <ButtonLink href="/book">Book a station</ButtonLink>
             </div>
           </div>

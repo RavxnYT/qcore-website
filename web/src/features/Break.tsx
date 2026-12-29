@@ -37,21 +37,27 @@ export function Break() {
     >
       <div data-pinned-screen className="chapter-screen">
         <div data-stop className="chapter-stop break-start lg:items-center!">
-          <div className="wrap relative pb-9 sm:pb-14 lg:pb-0 short:pb-4">
+          <div className="wrap low caption relative">
             <ChapterStill id="c7-break" />
             {/* On upright screens the text stands on the cloth. */}
             <div aria-hidden className="break-shade" />
             <div
               data-gl-anchor="c7-intro"
-              className="grid justify-items-start gap-5 lg:max-w-[30vw] short:max-w-[40vw] short:gap-3"
+              className="grid justify-items-start gap-4 lg:max-w-[30vw] short:max-w-[40vw] short:gap-3"
             >
               <h2 id="break-title" className="rig-title">
                 Your break
               </h2>
               <p className="max-w-[30ch] text-lg text-balance lg:max-w-[21vw] short:max-w-[20ch]">
-                Fifteen balls, one shot.<span className="with-3d"> Scroll to take it.</span>
+                <span className="with-3d">Scroll to shoot.</span>
+                <span className="without-3d">Fifteen balls and one good hit.</span>
               </p>
             </div>
+          </div>
+        </div>
+        <div data-room=".break-text" className="room break-room overflow-hidden" aria-hidden>
+          <div className="wrap">
+            <div data-gl-anchor="c7-bracket" className="break-box" />
           </div>
         </div>
         {/* Only with 3D. Without it the drawn bracket of the next chapter follows directly. */}
@@ -60,14 +66,11 @@ export function Break() {
           style={{ opacity: 0 }}
           className="chapter-stop chapter-lead break-end lg:items-center!"
         >
-          <div className="wrap pb-9 sm:pb-14 lg:pb-0 short:pb-4">
-            <div data-gl-anchor="c7-bracket" aria-hidden className="break-box" />
-            <div className="grid justify-items-start gap-5 short:gap-3">
+          <div className="wrap low caption">
+            <div className="break-text grid justify-items-start gap-4 short:gap-3">
               <h3 className="rig-title">Now it&rsquo;s a bracket</h3>
-              <p className="max-w-[34ch] text-lg">
-                Fifteen lines. Eight teams start on the left, one is left on the right.
-              </p>
-              <ButtonLink href="/tournaments" variant="secondary">
+              <p className="max-w-[34ch] text-lg">Eight teams, seven matches, one winner.</p>
+              <ButtonLink href="/tournaments" variant="link">
                 See tournaments
               </ButtonLink>
             </div>

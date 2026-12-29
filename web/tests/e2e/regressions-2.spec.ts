@@ -54,9 +54,11 @@ test('BUG-033: the last of two clicks in the chapter list wins', async ({ page }
 })
 
 test('BUG-034: a trackpad moves a wide table sideways, and the page up and down', async ({ page }) => {
-  await page.setViewportSize({ width: 500, height: 844 })
+  await page.setViewportSize({ width: 700, height: 844 })
   await page.goto('/pricing?quality=low&theme=night')
   await live(page)
+  // As with packages that contain a lot. The table of today fits.
+  await page.addStyleTag({ content: 'table { min-width: 1100px !important }' })
   // The smooth scrolling has to be running, because it was the reason.
   await page.waitForSelector('html.lenis', { state: 'attached' })
   const table = page.getByRole('region', { name: 'Price comparison' })
@@ -166,9 +168,12 @@ for (const [width, height] of [
         return count
       }
       expect(await signIn(clip), `${quality}: under the name`).toBe(0)
-      // The sign is there, on the right of the name. Otherwise this test would find nothing for the wrong reason.
+      // The sign is there, on the right of the name and above. Otherwise this test would find nothing for the wrong
+      // reason.
       const right = clip.x + clip.width
-      const beside = { x: right, y: Math.max(0, clip.y - 60), width: width - right, height: clip.height + 60 }
+      const card = (await page.locator('#branch-kfarhabab .branch-frame').boundingBox())!
+      const top = Math.max(0, card.y + 40)
+      const beside = { x: right, y: top, width: width - right - 40, height: clip.y + clip.height - top }
       expect(await signIn(beside), `${quality}: beside the name`).toBeGreaterThan(300)
     }
   })

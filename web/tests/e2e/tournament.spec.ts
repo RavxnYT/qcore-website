@@ -42,7 +42,7 @@ test('all three situations have their own text and button', async ({ page }) => 
 
   await page.goto('/?quality=low&theme=night&freeze=1&chapter=c8&event=none')
   await live(page)
-  await expect(chapter(page).getByRole('heading', { name: 'Next bracket is loading' })).toBeVisible()
+  await expect(chapter(page).getByRole('heading', { name: 'No date yet' })).toBeVisible()
   await expect(chapter(page)).not.toContainText('$')
   await expect(stop(page, 0).getByRole('link', { name: 'Tell me first' })).toHaveAttribute(
     'href',

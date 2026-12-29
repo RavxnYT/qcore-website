@@ -139,10 +139,12 @@ export function startRigNames(section: HTMLElement) {
     hidden = nothing
     const { width, height } = scrollState.viewport
     const places = rigPoints.at.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join()
-    const key = `${progress} ${width} ${height} ${document.fonts.status} ${places}`
+    const key = `${progress} ${width} ${height} ${document.fonts.status} ${scrollState.drop.toFixed(1)} ${places}`
     if (key === drawn) return
     drawn = key
     measure(true)
+    // Together with the PC, which stays in the middle when the address bar slides away.
+    names.style.translate = scrollState.drop ? `0 ${(scrollState.drop / 2).toFixed(1)}px` : ''
     place(rigPoints.at, (i) => lines[i]!)
   }
   const stopFrames = chapterFrame('c5', show)

@@ -58,7 +58,7 @@ const FREE_LOOK = 0.14
 
 /** A pure function of the walk, so scrolling back goes exactly the same way. */
 function placeCamera(camera: PerspectiveCamera, walk: number, aspect: number) {
-  const { position, look } = cameraAt(walk)
+  const { position, look } = cameraAt(walk, aspect)
   const wide = smoothstep(0.32, 0.5, walk)
   camera.fov = aspect < 1 ? 80 - wide * 6 : 46 + wide * 9
   camera.aspect = aspect

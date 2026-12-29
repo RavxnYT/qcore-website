@@ -12,9 +12,7 @@ export default async function TournamentsPage() {
   const [tournaments, branches, games] = await Promise.all([getTournaments(), getBranches(), getGames()])
   return (
     <>
-      <PageIntro title="Tournaments">
-        Bring a team or come alone. Brackets, results and history will live here.
-      </PageIntro>
+      <PageIntro title="Tournaments">Bring a team or come alone. You register on WhatsApp.</PageIntro>
       <div className="wrap grid gap-24 pb-16 lg:pb-28">
         {tournaments.map((item) => (
           <TournamentPanel

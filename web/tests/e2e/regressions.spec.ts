@@ -147,10 +147,10 @@ test('BUG-011: the Tab key walks through the tour and always lands on something 
       }
     })
   const links = [
-    'See the branches',
-    'Book a station',
-    'See the branches',
-    'Skip the tour',
+    'Find your branch',
+    'See the games',
+    'See prices',
+    'Skip the tour of the lounge',
     'See table prices',
     'See the games',
   ]

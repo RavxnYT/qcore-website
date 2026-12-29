@@ -55,27 +55,31 @@ export function Shapes({ gameNames, texts }: Props) {
         Billiards and esports
       </h2>
       <div data-pinned-screen className="chapter-screen chapter-stops">
-        <div
-          data-gl-anchor="c3-shape"
-          aria-hidden
-          className="absolute top-[max(13svh,5.75rem)] left-1/2 aspect-square h-[min(44svh,100svh-23.5rem)] -translate-x-1/2 lg:top-1/2 lg:h-[min(58svh,42vw)] lg:-translate-y-1/2 short:top-[20svh] short:right-[6vw] short:left-auto short:h-[68svh] short:translate-x-0 short:translate-y-0"
-        />
+        <div data-room=".shape-text" className="room shape-room" aria-hidden>
+          <div data-gl-anchor="c3-shape" className="room-object" />
+        </div>
         {/* Beside the Q. Without 3D the chapter starts with the ball. */}
         <div data-lead style={{ opacity: 0 }} className="chapter-stop chapter-lead lg:items-center!">
-          <div className="wrap pb-14 lg:pb-0 short:pb-4">
-            <div className="grid justify-items-start gap-5 lg:max-w-[24vw] short:max-w-[44vw] short:gap-3">
-              <h3 className="shape-title">One sign</h3>
+          <div className="wrap low caption">
+            <div
+              data-gl-anchor="c3-text-0"
+              className="shape-text grid justify-items-start gap-4 lg:max-w-[24vw] short:max-w-[44vw] short:gap-3"
+            >
+              <h3 className="shape-title">Two games</h3>
               <p className="text-lg">{texts.sign}</p>
             </div>
           </div>
         </div>
         <div data-stop className="chapter-stop lg:items-center!">
           <ChapterStill id="c3-ball" />
-          <div className="wrap pb-14 lg:pb-0 short:pb-4">
-            <div className="grid justify-items-start gap-5 lg:max-w-[24vw] short:max-w-[44vw] short:gap-3">
+          <div className="wrap low caption">
+            <div
+              data-gl-anchor="c3-text-1"
+              className="shape-text grid justify-items-start gap-4 lg:max-w-[24vw] short:max-w-[44vw] short:gap-3"
+            >
               <h3 className="shape-title">Billiards</h3>
               <p className="text-lg">{texts.billiards}</p>
-              <ButtonLink href="/pricing" variant="secondary">
+              <ButtonLink href="/pricing" variant="link">
                 See table prices
               </ButtonLink>
             </div>
@@ -83,13 +87,16 @@ export function Shapes({ gameNames, texts }: Props) {
         </div>
         <div data-stop className="chapter-stop lg:items-center!">
           <ChapterStill id="c3-crosshair" />
-          <div className="wrap pb-14 lg:pb-0 short:pb-4">
-            <div className="grid justify-items-start gap-5 lg:ms-auto lg:max-w-[24vw] short:ms-0 short:max-w-[44vw] short:gap-3">
+          <div className="wrap low caption">
+            <div
+              data-gl-anchor="c3-text-2"
+              className="shape-text grid justify-items-start gap-4 lg:ms-auto lg:max-w-[24vw] short:ms-0 short:max-w-[44vw] short:gap-3"
+            >
               <h3 className="shape-title">Esports</h3>
               <p className="text-lg">
                 {gameNames.join(', ')}. {texts.esports}
               </p>
-              <ButtonLink href="/games" variant="secondary">
+              <ButtonLink href="/games" variant="link">
                 See the games
               </ButtonLink>
             </div>

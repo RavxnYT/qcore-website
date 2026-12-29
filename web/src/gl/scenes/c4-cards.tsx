@@ -100,7 +100,10 @@ export default function CardsScene({ progress }: SceneProps) {
       material.uniforms.uCut!.value = cardCut(box.width)
       material.uniforms.uDim!.value = pose.dim
       const room = cardRoom.at[i]
-      if (room) material.uniforms.uSign!.value.set(0.5 - room.middle, Math.min(0.19, room.height * 0.9))
+      // The text follows the address bar down, so the middle of the room above it is half as far down.
+      const drop = scrollState.drop / 2 / box.height
+      if (room)
+        material.uniforms.uSign!.value.set(0.5 - room.middle - drop, Math.min(0.19, room.height * 0.9))
       const photo = item.photo ? photoOf(item.photo) : null
       material.uniforms.uPhoto!.value = photo?.texture ?? null
       material.uniforms.uPhotoShape!.value = photo?.shape ?? 0

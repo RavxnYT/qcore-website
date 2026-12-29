@@ -10,6 +10,17 @@ export type ChapterSpan = {
   pinned: boolean
 }
 
+export type Anchor = {
+  x: number
+  y: number
+  width: number
+  height: number
+  /** Inside a screen that stands still. */
+  fixed: boolean
+  /** Place while the address bar is there, for things that move when it slides away. */
+  base?: number
+}
+
 /**
  * One plain object shared by the page and the 3D scenes. It changes many times per second,
  * so it must never become React state (plan 13.2).
@@ -20,16 +31,23 @@ export const scrollState = {
   velocity: 0,
   /** Size of the canvas. `free` is the part of the height that the address bar of a phone never covers. */
   viewport: { width: 1, height: 1, free: 1 },
+  /**
+   * How far the address bar of a phone has slid away, in pixels. Texts follow it down to the edge of the screen (class
+   * "low"), and the 3D objects follow by half of it, so they stay in the middle between header and text.
+   */
+  drop: 0,
   /** -1 to 1, y up. */
   pointer: { x: 0, y: 0 },
   /** False until a pointer has moved, so touch screens have no invisible pointer in the middle. */
   pointerSeen: false,
   lastInput: 0,
   chapters: [] as ChapterSpan[],
+  /** How far the page can be scrolled. */
+  length: 0,
   /** True after the page was measured for the first time. */
   measured: false,
   /** Page boxes that a 3D object is lined up with, in page pixels. */
-  anchors: {} as Record<string, { x: number; y: number; width: number; height: number; fixed: boolean }>,
+  anchors: {} as Record<string, Anchor>,
   /** True while something opaque, such as the full-screen menu, hides the canvas. */
   covered: false,
 }

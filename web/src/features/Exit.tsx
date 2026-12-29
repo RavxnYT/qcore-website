@@ -37,36 +37,38 @@ export function Exit({ text }: { text: string }) {
       style={chapterLength('c11')}
     >
       <div data-pinned-screen className="chapter-screen">
-        <div data-gl-anchor="exit-desk" aria-hidden className="exit-desk" />
+        <div data-room=".exit-last" className="room exit-desk" aria-hidden>
+          <div data-gl-anchor="exit-desk" className="size-full" />
+        </div>
         {/* Only with 3D. */}
         <div data-stop className="chapter-stop chapter-lead lg:items-center!">
-          <div data-gl-anchor="exit-mark" aria-hidden className="exit-mark">
-            <div data-poster className="grid size-full place-items-center">
-              <LogoMark className="h-full" />
+          <div data-room=".exit-first" className="room exit-mark" aria-hidden>
+            <div data-gl-anchor="exit-mark" className="size-full">
+              <div data-poster className="mid grid size-full place-items-center">
+                <LogoMark className="h-full" />
+              </div>
             </div>
           </div>
-          <div className="wrap pb-9 sm:pb-14 lg:pb-0 short:pb-4">
-            <div className="grid justify-items-start gap-5 lg:max-w-[34vw] short:max-w-[42vw] short:gap-3">
-              <p className="rig-title font-extrabold [font-stretch:118%]">One last door</p>
+          <div className="wrap low caption">
+            <div className="exit-first grid justify-items-start gap-4 lg:max-w-[34vw] short:max-w-[42vw] short:gap-3">
+              <p className="rig-title font-extrabold [font-stretch:118%]">Back outside</p>
               <p className="max-w-[28ch] text-lg text-balance">{text}</p>
             </div>
           </div>
         </div>
         <div data-stop className="chapter-stop lg:items-center!">
           <ChapterStill id="c11-desk" />
-          <div className="wrap relative pb-9 sm:pb-14 lg:pb-0 short:pb-4">
+          <div className="wrap low caption relative">
             {/* On upright screens the text stands on the desk. */}
             <div aria-hidden className="break-shade" />
-            <div className="grid justify-items-start gap-5 lg:max-w-[34vw] short:max-w-[42vw] short:gap-3">
+            <div className="exit-last grid justify-items-start gap-4 lg:max-w-[34vw] short:max-w-[43vw] short:gap-3">
               <h2 id="exit-title" className="rig-title">
                 See you inside
               </h2>
-              <p className="max-w-[34ch] text-lg">
-                Pick a branch, tell us when, and your station is waiting.
-              </p>
+              <p className="max-w-[34ch] text-lg">Pick a branch and a time. We answer on WhatsApp.</p>
               <div className="action-row max-sm:w-full">
                 <ButtonLink href="/book">Book a station</ButtonLink>
-                <ButtonLink href="/branches" variant="secondary">
+                <ButtonLink href="/branches" variant="link">
                   Find a branch
                 </ButtonLink>
               </div>

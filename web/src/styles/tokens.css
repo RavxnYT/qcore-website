@@ -2,6 +2,11 @@
 :root {
   /* Height that the address bar of a phone can cover. 0 on computers. */
   --bar-room: calc(100lvh - 100svh);
+  /* How much of it is free right now, because the bar has slid away. */
+  --bar-gone: calc(100dvh - 100svh);
+  /* Space below a text at the lower edge, and room for the header at the upper one. */
+  --edge: 1.5rem;
+  --head: 5.25rem;
   --core: #38fc38; /* the logo green, never changed by the RGB control */
   --lamp: #ffb14a;
   --on-accent: #060a07;

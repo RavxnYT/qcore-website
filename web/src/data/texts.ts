@@ -3,27 +3,27 @@ export const TEXTS = {
   hero: {
     label: 'Start, under “Enter the Core”',
     longest: 90,
-    text: 'Esports and billiards. Four lounges across Keserwan.',
+    text: 'Gaming PCs and billiard tables in Tabarja, Aqua, Kfarhabab and Zouk.',
   },
   sign: {
     label: 'Next to the big Q',
     longest: 90,
-    text: 'Two ways to play: under the lamp or behind the screen.',
+    text: 'Billiards and esports, under one roof.',
   },
   billiards: {
     label: 'Billiards',
     longest: 90,
-    text: 'Rack them up. Cues and chalk are waiting for you.',
+    text: 'Cues and chalk are at the table. You bring the people.',
   },
   esports: {
     label: 'Esports, after the names of the games',
     longest: 70,
-    text: 'Bring your own squad or find one here.',
+    text: 'Come with a full team, or find one here.',
   },
   exit: {
-    label: 'Last door',
+    label: 'Back outside',
     longest: 80,
-    text: 'You came in through a screen. This is the way back.',
+    text: 'That was the lounge. The way back leads through the sign.',
   },
   pricing: { label: 'Under the title of the price page', longest: 120, text: 'You pay at the lounge.' },
 } as const

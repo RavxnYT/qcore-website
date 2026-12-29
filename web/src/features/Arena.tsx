@@ -22,7 +22,7 @@ export function Arena({ games }: { games: Game[] }) {
           {games.map((game, i) => (
             <li key={game.slug} data-arena={game.art}>
               <ChapterStill id={`c6-${game.art}`} />
-              <div className="wrap">
+              <div className="wrap low">
                 {/* Chevrons point to where the next game comes from (plan 3). Phones have no scroll bar to tell. */}
                 <p className="hud mb-3 flex items-center gap-3" aria-hidden>
                   {i + 1} / {games.length}
@@ -39,10 +39,10 @@ export function Arena({ games }: { games: Game[] }) {
           ))}
         </ul>
         <h2 id="arena-title" className="arena-title">
-          Choose your arena
+          Games
         </h2>
-        <div className="arena-foot">
-          <ButtonLink href="/games" variant="secondary">
+        <div className="arena-foot low">
+          <ButtonLink href="/games" variant="link">
             All games
           </ButtonLink>
           <div className="arena-tabs" role="group" aria-label="Choose a game">

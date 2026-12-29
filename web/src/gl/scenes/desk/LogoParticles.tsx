@@ -70,11 +70,11 @@ export function LogoParticles({
     const { uPull, uSize, uHeight, uPushOn, uStrength } = material.uniforms
     uPull!.value = amount
     // Fewer particles are drawn larger, so the logo looks equally solid at every level.
-    uSize!.value = place.size * (1.55 / Math.sqrt(count)) * (1 + shared.uTheme.value * 0.7)
+    uSize!.value = place.size * (1.35 / Math.sqrt(count)) * (1 + shared.uTheme.value * 0.7)
     uHeight!.value =
       (scrollState.viewport.height * gl.getPixelRatio()) / (2 * Math.tan((FOV * Math.PI) / 360))
     uPushOn!.value = scrollState.pointerSeen && !testMode().freeze ? 1 : 0
-    uStrength!.value = 0.62
+    uStrength!.value = 0.76
     // Light adds up at night. By day the particles are ink and have to cover the bright wall.
     material.blending = shared.uTheme.value > 0.5 ? NormalBlending : AdditiveBlending
     target.position.copy(place.position)

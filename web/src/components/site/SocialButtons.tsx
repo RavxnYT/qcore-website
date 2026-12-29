@@ -9,16 +9,15 @@ const ICONS: Record<SocialPlatform, string> = {
   discord: siDiscord.path,
   youtube: siYoutube.path,
 }
-const box =
-  'cut panel grid size-12 place-items-center hover:text-accent-ink hover:[--panel-line:var(--accent-ink)]'
+const box = 'grid size-11 place-items-center text-muted hover:text-text'
 
 /** Drawn on the server, so the icons are part of the page and not of the JavaScript. */
 export function SocialButtons({ links }: { links: SocialLink[] }) {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="-me-3 flex flex-wrap sm:gap-1">
       {links.map(({ platform, label, url }) => {
         const icon = (
-          <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
+          <svg viewBox="0 0 24 24" className="size-[1.35rem]" fill="currentColor" aria-hidden>
             <path d={ICONS[platform]} />
           </svg>
         )

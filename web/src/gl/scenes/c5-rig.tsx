@@ -43,7 +43,7 @@ export default function RigScene({ progress }: SceneProps) {
     const text = scrollState.anchors[p < 0.5 ? 'c5-intro' : 'c5-end']
     const stage = rigStage(width, free, open, 1 - open, text?.fixed ? text.y : undefined)
     // The middle of that part is a little above the middle of the canvas.
-    const lift = (view - unit) / 2
+    const lift = (view - unit) / 2 - ((scrollState.drop / 2) * view) / height
     rig.group.position.set(stage.x * unit, stage.y * unit + lift + (after - before) * view, 0)
 
     // The lamp follows the pointer. On touch screens it moves by itself, and in tests it stands still.
@@ -67,7 +67,8 @@ export default function RigScene({ progress }: SceneProps) {
 
     rigPoints.at = RIG_PARTS.map((_, i) => {
       rig.anchor(i, stage.tall, point).project(camera)
-      return { x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height }
+      // The names move together with the PC, so their places are counted without that.
+      return { x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height - scrollState.drop / 2 }
     })
     rigPoints.draw?.(progress())
   })

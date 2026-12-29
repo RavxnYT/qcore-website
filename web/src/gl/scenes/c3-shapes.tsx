@@ -8,23 +8,46 @@ import {
   Color,
   type Group,
   MathUtils,
+  Matrix3,
+  Matrix4,
+  type Mesh,
   NormalBlending,
   type PerspectiveCamera,
   ShaderMaterial,
+  Vector3,
 } from 'three'
 import { BRAND_GREEN } from '@/components/brand/logo-paths'
 import { testMode } from '@/lib/test-mode'
-import { scrollState } from '@/motion/scroll-state'
+import { type Anchor, scrollState } from '@/motion/scroll-state'
 import { PARTICLES } from '../quality'
 import { haloVertex } from '../shaders/mark'
-import { shapesFragment, shapesLightFragment, shapesVertex } from '../shaders/s06-shapes'
+import {
+  ballCoreFragment,
+  ballCoreVertex,
+  shapesFragment,
+  shapesLightFragment,
+  shapesVertex,
+} from '../shaders/s06-shapes'
 import { coversView, pick, shared } from '../uniforms'
 import { useOwned } from './parts'
 import { shapeParticles } from './shapes/points'
 import { shapesAt } from './shapes/timeline'
 import type { SceneProps } from './types'
 
+const turned = new Matrix4()
 const LED_VALUES = ['uTime', 'uMode', 'uPointer', 'uAccent', 'uTheme'] as const
+
+/**
+ * The place for the shapes ends above the highest text of the chapter. Shapes with a shorter text below them stand a
+ * little lower, so that each one is in the middle between the header and its own text. In pixels.
+ */
+function besideText(box: Anchor, { toBall, toCrosshair }: { toBall: number; toCrosshair: number }) {
+  const [q, ball, crosshair] = [0, 1, 2].map((i) => scrollState.anchors[`c3-text-${i}`]?.y ?? 0)
+  const highest = Math.min(q!, ball!, crosshair!)
+  // Beside each other on wide screens. Texts are measured as if the address bar were there, and so is `base`.
+  if (highest < (box.base ?? box.y) + box.height) return 0
+  return (MathUtils.lerp(MathUtils.lerp(q!, ball!, toBall), crosshair!, toCrosshair) - highest) / 2
+}
 
 /** C3: Q, billiard ball, crosshair. One cloud of particles, three shapes. */
 export default function ShapesScene({ progress, quality }: SceneProps) {
@@ -56,7 +79,7 @@ export default function ShapesScene({ progress, quality }: SceneProps) {
           uSize: { value: 0.01 },
           uHeight: { value: 1 },
           uPushOn: { value: 0 },
-          uStrength: { value: 0.7 },
+          uStrength: { value: 0.86 },
           uBrand: { value: new Color(BRAND_GREEN) },
           uInk: { value: new Color('#0b1a0e') },
         },
@@ -78,6 +101,26 @@ export default function ShapesScene({ progress, quality }: SceneProps) {
       }),
   )
 
+  const core = useOwned(
+    () =>
+      new ShaderMaterial({
+        vertexShader: ballCoreVertex,
+        fragmentShader: ballCoreFragment,
+        uniforms: {
+          ...pick(...LED_VALUES),
+          uBall: { value: 0 },
+          uRoll: { value: 0 },
+          uInk: { value: new Color('#0b1a0e') },
+          uEye: { value: new Vector3(0, 0, 1) },
+          uTurn: { value: new Matrix3() },
+        },
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+      }),
+  )
+  const coreMesh = useRef<Mesh>(null)
+
   useFrame(({ gl, camera }) => {
     const target = group.current
     const box = scrollState.anchors['c3-shape']
@@ -94,7 +137,7 @@ export default function ShapesScene({ progress, quality }: SceneProps) {
     const fov = (camera as PerspectiveCamera).fov
     const unit = (2 * Math.tan(MathUtils.degToRad(fov) / 2) * camera.position.z) / height
     // While the page scrolls in, the shapes already hang in their place and only gather.
-    const top = box.fixed ? box.y - leaving * height : box.y - scrollState.y
+    const top = (box.fixed ? box.y - leaving * height : box.y - scrollState.y) + besideText(box, at)
     const size = box.height * unit
     // On wide screens each shape steps aside for its text: the ball to the right, the crosshair to the left.
     const aside = width >= 1024 ? width * 0.065 * (at.toBall - 2 * at.toCrosshair) : 0
@@ -115,7 +158,7 @@ export default function ShapesScene({ progress, quality }: SceneProps) {
     uniforms.uToBall!.value = at.toBall
     uniforms.uToCrosshair!.value = at.toCrosshair
     uniforms.uRoll!.value = at.roll
-    uniforms.uSize!.value = size * (1.5 / Math.sqrt(count)) * (1 + shared.uTheme.value * 0.6)
+    uniforms.uSize!.value = size * (1.3 / Math.sqrt(count)) * (1 + shared.uTheme.value * 0.6)
     uniforms.uHeight!.value = (height * gl.getPixelRatio()) / (2 * Math.tan(MathUtils.degToRad(fov) / 2))
     uniforms.uPushOn!.value = scrollState.pointerSeen && !testMode().freeze ? 1 : 0
     // The ball needs covering particles, or its far side would shine through. The others add up like light.
@@ -124,12 +167,26 @@ export default function ShapesScene({ progress, quality }: SceneProps) {
         ? NormalBlending
         : AdditiveBlending
     light.uniforms.uBall!.value = at.toBall * (1 - at.toCrosshair)
+    core.uniforms.uBall!.value = light.uniforms.uBall!.value
+    if (coreMesh.current) {
+      coreMesh.current.visible = core.uniforms.uBall!.value > 0.72
+      // The square always faces the visitor. Only what is printed on the ball leans with it.
+      coreMesh.current.quaternion.copy(target.quaternion).invert()
+      core.uniforms.uRoll!.value = at.roll
+      core.uniforms.uEye!.value.copy(camera.position).sub(target.position).divideScalar(size)
+      core.uniforms.uTurn!.value.setFromMatrix4(
+        turned.makeRotationFromQuaternion(coreMesh.current.quaternion),
+      )
+    }
     light.uniforms.uCross!.value = at.toCrosshair
   })
 
   return (
     <group ref={group} visible={false}>
       <mesh material={light} scale={2.1} renderOrder={10}>
+        <planeGeometry />
+      </mesh>
+      <mesh ref={coreMesh} material={core} renderOrder={15} visible={false}>
         <planeGeometry />
       </mesh>
       <points geometry={geometry} material={material} frustumCulled={false} renderOrder={20} />

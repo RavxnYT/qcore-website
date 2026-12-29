@@ -1,5 +1,6 @@
 import { Hud } from '@/components/hud/Hud'
 import { getBranches, getGames, getPackages, getRigParts, getTexts, getTournaments } from '@/data'
+import { ButtonLink } from '@/components/ui/Button'
 import { toHours } from '@/data/pick'
 import { Break } from '@/features/Break'
 import { BranchCards } from '@/features/BranchCards'
@@ -7,7 +8,7 @@ import { Arena } from '@/features/Arena'
 import { Arrival } from '@/features/Arrival'
 import { Exit } from '@/features/Exit'
 import { Hero } from '@/features/Hero'
-import { ClassCards } from '@/features/packages'
+import { PackageList } from '@/features/packages'
 import { Rig } from '@/features/Rig'
 import { Shapes } from '@/features/Shapes'
 import { TournamentChapter } from '@/features/TournamentChapter'
@@ -54,8 +55,11 @@ export default async function HomePage() {
       />
 
       <section id="c9" data-chapter="c9" className="wrap py-16 lg:py-28">
-        <h2 className="mb-8 lg:mb-12">Choose your class</h2>
-        <ClassCards packages={packages} />
+        <h2 className="mb-8 lg:mb-12">Prices</h2>
+        <PackageList packages={packages} />
+        <ButtonLink href="/book" className="mt-8">
+          Book a station
+        </ButtonLink>
       </section>
 
       <Exit text={texts.exit} />

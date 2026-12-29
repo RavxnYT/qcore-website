@@ -64,7 +64,8 @@ export async function Footer() {
         <nav aria-label="Footer" className="footer-links">
           <ul className="flex flex-wrap gap-x-3 font-semibold max-sm:justify-between max-sm:text-[0.9375rem] max-[24rem]:text-sm sm:gap-x-6 lg:grid lg:justify-items-start">
             {links.map(({ href, label }) => (
-              <li key={href}>
+              // On phones "Book" is always in the header.
+              <li key={href} className={href === '/book' ? 'max-sm:hidden' : ''}>
                 <TransitionLink href={href}>{label}</TransitionLink>
               </li>
             ))}

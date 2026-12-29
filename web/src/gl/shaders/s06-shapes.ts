@@ -1,13 +1,24 @@
 import { NOISE } from './common'
 import { LED } from './s07-led'
+import { BALL_EIGHT, BALL_FIELD, BALL_RADIUS, BALL_STROKE } from '../scenes/shapes/ball'
 
 /**
  * S06, second use: the same particles are first the Q, then a billiard ball, then a crosshair (F19).
  * Every position follows from the scroll progress, so scrolling back plays everything in reverse.
  */
+/* Black lacquer under one warm lamp: dark in front, lit from above, with a thin bright edge. By day black ink. */
+const BALL_BODY = /* glsl */ `
+vec3 ballBody(vec3 n, vec3 ink, float theme) {
+  float shade = clamp(n.y * 0.62 + n.z * 0.3 + 0.12, 0.0, 1.0);
+  float edge = 1.0 - clamp(n.z, 0.0, 1.0);
+  vec3 night = vec3(0.011, 0.009, 0.007) + LAMP * (0.3 * shade * shade * shade + 0.42 * edge * edge * edge * (0.25 + 0.75 * shade));
+  return mix(night, ink * (0.7 + 1.6 * shade), theme);
+}`
+
 export const shapesVertex = /* glsl */ `
 ${NOISE}
 ${LED}
+${BALL_BODY}
 attribute vec4 random;
 attribute vec3 ball, crosshair;
 attribute float paint;
@@ -30,7 +41,7 @@ void main() {
   /* The ball turns around its upright axis. Its light stays above, so the shading does not turn with it. */
   float c = cos(uRoll), s = sin(uRoll);
   vec3 onBall = vec3(ball.x * c + ball.z * s, ball.y, -ball.x * s + ball.z * c);
-  vec3 normal = onBall / 0.43;
+  vec3 normal = onBall / ${BALL_RADIUS.toFixed(4)};
 
   vec3 shape = mix(mix(position, onBall, toBall), crosshair, toCross);
   float broken = sin(toBall * 3.14159) + sin(toCross * 3.14159);
@@ -53,7 +64,7 @@ void main() {
   world.z += push * 0.3 * random.z;
   vec4 view = viewMatrix * world;
   gl_Position = projectionMatrix * view;
-  gl_PointSize = max(uSize * (0.65 + 0.7 * random.y) * (1.0 + broken * 0.25 + 0.4 * toBall * (1.0 - toCross)) * uHeight / -view.z, 1.0);
+  gl_PointSize = max(uSize * (0.65 + 0.7 * random.y) * (1.0 + broken * 0.25 - 0.3 * toBall * (1.0 - toCross)) * uHeight / -view.z, 1.0);
 
   float isBall = toBall * (1.0 - toCross);
   float shade = clamp(normal.y * 0.62 + normal.z * 0.3 + 0.12, 0.0, 1.0);
@@ -69,11 +80,11 @@ void main() {
   float white = step(0.5, paint) * step(paint, 1.5);
   float number = step(1.5, paint);
   /* Night: light on a dark room. The 8 is simply missing light. */
-  vec3 body = LAMP * (0.05 + 0.75 * shade * shade);
+  vec3 body = ballBody(normal, uInk, uTheme);
   vec3 ballNight = mix(mix(body, ivory * (0.35 + 0.75 * shade), white), LAMP * 0.012, number) + vec3(1.0, 0.86, 0.6) * shine * 1.8;
   vec3 night = mix(mix(uBrand, ballNight, isBall), ledLight(0.0) * 0.25, toCross) * uStrength;
   /* Day: ink on bright paper, like a real black 8-ball. */
-  vec3 ballDay = mix(mix(uInk * (0.7 + 1.6 * shade), vec3(0.84, 0.8, 0.7), white), uInk, number) + vec3(0.9) * shine;
+  vec3 ballDay = mix(mix(body, vec3(0.84, 0.8, 0.7), white), uInk, number) + vec3(0.9) * shine;
   vec3 day = mix(mix(uInk, ballDay, isBall), uBrand * vec3(0.12, 0.17, 0.12), toCross);
   vColor = mix(night, day, uTheme);
 }`
@@ -90,7 +101,51 @@ void main() {
   #include <colorspace_fragment>
 }`
 
-/** Light behind the shapes: a lamp cone from above for the ball, thin range rings for the crosshair. */
+/**
+ * The ball itself, behind its particles. Without it the lamp would shine through the gaps between them. It stands on a
+ * flat square, so its surface is calculated for every pixel. Then also the print on it is sharp at any size.
+ */
+export const ballCoreVertex = /* glsl */ `
+varying vec2 vPlace;
+void main() {
+  vPlace = position.xy;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`
+export const ballCoreFragment = /* glsl */ `
+${LED}
+${BALL_BODY}
+uniform float uTheme, uBall, uRoll;
+uniform vec3 uInk, uEye;
+uniform mat3 uTurn;
+varying vec2 vPlace;
+const float R = ${BALL_RADIUS.toFixed(4)};
+void main() {
+  /* Where the look of the visitor meets the ball. */
+  vec3 look = normalize(vec3(vPlace, 0.0) - uEye);
+  float middle = -dot(uEye, look);
+  float miss = R * R - dot(uEye, uEye) + middle * middle;
+  float pixel = fwidth(miss);
+  if (miss < 0.0) discard;
+  vec3 n = (uEye + look * (middle - sqrt(miss))) / R;
+  float c = cos(uRoll), s = sin(uRoll);
+  vec3 lean = uTurn * n;
+  vec3 on = vec3(lean.x * c - lean.z * s, lean.y, lean.x * s + lean.z * c) * R;
+
+  /* The white field and the 8 on it, at the same place as in points.ts. */
+  vec2 d = on.xy - vec2(${BALL_FIELD.x.toFixed(4)}, ${BALL_FIELD.y.toFixed(4)});
+  float field = length(d) - ${BALL_FIELD.radius.toFixed(4)};
+  float eight = min(${BALL_EIGHT.map(({ y, radius }) => `abs(length(d - vec2(0.0, ${y.toFixed(4)})) - ${radius.toFixed(4)})`).join(', ')}) - ${BALL_STROKE.toFixed(4)};
+  float soft = max(length(fwidth(d)), 0.0005);
+  float white = smoothstep(soft, -soft, field) * step(0.0, on.z);
+  float number = smoothstep(soft, -soft, eight);
+  vec3 printed = mix(mix(vec3(0.62, 0.55, 0.42), vec3(0.84, 0.8, 0.7), uTheme) * (0.45 + 0.6 * clamp(n.y * 0.62 + n.z * 0.3 + 0.12, 0.0, 1.0)), mix(vec3(0.012, 0.01, 0.008), uInk, uTheme), number);
+  vec3 color = mix(ballBody(n, uInk, uTheme), printed, white);
+  gl_FragColor = vec4(color, smoothstep(0.72, 1.0, uBall) * smoothstep(0.0, max(pixel * 1.5, 0.0001), miss));
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`
+
+/** Light behind the shapes: a lamp cone from above for the ball, a soft light for the crosshair. */
 export const shapesLightFragment = /* glsl */ `
 ${LED}
 uniform float uTheme, uBall, uCross;
@@ -103,8 +158,7 @@ void main() {
   vec3 lamp = LAMP * (cone * 0.13 + pool * 0.1) * uBall;
   float r = length(p);
   float a = atan(p.y, p.x) / 6.28318;
-  float ring = smoothstep(0.004, 0.0015, abs(r - 0.55)) * step(0.35, fract(a * 24.0)) + smoothstep(0.0035, 0.001, abs(r - 0.62)) * 0.5;
-  vec3 range = ledLight(a + 0.5) * (ring * 0.5 + exp(-r * r * 5.0) * 0.05) * uCross;
+  vec3 range = ledLight(a + 0.5) * exp(-r * r * 5.0) * 0.07 * uCross;
   vec3 light = (lamp + range) * mix(1.0, 0.55, uTheme);
   gl_FragColor = vec4(light, max(max(light.r, light.g), light.b) > 0.0005 ? 1.0 : 0.0);
   #include <tonemapping_fragment>

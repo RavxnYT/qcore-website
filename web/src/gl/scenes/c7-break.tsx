@@ -116,7 +116,7 @@ export default function BreakScene({ progress, quality }: SceneProps) {
     const look = freeze ? 0 : 1 - smoothstep(0.3, 0.5, p)
     shot.yaw -= shared.uPointer.value.x * 0.07 * look
     shot.pitch -= shared.uPointer.value.y * 0.04 * look
-    shot.up += after / height - before
+    shot.up += (after - scrollState.drop / 2) / height - before
     placeTable(root.matrix, camera, shot)
     root.matrixWorldNeedsUpdate = true
 

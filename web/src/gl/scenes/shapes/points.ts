@@ -1,24 +1,19 @@
 import { markParticles, seeded } from '../mark-geometry'
+import { BALL_EIGHT, BALL_FIELD, BALL_RADIUS, BALL_STROKE } from './ball'
 
 /**
  * The three shapes of C3, made of the same particles (F19). All are at most 1 unit high and centred.
  * paint: 0 = body of the ball, 1 = its white field, 2 = the number on it.
  */
-export const BALL_RADIUS = 0.43
-/** The number field faces the viewer, a little above the middle, like on a real ball. */
-const DISC = { x: 0.06, y: 0.1, radius: 0.225 }
-const EIGHT = [
-  { y: 0.058, radius: 0.056 },
-  { y: -0.056, radius: 0.07 },
-]
-const STROKE = 0.021
 
 /** What is printed on the ball at a point of its surface. The front is z > 0. */
 export function ballPaint(x: number, y: number, z: number) {
   if (z <= 0) return 0
-  const [dx, dy] = [x - DISC.x, y - DISC.y]
-  if (Math.hypot(dx, dy) > DISC.radius) return 0
-  return EIGHT.some((circle) => Math.abs(Math.hypot(dx, dy - circle.y) - circle.radius) < STROKE) ? 2 : 1
+  const [dx, dy] = [x - BALL_FIELD.x, y - BALL_FIELD.y]
+  if (Math.hypot(dx, dy) > BALL_FIELD.radius) return 0
+  return BALL_EIGHT.some((circle) => Math.abs(Math.hypot(dx, dy - circle.y) - circle.radius) < BALL_STROKE)
+    ? 2
+    : 1
 }
 
 /** A third of the particles goes to the printed field, so the 8 stays sharp even with few particles. */
@@ -30,8 +25,8 @@ export function ballParticles(count: number) {
     const angle = random() * Math.PI * 2
     let point: [number, number, number]
     if (i % 3 === 0) {
-      const r = Math.sqrt(random()) * DISC.radius
-      const [x, y] = [DISC.x + Math.cos(angle) * r, DISC.y + Math.sin(angle) * r]
+      const r = Math.sqrt(random()) * BALL_FIELD.radius
+      const [x, y] = [BALL_FIELD.x + Math.cos(angle) * r, BALL_FIELD.y + Math.sin(angle) * r]
       point = [x, y, Math.sqrt(Math.max(0, BALL_RADIUS ** 2 - x * x - y * y))]
     } else {
       const up = random() * 2 - 1

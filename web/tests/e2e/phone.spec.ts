@@ -1,80 +1,7 @@
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import sharp from 'sharp'
 import './helpers'
-
-// Phones as they really are: much lower than the size in their data sheet, because the browser needs room too, and
-// with an address bar that comes and goes while scrolling.
-
-/** Width, height without the browser bars, and height of the bar that slides away. */
-const PHONES = [
-  ['small Android', 360, 560, 80],
-  ['iPhone SE', 375, 553, 75],
-  ['iPhone', 390, 664, 85],
-  ['large Android', 412, 730, 60],
-] as const
-
-const open = async (browser: Browser, width: number, height: number, bar: number, query: string) => {
-  const context = await browser.newContext({
-    viewport: { width, height: height + bar },
-    hasTouch: true,
-    isMobile: true,
-  })
-  const page = await context.newPage()
-  await page.goto(`/?quality=low&${query}`)
-  await page.waitForSelector('html[data-stage="live"][data-scroll="ready"]', { state: 'attached' })
-  // Loading a page resets this, so it comes afterwards, together with the event of a new screen size.
-  const client = await context.newCDPSession(page)
-  await client.send('Emulation.setSmallViewportHeightDifferenceOverride', { difference: bar })
-  await page.evaluate(() => dispatchEvent(new Event('resize')))
-  await page.waitForTimeout(500)
-  const free = await page.locator('#c5 .rig-names').evaluate((element) => element.clientHeight)
-  expect(free, 'the address bar is imitated').toBe(height)
-  return page
-}
-const goTo = (page: Page, id: string, progress: number) =>
-  page.evaluate(
-    ([chapter, value]) => {
-      const section = document.getElementById(chapter)!
-      const screen = section.querySelector<HTMLElement>('[data-pinned-screen]')!.offsetHeight
-      scrollTo({ top: section.offsetTop + (section.offsetHeight - screen) * value, behavior: 'instant' })
-    },
-    [id, progress] as const,
-  )
-
-for (const [name, width, height, bar] of PHONES)
-  test(`texts and buttons stay clear of the address bar and the header (${name})`, async ({ browser }) => {
-    const page = await open(browser, width, height, bar, 'theme=night&freeze=1')
-    // The canvas has the full height, so it never has to change its size.
-    expect(await page.locator('canvas').evaluate((canvas) => canvas.clientHeight)).toBe(height + bar)
-    for (const [id, progress, texts] of [
-      ['c1', 0, ['#c1 h1', '#c1 .btn']],
-      ['c2', 0.32, ['#c2 [data-stop]:nth-of-type(2) h3', '#c2 [data-stop]:nth-of-type(2) .btn']],
-      ['c3', 0.1, ['#c3 [data-lead] h3', '#c3 [data-lead] p']],
-      ['c3', 0.47, ['#c3 [data-stop] h3', '#c3 [data-stop] .btn']],
-      ['c4', 0.05, ['#branch-tabarja h3', '#branch-tabarja .btn']],
-      ['c5', 0.05, ['#c5 h2', '#c5 p']],
-      ['c5', 1, ['#c5 .rig-end h3', '#c5 .rig-end .btn']],
-    ] as const) {
-      await expect(page.locator(`#${id}`)).not.toHaveAttribute('data-unpinned')
-      await goTo(page, id, progress)
-      await page.waitForTimeout(250)
-      const top = await page.evaluate(() => {
-        const box = document.querySelector('.site-bar')!.getBoundingClientRect()
-        return box.bottom
-      })
-      for (const selector of texts)
-        for (const element of await page.locator(selector).all()) {
-          if (!(await element.isVisible())) continue
-          const box = (await element.boundingBox())!
-          const label = `${id} ${progress} ${selector} ${JSON.stringify(box)}`
-          expect(box.y, label).toBeGreaterThan(top - 1)
-          expect(box.y + box.height, label).toBeLessThanOrEqual(height + 1)
-          expect(box.x, label).toBeGreaterThanOrEqual(0)
-          expect(box.x + box.width, label).toBeLessThanOrEqual(width)
-        }
-    }
-    await page.context().close()
-  })
+import { goTo, openPhone, PHONES } from './phone-helpers'
 
 for (const [name, width, height, bar] of [
   ...PHONES,
@@ -83,7 +10,7 @@ for (const [name, width, height, bar] of [
 ] as const)
   test(`no chapter flickers between standing still and scrolling (${name})`, async ({ browser }) => {
     // Without freeze, like for visitors: the page measures itself again whenever its height changes.
-    const page = await open(browser, width, height, bar, 'theme=night')
+    const page = await openPhone(browser, width, height, bar, 'theme=night')
     for (const size of [100, 120, 150, 200]) {
       await page.evaluate((percent) => {
         document.documentElement.style.fontSize = `${percent}%`
@@ -110,7 +37,7 @@ for (const [name, width, height, bar] of [
   })
 
 test('nothing jumps when the address bar slides away', async ({ browser }) => {
-  const page = await open(browser, 390, 664, 85, 'theme=night&chapter=c4&progress=0.35')
+  const page = await openPhone(browser, 390, 664, 85, 'theme=night&chapter=c4&progress=0.35')
   await page.waitForSelector('html[data-cards="live"]', { state: 'attached' })
   const read = () =>
     page.evaluate(() => {
@@ -134,7 +61,7 @@ test('nothing jumps when the address bar slides away', async ({ browser }) => {
 test('the sign stands above the branch name, never behind it', async ({ browser }) => {
   test.slow()
   for (const [name, width, height, bar] of PHONES) {
-    const page = await open(browser, width, height, bar, 'theme=night&freeze=1&chapter=c4')
+    const page = await openPhone(browser, width, height, bar, 'theme=night&freeze=1&chapter=c4')
     await page.waitForSelector('html[data-cards="live"]', { state: 'attached' })
     await page.addStyleTag({
       content: '.no-text .branch-text, .no-text :is(header, .hud) { opacity: 0 !important }',
@@ -165,7 +92,7 @@ test('the sign stands above the branch name, never behind it', async ({ browser 
 })
 
 test('"Skip the tour" is only there during the tour', async ({ browser }) => {
-  const page = await open(browser, 390, 664, 85, 'theme=night')
+  const page = await openPhone(browser, 390, 664, 85, 'theme=night')
   const skip = page.getByRole('link', { name: 'Skip the tour' })
   const shown = () => skip.evaluate((link) => Number(getComputedStyle(link).opacity))
   await page.evaluate(() => {
@@ -193,10 +120,10 @@ test('no page is wider than the phone', async ({ browser }) => {
       const outside = await page.evaluate(() => {
         const right = document.documentElement.clientWidth + 1
         // Rows that are made for swiping, and moving lines, may go on outside.
-        const free = '.class-row, .arena-row, .overflow-hidden, .overflow-x-auto, svg, dialog, .sr-only'
+        const free = '.arena-row, .overflow-hidden, .overflow-x-auto, svg, dialog, .sr-only'
         // In those rows everything has to fit on its own card instead.
         const beyond = (element: Element) => {
-          const card = element.closest('.class-row > li, .arena-row > li')
+          const card = element.closest('.arena-row > li')
           const end = card ? card.getBoundingClientRect().right + 1 : right
           return (card || !element.closest(free)) && element.getBoundingClientRect().right > end
         }
