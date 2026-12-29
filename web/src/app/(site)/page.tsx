@@ -1,5 +1,5 @@
 import { Hud } from '@/components/hud/Hud'
-import { getBranches, getGames, getPackages, getRigParts, getTournaments } from '@/data'
+import { getBranches, getGames, getPackages, getRigParts, getTexts, getTournaments } from '@/data'
 import { toHours } from '@/data/pick'
 import { Break } from '@/features/Break'
 import { BranchCards } from '@/features/BranchCards'
@@ -15,20 +15,21 @@ import { TournamentChapter } from '@/features/TournamentChapter'
 export const revalidate = 3600
 
 export default async function HomePage() {
-  const [branches, games, packages, tournaments, rigParts] = await Promise.all([
+  const [branches, games, packages, tournaments, rigParts, texts] = await Promise.all([
     getBranches(),
     getGames(),
     getPackages(),
     getTournaments(),
     getRigParts(),
+    getTexts(),
   ])
   return (
     <>
       <Hud />
-      <Hero branches={branches.map(toHours)} />
+      <Hero branches={branches.map(toHours)} text={texts.hero} />
       <Arrival />
 
-      <Shapes gameNames={games.map((game) => game.name)} />
+      <Shapes gameNames={games.map((game) => game.name)} texts={texts} />
 
       <BranchCards branches={branches} />
 
@@ -43,6 +44,8 @@ export default async function HomePage() {
           const branch = branches.find(({ slug }) => slug === event.branchSlug)
           return {
             ...event,
+            // The home page shows a drawn bracket of its own. The real one is on the page of the tournaments.
+            matches: [],
             gameName: games.find(({ slug }) => slug === event.gameSlug)?.name ?? 'Billiards',
             branch: branch ? { name: branch.name, phone: branch.phone, mapsUrl: branch.mapsUrl } : null,
           }
@@ -55,7 +58,7 @@ export default async function HomePage() {
         <ClassCards packages={packages} />
       </section>
 
-      <Exit />
+      <Exit text={texts.exit} />
     </>
   )
 }

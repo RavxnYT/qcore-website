@@ -6,16 +6,19 @@ const schema = z
     ALLOW_DEMO_DATA: z.stringbool().default(false),
     NEXT_PUBLIC_SITE_URL: z.url().default('http://localhost:3000'),
     NEXT_PUBLIC_SUPABASE_URL: z.string().optional(),
-    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
-    SUPABASE_SECRET_KEY: z.string().optional(),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z
+      .string()
+      .refine(
+        (key) => !key.startsWith('sb_secret_'),
+        'is the secret key. Use the one that starts with sb_publishable_',
+      )
+      .optional(),
   })
   .superRefine((env, ctx) => {
     if (env.DATA_SOURCE !== 'supabase') return
-    for (const key of [
-      'NEXT_PUBLIC_SUPABASE_URL',
-      'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
-      'SUPABASE_SECRET_KEY',
-    ] as const) {
+    // The secret key is not needed: every request goes through the row rules of the database with the rights of the person
+    // who makes it.
+    for (const key of ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'] as const) {
       if (!env[key])
         ctx.addIssue({ code: 'custom', path: [key], message: 'is required when DATA_SOURCE=supabase' })
     }

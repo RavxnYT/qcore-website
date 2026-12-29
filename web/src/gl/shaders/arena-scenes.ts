@@ -61,7 +61,7 @@ vec3 arena(vec2 p, float wide) {
   }
   /* Smoke rolls through the street. */
   vec2 s = layer(p, 0.05) * vec2(2.0, 2.9) + vec2(-uTime * 0.045, 0.0);
-  float place = exp(-pow((p.x - wide * 0.07) / (wide * 0.21), 2.0)) * smoothstep(0.17, -0.28, p.y);
+  float place = exp(-sq((p.x - wide * 0.07) / (wide * 0.21))) * smoothstep(0.17, -0.28, p.y);
   float smoke = place < 0.002 ? 0.0 : fbm(s + 1.6 * vec2(noise(s * 1.7 + uTime * 0.05), noise(s * 1.7 + 9.0)), uOctaves);
   float amount = smoothstep(0.3, 0.75, smoke) * place;
   color = mix(color, themed(vec3(0.36, 0.2, 0.115), vec3(0.98, 0.93, 0.85)) * (0.62 + 0.75 * smoke), amount * 0.93);
@@ -137,7 +137,7 @@ vec3 arena(vec2 p, float wide) {
     color = mix(color, mix(dark, mood * themed(vec3(0.7), vec3(0.95)), 0.55 - n * 0.27), tree);
   }
   /* Mist lies on the water. */
-  float lies = exp(-pow((p.y - horizon + 0.05) / 0.085, 2.0));
+  float lies = exp(-sq((p.y - horizon + 0.05) / 0.085));
   float mist = lies < 0.002 ? 0.0 : fbm(vec2(p.x * 2.4 - uTime * 0.03, p.y * 9.0 + uTime * 0.02), uOctaves) * lies;
   color += mix(green, red, side) * themed(vec3(2.6), vec3(0.25)) * mist;
   float sparks = motes(layer(p, 0.0) - vec2(0.0, uTime * 0.018), 0.058, 0.26);
@@ -211,7 +211,7 @@ vec3 arena(vec2 p, float wide) {
   /* The floor mirrors the light. */
   float d = max(-0.31 - p.y, 0.0);
   float ground = smoothstep(0.0, 0.004, d);
-  vec3 floor1 = themed(vec3(0.003, 0.01, 0.03), vec3(0.6, 0.72, 0.86)) + light * themed(vec3(0.5), vec3(0.06)) * exp(-pow((p.x - centre.x) / (0.12 + d * 1.6), 2.0)) * (0.35 + 0.65 * noise(vec2(p.x * 30.0, 60.0 / (d + 0.1)))) * exp(-d * 5.0);
+  vec3 floor1 = themed(vec3(0.003, 0.01, 0.03), vec3(0.6, 0.72, 0.86)) + light * themed(vec3(0.5), vec3(0.06)) * exp(-sq((p.x - centre.x) / (0.12 + d * 1.6))) * (0.35 + 0.65 * noise(vec2(p.x * 30.0, 60.0 / (d + 0.1)))) * exp(-d * 5.0);
   color = mix(color, floor1, ground);
   return color + light * motes(layer(p, 0.0) - vec2(0.0, uTime * 0.025), 0.055, 0.34) * themed(vec3(0.7), vec3(0.0));
 }`
@@ -331,7 +331,7 @@ vec3 arena(vec2 p, float wide) {
   color = mix(color, smoke, column * 0.92);
   /* The crate with its straps, and the canopy that lies beside it. */
   vec2 l = q - crate;
-  float shade = exp(-pow(l.x / 0.075, 2.0) - pow((l.y + 0.032) / 0.011, 2.0));
+  float shade = exp(-sq(l.x / 0.075) - sq((l.y + 0.032) / 0.011));
   color *= 1.0 - 0.6 * shade;
   float cloth = smoothstep(0.003, 0.0, length((l - vec2(0.105, -0.022)) * vec2(0.42, 1.0)) - 0.022 - 0.004 * noise(vec2(l.x * 90.0, 1.0))) * step(-0.034, l.y);
   color = mix(color, themed(vec3(0.1, 0.1, 0.085), vec3(0.86, 0.85, 0.78)) * (0.7 + 0.5 * fract(l.x * 38.0)), cloth);
@@ -339,6 +339,6 @@ vec3 arena(vec2 p, float wide) {
   float strap = step(abs(abs(l.x) - 0.021), 0.0035) + step(abs(l.y - 0.021), 0.003);
   color = mix(color, mix(themed(vec3(0.024, 0.045, 0.07), vec3(0.24, 0.38, 0.52)), themed(vec3(0.17, 0.14, 0.07), vec3(0.86, 0.76, 0.5)), min(strap, 1.0)) * (0.75 + 9.0 * max(l.y, 0.0)), box1);
   /* Grass in front of everything. */
-  float tall = -0.43 + 0.035 * noise(vec2(p.x * 9.0, 2.0)) + 0.05 * pow(noise(vec2(layer(p, 0.0).x * 95.0 + sin(uTime + p.x * 5.0) * 0.6, 4.0)), 2.0);
+  float tall = -0.43 + 0.035 * noise(vec2(p.x * 9.0, 2.0)) + 0.05 * sq(noise(vec2(layer(p, 0.0).x * 95.0 + sin(uTime + p.x * 5.0) * 0.6, 4.0)));
   return mix(color, themed(vec3(0.02, 0.019, 0.009), vec3(0.46, 0.42, 0.2)), smoothstep(0.004, 0.0, p.y - tall));
 }`

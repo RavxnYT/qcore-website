@@ -11,7 +11,7 @@ const run = (name, args, env = {}) =>
     child.on('close', (code) => {
       const seconds = ((Date.now() - started) / 1000).toFixed(1)
       console.log(`${code === 0 ? 'PASS' : 'FAIL'}  ${name}  (${seconds}s)`)
-      if (code !== 0 || name === 'test' || name === 'budgets') console.log(output.trimEnd())
+      if (code !== 0 || name.startsWith('test') || name === 'budgets') console.log(output.trimEnd())
       resolve(code === 0)
     })
   })
@@ -20,6 +20,7 @@ const checks = await Promise.all([
   run('typecheck', ['typecheck']),
   run('lint', ['lint']),
   run('test', ['test']),
+  run('test:db', ['test:db']),
 ])
 const built =
   checks.every(Boolean) &&

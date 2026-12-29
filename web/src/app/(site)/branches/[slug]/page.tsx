@@ -7,10 +7,11 @@ import { PageIntro } from '@/components/site/PageIntro'
 import { ButtonLink } from '@/components/ui/Button'
 import { DemoTag } from '@/components/ui/Demo'
 import { getBranch, getBranches, getGames } from '@/data'
-import type { StationKind } from '@/data/types'
 import { bookingMessage, COUNT_LABELS } from '@/features/branches'
+import { STATION_KINDS } from '@/lib/branch-text'
 import { telLink, whatsappLink } from '@/lib/contact'
-import { weekLines } from '@/lib/hours'
+import { formatDay } from '@/lib/beirut'
+import { hoursText, weekLines } from '@/lib/hours'
 
 type Props = { params: Promise<{ slug: string }> }
 export const dynamicParams = false
@@ -58,7 +59,7 @@ export default async function BranchPage({ params }: Props) {
             What is inside {branch.demo.includes('counts') && <DemoTag />}
           </h2>
           <dl className="grid grid-cols-2 border-t">
-            {(Object.keys(COUNT_LABELS) as StationKind[]).map((kind) => (
+            {STATION_KINDS.filter((kind) => branch.counts[kind] > 0).map((kind) => (
               <div key={kind} className="flex flex-col-reverse border-b py-6">
                 <dt className="text-muted">{COUNT_LABELS[kind]}</dt>
                 <dd
@@ -80,6 +81,16 @@ export default async function BranchPage({ params }: Props) {
                 <div key={line.days} className="flex justify-between gap-6 border-b py-3">
                   <dt>{line.days}</dt>
                   <dd className="font-semibold">{line.hours}</dd>
+                </div>
+              ))}
+              {/* The time in which such a day is still shown is checked by the database. */}
+              {branch.specialDays.map((day) => (
+                <div key={day.date} className="flex justify-between gap-6 border-b py-3">
+                  <dt>
+                    {formatDay(day.date)}
+                    {day.note && <span className="block text-muted">{day.note}</span>}
+                  </dt>
+                  <dd className="font-semibold">{hoursText(day.hours)}</dd>
                 </div>
               ))}
             </dl>

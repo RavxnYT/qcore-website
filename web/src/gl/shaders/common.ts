@@ -23,6 +23,8 @@ float fbm(vec2 p, int octaves) {
 
 export const COLOR = /* glsl */ `
 const vec3 LAMP = vec3(1.0, 0.445, 0.069); /* #ffb14a in linear light */
+/* Never pow(x, 2.0): it is undefined when x is negative. Computers calculate it anyway, phones paint it black. */
+float sq(float x) { return x * x; }
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 vec3 hueTurn(vec3 color, float turn) {
   const vec3 k = vec3(0.57735);

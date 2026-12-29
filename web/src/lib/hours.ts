@@ -1,8 +1,16 @@
-import type { DayHours, WeekHours, Weekday } from '@/data/types'
-import { beirutClock } from './beirut'
+import type { DayHours, SpecialDay, WeekHours, Weekday } from '@/data/types'
+import { addDays, beirutClock } from './beirut'
 
 const DAY = 24 * 60
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
+export const DAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const
 
 const toMinutes = (time: string) => {
   const [hours = 0, minutes = 0] = time.split(':').map(Number)
@@ -26,15 +34,27 @@ function span(day: DayHours) {
   return { start, end: end <= start ? end + DAY : end, day }
 }
 
+/** "2 PM – 2 AM", "Closed" or "Open 24 hours". */
+export const hoursText = (day: DayHours) =>
+  'closed' in day
+    ? 'Closed'
+    : day.opens === day.closes
+      ? 'Open 24 hours'
+      : `${formatTime(day.opens)} – ${formatTime(day.closes)}`
+
 export type OpenStatus = { open: true; label: string } | { open: false; label: string }
 
 /**
  * A branch that closes at 5 AM is still open on Monday at 2 AM because of Sunday's hours,
  * so yesterday is checked before today.
  */
-export function openStatus(week: WeekHours, now: Date): OpenStatus {
-  const { weekday, minutes } = beirutClock(now)
-  const on = (offset: number) => span(week[((weekday + offset + 7) % 7) as Weekday])
+export function openStatus(week: WeekHours, now: Date, special: readonly SpecialDay[] = []): OpenStatus {
+  const { weekday, minutes, date } = beirutClock(now)
+  const on = (offset: number) => {
+    const day = addDays(date, offset)
+    const other = special.find((entry) => entry.date === day)
+    return span(other ? other.hours : week[((weekday + offset + 7) % 7) as Weekday])
+  }
 
   const yesterday = on(-1)
   const today = on(0)
@@ -63,11 +83,9 @@ export function openStatus(week: WeekHours, now: Date): OpenStatus {
 /** Groups equal days together, Monday first: "Mon–Thu 2 PM – 2 AM". */
 export function weekLines(week: WeekHours) {
   const order: Weekday[] = [1, 2, 3, 4, 5, 6, 0]
-  const text = (day: DayHours) =>
-    'closed' in day ? 'Closed' : `${formatTime(day.opens)} – ${formatTime(day.closes)}`
   const lines: Array<{ first: Weekday; last: Weekday; hours: string }> = []
   for (const day of order) {
-    const hours = text(week[day])
+    const hours = hoursText(week[day])
     const previous = lines.at(-1)
     if (previous?.hours === hours) previous.last = day
     else lines.push({ first: day, last: day, hours })

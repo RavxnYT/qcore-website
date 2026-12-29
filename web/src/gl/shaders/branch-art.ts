@@ -111,7 +111,7 @@ vec3 waterArt(vec2 p, vec3 sign) {
     color += uBrand * (mark.x * 0.62 + mark.y * mark.y * 0.6) * exp(-depth * 1.5) * (1.0 - uTheme);
     color = mix(color, uInk * 2.0, mark.x * 0.3 * uTheme);
     /* Lamps of the pier with long reflections. */
-    float lamp = exp(-pow(abs(fract(p.x * 5.0 + swing * depth * 1.4) - 0.5) * 7.0, 2.0)) * step(0.45, hash(vec2(floor(p.x * 5.0), 2.0)));
+    float lamp = exp(-sq(abs(fract(p.x * 5.0 + swing * depth * 1.4) - 0.5) * 7.0)) * step(0.45, hash(vec2(floor(p.x * 5.0), 2.0)));
     color += LAMP * lamp * exp(-depth * 11.0) * 0.32 * (1.0 - uTheme);
     color += smoothstep(1.02, 1.3, wave) * themed(uBrand * 0.05 + 0.008, vec3(0.2)) * smoothstep(0.0, 0.1, depth);
   }
@@ -166,7 +166,7 @@ vec3 streetArt(vec2 p, vec3 sign) {
     float window = step(abs(h.x), wide * 0.88) * step(street + 0.03, p.y) * step(p.y, sign.y - sign.z * 0.68) * step(abs(fract(h.x / (sign.z * 0.36)) - 0.5), 0.45);
     color = mix(color, themed(LAMP * 0.8, vec3(0.3, 0.36, 0.32)) * (0.6 + 0.5 * noise(p * vec2(26.0, 9.0))), window);
     color = withSign(color, p, sign);
-  } else color += uBrand * pow(markAt(p, sign).y, 2.0) * 0.3 * (1.0 - uTheme);
+  } else color += uBrand * sq(markAt(p, sign).y) * 0.3 * (1.0 - uTheme);
 
   if (p.y < street) {
     float depth = street - p.y;

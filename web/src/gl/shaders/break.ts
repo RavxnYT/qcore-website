@@ -87,7 +87,7 @@ void main() {
   vec3 ray = reflect(view, n);
   if (gloss > 0.0 && ray.y > 0.05) {
     vec2 hit = vAt.xz + ray.xz * ((LAMP_Y - vAt.y) / ray.y);
-    float band = exp(-pow(max(abs(hit.x) - 0.95, 0.0) / 0.35, 2.0) - pow(hit.y / 0.34, 2.0));
+    float band = exp(-sq(max(abs(hit.x) - 0.95, 0.0) / 0.35) - sq(hit.y / 0.34));
     float fresnel = 0.05 + 0.95 * pow(1.0 - clamp(-dot(view, n), 0.0, 1.0), 5.0);
     color += (LAMP * band * 1.5 + vec3(0.5, 0.6, 0.55) * uTheme * 0.5) * fresnel * gloss;
   }

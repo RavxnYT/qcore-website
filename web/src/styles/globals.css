@@ -1390,6 +1390,93 @@
   }
 }
 
+/* Brackets of real tournaments, on the website and in the admin panel. */
+.bracket {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding-bottom: 0.75rem;
+  scroll-snap-type: x proximity;
+}
+.bracket-round {
+  display: flex;
+  min-width: min(15rem, 72vw);
+  flex: 1 0 0;
+  max-width: 20rem;
+  flex-direction: column;
+  gap: 0.6rem;
+  scroll-snap-align: start;
+}
+.bracket-title,
+.bracket-round h5 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-transform: none;
+}
+.bracket-round h5 {
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+/* Every match stands in the middle between the two before it. */
+.bracket-round ol {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 0.75rem;
+}
+.bracket-match {
+  display: grid;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-align: start;
+}
+.bracket-match > span {
+  display: flex;
+  min-height: 2.4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: 0.8rem;
+  border-inline-start: 3px solid transparent;
+  color: var(--text-muted);
+}
+.bracket-match > span + span {
+  border-top: 1px solid var(--line);
+}
+.bracket-match > span[data-won] {
+  border-inline-start-color: var(--accent-ink);
+  color: var(--text);
+  font-weight: 700;
+}
+button.bracket-match {
+  border-color: var(--line-strong);
+}
+button.bracket-match[data-open] > span {
+  color: var(--text);
+}
+button.bracket-match:hover {
+  border-color: var(--accent-ink);
+}
+
+/* A message from the admin panel. Above the bar at the lower edge of phones. */
+.announcement {
+  position: fixed;
+  inset-inline: 1rem;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: var(--z-header);
+  display: flex;
+  max-width: 34rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-inline: auto;
+  padding: 0.6rem 0.75rem 0.6rem 1.25rem;
+  --panel-line: var(--accent-ink);
+}
+
 /* C5: names around the open PC. rig-names.ts places them, so that they never cover each other. */
 .rig-title {
   font-size: clamp(2.6rem, 6.2vw, 6.5rem);

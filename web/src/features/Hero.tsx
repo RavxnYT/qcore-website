@@ -14,7 +14,7 @@ import type { BranchHours } from '@/data/pick'
  * The opening. While the 3D engine loads, the logo draws itself with the real loading progress (C0). The text
  * and buttons are there from the first moment. The finished drawing stays when 3D is late or off.
  */
-export function Hero({ branches }: { branches: BranchHours[] }) {
+export function Hero({ branches, text }: { branches: BranchHours[]; text: string }) {
   const root = useRef<HTMLElement>(null)
   // The text leaves while the camera moves in. Without 3D the chapter is not pinned and the text just stays.
   useChapterFrame('c1', root, (progress, element) => {
@@ -58,9 +58,7 @@ export function Hero({ branches }: { branches: BranchHours[] }) {
               Enter <br />
               the Core
             </h1>
-            <p className="max-w-[34ch] text-[clamp(1.15rem,1.6vw,1.45rem)] leading-snug">
-              Esports and billiards. Four lounges across Keserwan.
-            </p>
+            <p className="max-w-[34ch] text-[clamp(1.15rem,1.6vw,1.45rem)] leading-snug">{text}</p>
             <div className="action-row">
               <ButtonLink href="/book">Book a station</ButtonLink>
               <ButtonLink href="/tournaments" variant="secondary">

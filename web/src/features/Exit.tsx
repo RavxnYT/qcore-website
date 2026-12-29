@@ -12,7 +12,7 @@ import { ChapterStill } from './ChapterStill'
 const FADE = 0.05
 
 /** C11: through the giant Q, back to the desk of the beginning, now in the light that the visitor has chosen. */
-export function Exit() {
+export function Exit({ text }: { text: string }) {
   const root = useRef<HTMLElement>(null)
   useChapterFrame('c11', root, (progress, element) => {
     element.querySelectorAll<HTMLElement>('[data-stop]').forEach((stop, i) => {
@@ -48,9 +48,7 @@ export function Exit() {
           <div className="wrap pb-9 sm:pb-14 lg:pb-0 short:pb-4">
             <div className="grid justify-items-start gap-5 lg:max-w-[34vw] short:max-w-[42vw] short:gap-3">
               <p className="rig-title font-extrabold [font-stretch:118%]">One last door</p>
-              <p className="max-w-[28ch] text-lg text-balance">
-                You came in through a screen. This is the way back.
-              </p>
+              <p className="max-w-[28ch] text-lg text-balance">{text}</p>
             </div>
           </div>
         </div>

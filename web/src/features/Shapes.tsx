@@ -12,7 +12,8 @@ import { ChapterStill } from './ChapterStill'
 const FADE = 0.045
 
 /** C3: the Q becomes a billiard ball, then a crosshair. One text for each half of the lounge. */
-export function Shapes({ gameNames }: { gameNames: string[] }) {
+type Props = { gameNames: string[]; texts: { sign: string; billiards: string; esports: string } }
+export function Shapes({ gameNames, texts }: Props) {
   const root = useRef<HTMLElement>(null)
   useChapterFrame('c3', root, (progress, element) => {
     const lead = element.querySelector<HTMLElement>('[data-lead]')
@@ -64,7 +65,7 @@ export function Shapes({ gameNames }: { gameNames: string[] }) {
           <div className="wrap pb-14 lg:pb-0 short:pb-4">
             <div className="grid justify-items-start gap-5 lg:max-w-[24vw] short:max-w-[44vw] short:gap-3">
               <h3 className="shape-title">One sign</h3>
-              <p className="text-lg">Two ways to play: under the lamp or behind the screen.</p>
+              <p className="text-lg">{texts.sign}</p>
             </div>
           </div>
         </div>
@@ -73,7 +74,7 @@ export function Shapes({ gameNames }: { gameNames: string[] }) {
           <div className="wrap pb-14 lg:pb-0 short:pb-4">
             <div className="grid justify-items-start gap-5 lg:max-w-[24vw] short:max-w-[44vw] short:gap-3">
               <h3 className="shape-title">Billiards</h3>
-              <p className="text-lg">Rack them up. Cues and chalk are waiting for you.</p>
+              <p className="text-lg">{texts.billiards}</p>
               <ButtonLink href="/pricing" variant="secondary">
                 See table prices
               </ButtonLink>
@@ -85,7 +86,9 @@ export function Shapes({ gameNames }: { gameNames: string[] }) {
           <div className="wrap pb-14 lg:pb-0 short:pb-4">
             <div className="grid justify-items-start gap-5 lg:ms-auto lg:max-w-[24vw] short:ms-0 short:max-w-[44vw] short:gap-3">
               <h3 className="shape-title">Esports</h3>
-              <p className="text-lg">{gameNames.join(', ')}. Bring your own squad or find one here.</p>
+              <p className="text-lg">
+                {gameNames.join(', ')}. {texts.esports}
+              </p>
               <ButtonLink href="/games" variant="secondary">
                 See the games
               </ButtonLink>

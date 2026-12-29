@@ -25,8 +25,14 @@ describe('contact links', () => {
 
 describe('environment', () => {
   it('explains what is missing', () => {
-    expect(() => readEnv({ DATA_SOURCE: 'supabase' })).toThrow(/SUPABASE_SECRET_KEY: is required/)
-    expect(readEnv({ ALLOW_DEMO_DATA: 'false', SUPABASE_SECRET_KEY: '' })).toMatchObject({
+    expect(() => readEnv({ DATA_SOURCE: 'supabase' })).toThrow(
+      /NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: is required/,
+    )
+    // The one mistake that would open the whole database to everybody.
+    expect(() => readEnv({ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_secret_abc' })).toThrow(
+      /is the secret key/,
+    )
+    expect(readEnv({ ALLOW_DEMO_DATA: 'false', NEXT_PUBLIC_SUPABASE_URL: '' })).toMatchObject({
       DATA_SOURCE: 'fixtures',
       ALLOW_DEMO_DATA: false,
     })

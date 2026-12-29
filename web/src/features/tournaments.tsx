@@ -1,6 +1,8 @@
 import { ButtonLink } from '@/components/ui/Button'
 import { DemoTag } from '@/components/ui/Demo'
 import type { Branch, Game, Tournament } from '@/data/types'
+import { BracketBoard } from '@/components/site/BracketBoard'
+import { champion, kindOfMatches } from '@/lib/bracket/view'
 import { whatsappLink } from '@/lib/contact'
 import { PrizeBracket } from './bracket'
 import { EventDate } from './event-parts'
@@ -9,6 +11,8 @@ type Props = { tournament: Tournament; branch: Branch | undefined; game: Game | 
 
 export function TournamentPanel({ tournament, branch, game }: Props) {
   const places = tournament.capacity - tournament.registered
+  const kind = kindOfMatches(tournament.matches)
+  const winner = champion(tournament.matches, kind)
   const unit = tournament.teamSize > 1 ? 'teams' : 'players'
   const facts = [
     ['Starts', <EventDate key="date" tournament={tournament} />],
@@ -33,7 +37,7 @@ export function TournamentPanel({ tournament, branch, game }: Props) {
             </div>
           ))}
         </dl>
-        {branch && (
+        {branch && tournament.status === 'registration_open' && (
           <div className="action-row">
             <ButtonLink
               href={whatsappLink(
@@ -47,6 +51,14 @@ export function TournamentPanel({ tournament, branch, game }: Props) {
         )}
       </div>
       <PrizeBracket tournament={tournament} />
+      {tournament.matches.length > 0 && (
+        <section className="grid min-w-0 gap-5 lg:col-span-2">
+          <h4 className="text-[1.6rem]!">
+            {winner ? `Winner: ${winner}` : tournament.status === 'live' ? 'Live bracket' : 'Bracket'}
+          </h4>
+          <BracketBoard matches={tournament.matches} kind={kind} />
+        </section>
+      )}
     </article>
   )
 }

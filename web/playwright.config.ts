@@ -1,6 +1,5 @@
 import { defineConfig } from '@playwright/test'
-
-const port = Number(process.env.E2E_PORT ?? 3200)
+import { ADMIN_PORT, DATABASE_PORT, PORT as port } from './tests/e2e/ports'
 
 const WITH_3D = [
   '**/engine.spec.ts',
@@ -10,12 +9,36 @@ const WITH_3D = [
   '**/cards.spec.ts',
   '**/rig.spec.ts',
   '**/phone.spec.ts',
+  '**/phone-chip.spec.ts',
   '**/arena.spec.ts',
   '**/break.spec.ts',
   '**/tournament.spec.ts',
   '**/exit.spec.ts',
   '**/smooth.spec.ts',
 ]
+
+/** See tests/e2e/fake-supabase.mts. Tests never talk to the real project. */
+const database = {
+  command: `pnpm exec tsx tests/e2e/fake-supabase.mts ${DATABASE_PORT}`,
+  url: `http://localhost:${DATABASE_PORT}/health`,
+  reuseExistingServer: false,
+}
+const site = (ownPort: number, env: Record<string, string>) => ({
+  command: `pnpm start --port ${ownPort}`,
+  url: `http://localhost:${ownPort}`,
+  reuseExistingServer: false,
+  env: {
+    ALLOW_DEMO_DATA: 'true',
+    KEEP_BUILD: 'true',
+    NEXT_PUBLIC_SITE_URL: `http://localhost:${ownPort}`,
+    NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${DATABASE_PORT}`,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
+    ...env,
+  },
+})
+/** The 3D tests do not need the admin panel, and the computer has enough to do with them. */
+const only3D =
+  process.argv.includes('--project=engine') && !process.argv.some((arg) => /=(desktop|phone)$/.test(arg))
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -52,10 +75,9 @@ export default defineConfig({
     },
   ],
   // Tests run against a production build: run `pnpm build` first.
-  webServer: {
-    command: `pnpm start --port ${port}`,
-    url: `http://localhost:${port}`,
-    reuseExistingServer: false,
-    env: { ALLOW_DEMO_DATA: 'true' },
-  },
+  webServer: [
+    site(port, { DATA_SOURCE: 'fixtures' }),
+    // The admin panel has a website of its own, which reads from a database. Tests change values there.
+    ...(only3D ? [] : [site(ADMIN_PORT, { DATA_SOURCE: 'supabase' }), database]),
+  ],
 })

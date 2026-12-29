@@ -19,21 +19,26 @@ const progressOf = (page: Page, id: string) =>
   }, id)
 
 test('BUG-006: the site stays when the 3D engine cannot be downloaded', async ({ page }) => {
-  let blocked = 0
+  // The loader tries a file twice before it gives up, so the second time is refused without reading it again.
+  const engine = new Set<string>()
   await page.route('**/_next/static/chunks/**', async (route) => {
+    const url = route.request().url()
     try {
+      if (engine.has(url)) return await route.abort()
       const response = await route.fetch()
       const body = await response.text()
       if (!body.includes('WebGLRenderer')) return await route.fulfill({ response, body })
-      blocked++
+      engine.add(url)
       await route.abort()
     } catch {
-      // The test is already over.
+      // The test is already over, or the server did not answer. No request may be left hanging.
+      await route.abort().catch(() => {})
     }
   })
   await save(page, 'low')
   await page.goto('/')
-  await expect.poll(() => blocked).toBeGreaterThan(0)
+  await expect.poll(() => engine.size).toBeGreaterThan(0)
+  await expect(page.locator('html')).toHaveAttribute('data-quality', 'off', { timeout: 10_000 })
   await stillsOnly(page)
   await expect(page.locator('#c1').getByRole('link', { name: 'Book a station' })).toBeVisible()
   await expect(page.getByRole('contentinfo')).toContainText('3D is not available on this device')

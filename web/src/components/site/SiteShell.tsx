@@ -1,15 +1,16 @@
 import { LateExtras } from './LateExtras'
 import { SiteHeader } from '@/components/nav/SiteHeader'
 import { Toaster } from '@/components/ui/Toaster'
-import { getBranches } from '@/data'
+import { getAnnouncement, getBranches } from '@/data'
 import { toHours } from '@/data/pick'
 import { StageHost } from '@/gl/StageHost'
+import { Announcement } from './Announcement'
 import { ClientBoot } from './ClientBoot'
 import { Footer } from './Footer'
 import { PageRuntime } from './PageRuntime'
 
 export async function SiteShell({ children }: { children: React.ReactNode }) {
-  const branches = await getBranches()
+  const [branches, announcement] = await Promise.all([getBranches(), getAnnouncement()])
   return (
     <>
       <a
@@ -28,6 +29,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       </div>
       <StageHost />
       <PageRuntime />
+      {announcement && <Announcement {...announcement} />}
       <Toaster />
       <LateExtras />
       <ClientBoot />

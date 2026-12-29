@@ -5,6 +5,7 @@ import { OpenStatus } from '@/components/site/OpenStatus'
 import { ButtonLink } from '@/components/ui/Button'
 import { DemoTag } from '@/components/ui/Demo'
 import type { Branch } from '@/data/types'
+import { stationList } from '@/lib/branch-text'
 import { whatsappLink } from '@/lib/contact'
 import { TransitionLink } from '@/components/nav/TransitionLink'
 
@@ -46,8 +47,8 @@ export function BranchRows({ branches }: { branches: Branch[] }) {
           <div className="grid gap-1.5">
             <OpenStatus branch={toHours(branch)} />
             <p className="text-muted">
-              {branch.counts.pc} PCs, {branch.counts.console} consoles, {branch.counts.billiards} billiard
-              tables {branch.demo.includes('counts') && <DemoTag />}
+              {stationList(branch.counts, ['pc', 'console', 'billiards'])}{' '}
+              {branch.demo.includes('counts') && <DemoTag />}
             </p>
           </div>
           <div className="action-row">

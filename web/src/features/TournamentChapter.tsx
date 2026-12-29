@@ -72,15 +72,17 @@ export function TournamentChapter({ events, contact }: Props) {
   usePinnedFocus('c8', root, stopPlace(EVENT_PLACES))
 
   const lamp = tournament?.discipline === 'billiards'
-  const register = tournament?.branch
-    ? {
-        href: whatsappLink(
-          tournament.branch.phone,
-          `Hi ${tournament.branch.name}, I want to register for ${tournament.title}.`,
-        ),
-        label: 'Register on WhatsApp',
-      }
-    : null
+  const isOpen = tournament?.status === 'registration_open'
+  const register =
+    tournament?.branch && isOpen
+      ? {
+          href: whatsappLink(
+            tournament.branch.phone,
+            `Hi ${tournament.branch.name}, I want to register for ${tournament.title}.`,
+          ),
+          label: 'Register on WhatsApp',
+        }
+      : null
   const notify = {
     href: whatsappLink(
       contact.phone,
@@ -180,7 +182,7 @@ export function TournamentChapter({ events, contact }: Props) {
                       </li>
                     ))}
                   </ol>
-                  {kind === 'upcoming' && (
+                  {kind === 'upcoming' && isOpen && (
                     <Places
                       taken={tournament.registered}
                       all={tournament.capacity}

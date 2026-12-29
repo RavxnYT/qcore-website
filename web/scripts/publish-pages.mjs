@@ -8,7 +8,28 @@ import path from 'node:path'
 const REPO = 'https://github.com/RavxnYT/qcore-website.git'
 const SITE = 'https://ravxnyt.github.io'
 const FOLDER = '/qcore-website'
-const PRIVATE = ['PLAN.md', 'PROGRESS.md', 'REVIEW.md', 'AGENTS.md', 'CLAUDE.md', '.claude']
+const PRIVATE = [
+  'PLAN.md',
+  'PROGRESS.md',
+  'REVIEW.md',
+  'AGENTS.md',
+  'CLAUDE.md',
+  '.claude',
+  'supabase',
+  // The admin panel and everything about its database stay private too. The public pages do not need them.
+  'web/src/app/admin',
+  'web/src/components/admin',
+  'web/src/lib/admin',
+  'web/src/lib/auth',
+  'web/src/lib/photo-url.ts',
+  'web/src/proxy.server.ts',
+  'web/src/styles/admin.css',
+  'web/tests/db',
+  'web/tests/e2e/admin*',
+  'web/tests/e2e/fake-supabase.mts',
+  'web/scripts/check-database.mts',
+  'web/scripts/make-seed.mts',
+]
 
 const web = path.resolve(import.meta.dirname, '..')
 const root = path.resolve(web, '..')
@@ -32,6 +53,7 @@ if (!buildOnly && run('git', ['status', '--porcelain']))
   throw new Error('Commit first. Only saved work is published.')
 const version = run('git', ['rev-parse', '--short', 'HEAD'])
 
+run('pnpm', ['typecheck'], { cwd: web })
 console.log('Building the site as files ...')
 fs.rmSync(out, { recursive: true, force: true })
 run('pnpm', ['build'], {

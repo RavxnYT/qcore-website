@@ -1,16 +1,16 @@
 import { DemoTag } from '@/components/ui/Demo'
 import { PageIntro } from '@/components/site/PageIntro'
-import { getPackages } from '@/data'
+import { getPackages, getTexts } from '@/data'
 import { ClassCards } from '@/features/packages'
 import { formatDuration, formatPrice } from '@/lib/contact'
 
 export const metadata = { title: 'Pricing', description: 'PC, billiards and group packages at Qcore.' }
 
 export default async function PricingPage() {
-  const packages = await getPackages()
+  const [packages, texts] = await Promise.all([getPackages(), getTexts()])
   return (
     <>
-      <PageIntro title="Choose your class">You pay at the lounge.</PageIntro>
+      <PageIntro title="Choose your class">{texts.pricing}</PageIntro>
       <div className="wrap grid gap-14 pb-16 lg:gap-20 lg:pb-28">
         <ClassCards packages={packages} />
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Price comparison">

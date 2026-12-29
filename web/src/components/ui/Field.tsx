@@ -63,3 +63,23 @@ export function SelectField({
     </Frame>
   )
 }
+export function TextArea({
+  id,
+  label,
+  hint,
+  error,
+  ...props
+}: Shared & Omit<ComponentProps<'textarea'>, 'id'>) {
+  const field = { id, label, hint, error }
+  return (
+    <Frame {...field}>
+      <textarea
+        id={id}
+        className="field"
+        aria-invalid={!!error || undefined}
+        aria-describedby={describe(field)}
+        {...props}
+      />
+    </Frame>
+  )
+}

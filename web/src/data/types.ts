@@ -4,6 +4,9 @@ export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6 // 0 = Sunday
 export type DayHours = { opens: string; closes: string } | { closed: true }
 export type WeekHours = Record<Weekday, DayHours>
 
+/** A single date with other hours, for example New Year's Eve. */
+export type SpecialDay = { date: string; hours: DayHours; note: string }
+
 export type StationKind = 'pc' | 'console' | 'billiards' | 'vip'
 
 /** Drawn picture of a branch, used until there is a real photo. */
@@ -24,6 +27,8 @@ export type Branch = {
   /** Real photo of this branch, for example /photos/tabarja.webp. It replaces the drawn picture everywhere. */
   photo: string | null
   hours: WeekHours
+  /** From yesterday on, the earliest first. */
+  specialDays: SpecialDay[]
   counts: Record<StationKind, number>
   gameSlugs: string[]
   /** Field groups still using demo values. Emptied from the admin panel. */
@@ -54,6 +59,20 @@ export type Package = {
   isDemo: boolean
 }
 
+/** One match, with the names of the teams. null is a team that is not known yet. */
+export type BracketMatch = {
+  id: number
+  group: number
+  round: number
+  number: number
+  a: string | null
+  b: string | null
+  scoreA: number | null
+  scoreB: number | null
+  winner: 'a' | 'b' | null
+  status: 'locked' | 'waiting' | 'ready' | 'running' | 'completed'
+}
+
 export type Tournament = {
   slug: string
   title: string
@@ -66,7 +85,9 @@ export type Tournament = {
   capacity: number
   registered: number
   prizes: Array<{ place: string; amountCents: number }>
-  status: 'registration_open' | 'live' | 'completed'
+  /** The drawn bracket. Empty as long as nothing is drawn. */
+  matches: BracketMatch[]
+  status: 'announced' | 'registration_open' | 'registration_closed' | 'live' | 'completed'
   isDemo: boolean
 }
 
@@ -74,3 +95,11 @@ export const SOCIAL_PLATFORMS = ['instagram', 'tiktok', 'facebook', 'discord', '
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number]
 /** url is null until the owner sends the link; the button then says "coming soon". */
 export type SocialLink = { platform: SocialPlatform; label: string; url: string | null }
+
+/** A short message on every page. */
+export type Announcement = { text: string; link: string }
+
+export type MenuGroup = {
+  name: string
+  items: Array<{ name: string; priceCents: number; available: boolean; isDemo: boolean }>
+}

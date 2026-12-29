@@ -2,7 +2,7 @@ import { LogoMark, LogoWord } from '@/components/brand/Logo'
 import { MAIN_LINKS } from '@/components/nav/links'
 import { TransitionLink } from '@/components/nav/TransitionLink'
 import { DemoTag } from '@/components/ui/Demo'
-import { getBranches, getSocialLinks } from '@/data'
+import { getBranches, getMenu, getSocialLinks } from '@/data'
 import { toHours } from '@/data/pick'
 import type { Branch } from '@/data/types'
 import { telLink } from '@/lib/contact'
@@ -20,7 +20,12 @@ const demoLabel = ({ demo }: Branch) =>
       : null
 
 export async function Footer() {
-  const [branches, social] = await Promise.all([getBranches(), getSocialLinks()])
+  const [branches, social, menu] = await Promise.all([getBranches(), getSocialLinks(), getMenu()])
+  const links = [
+    ...MAIN_LINKS,
+    ...(menu.length ? [{ href: '/menu', label: 'Menu' }] : []),
+    { href: '/book', label: 'Book' },
+  ]
   return (
     <footer className="site-footer">
       <LightStrip />
@@ -58,7 +63,7 @@ export async function Footer() {
         </ul>
         <nav aria-label="Footer" className="footer-links">
           <ul className="flex flex-wrap gap-x-3 font-semibold max-sm:justify-between max-sm:text-[0.9375rem] max-[24rem]:text-sm sm:gap-x-6 lg:grid lg:justify-items-start">
-            {[...MAIN_LINKS, { href: '/book', label: 'Book' }].map(({ href, label }) => (
+            {links.map(({ href, label }) => (
               <li key={href}>
                 <TransitionLink href={href}>{label}</TransitionLink>
               </li>
