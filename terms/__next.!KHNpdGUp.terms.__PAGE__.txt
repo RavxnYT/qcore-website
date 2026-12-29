@@ -1,0 +1,25 @@
+3:"$Sreact.fragment"
+4:"/qcore-website/_next/static/chunks/13-9ql6e_vrh8.js"
+5:I[17621,["$4"],"default"]
+6:I[18825,["$4"],"default"]
+b:I[24718,["$4"],"OutletBoundary"]
+c:"$Sreact.suspense"
+f:"ViewportBoundary"
+10:I[24718,["$4"],"$f"]
+11:"MetadataBoundary"
+12:I[24718,["$4"],"$11"]
+13:I[17410,["$4"],"IconMark"]
+8:X
+8:C
+9:X
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$3","c",{"children":[[["$","header",null,{"className":"wrap grid gap-6 pt-28 pb-10 sm:pt-36 sm:pb-12 lg:pt-44","children":[["$","h1",null,{"children":"Terms"}],"$undefined"]}],["$","div",null,{"className":"wrap pb-16 lg:pb-28","children":["$","p",null,{"className":"max-w-[65ch]","children":"Our house rules and terms are being written and will be published here before online booking opens. Until then, please ask the staff at your branch."}]}]],null,["$","$Lb",null,{"children":["$","$c",null,{"name":"Next.MetadataOutlet","children":"$@d"}]}]]}],"p":"$@e","v":null,"s":"$9"}}]]
+2:[["children",{"s":"terms","h":64,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+1:[["children",{"s":"(site)","c":"$Q2"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L10",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#060a07"}]]}],["$","$L12",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$c",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Terms | Qcore"}],["$","meta","1",{"name":"description","content":"Esports and billiards in Tabarja, Aqua, Kfarhabab and Zouk. Find a branch, book a station and join tournaments."}],["$","meta","2",{"name":"robots","content":"noindex, nofollow"}],["$","link","3",{"rel":"icon","href":"/qcore-website/icon.svg?icon.1hytmd2auq569.svg","sizes":"any","type":"image/svg+xml"}],["$","$L13","4",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@14","v":null,"s":"$9"}},"u":"$@15","b":"l8jmbFvGO_inAV3jkxKzw"}
+d:null
+15:true
+9:300
+9:C
+7:"$undefined"
+14:"$undefined"
+e:"$undefined"

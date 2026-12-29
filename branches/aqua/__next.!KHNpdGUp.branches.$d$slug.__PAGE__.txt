@@ -1,0 +1,37 @@
+3:"$Sreact.fragment"
+4:"/qcore-website/_next/static/chunks/13-9ql6e_vrh8.js"
+5:I[17621,["$4"],"default"]
+6:I[18825,["$4"],"default"]
+d:"/qcore-website/_next/static/chunks/0dst8zkg75ysh.js"
+e:"/qcore-website/_next/static/chunks/1uci3a8o6-nf-.js"
+f:"/qcore-website/_next/static/chunks/039mu7_l776iw.js"
+10:I[98477,["$4","$d","$e","$f"],"OpenStatus"]
+18:"ViewportBoundary"
+19:I[24718,["$4"],"$18"]
+1a:"MetadataBoundary"
+1b:I[24718,["$4"],"$1a"]
+1c:"$Sreact.suspense"
+1d:I[17410,["$4"],"IconMark"]
+8:X
+8:C
+9:X
+c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$3","c",{"children":[[["$","header",null,{"className":"wrap grid gap-6 pt-28 pb-10 sm:pt-36 sm:pb-12 lg:pt-44","children":[["$","h1",null,{"children":"Qcore Aqua"}],["$","div",null,{"className":"max-w-[60ch] text-lg text-muted","children":[["$","p",null,{"children":["Tabarja Aquagate, Tabarja"," ",false]}],["$","p",null,{"className":"mt-3 text-text","children":["$","$L10",null,{"branch":{"slug":"aqua","shortName":"Aqua","hours":{"0":{"opens":"14:00","closes":"02:00"},"1":"$c:0:1:d:r:props:children:0:0:props:children:1:props:children:1:props:children:props:branch:hours:0","2":"$c:0:1:d:r:props:children:0:0:props:children:1:props:children:1:props:children:props:branch:hours:0","3":"$c:0:1:d:r:props:children:0:0:props:children:1:props:children:1:props:children:props:branch:hours:0","4":"$c:0:1:d:r:props:children:0:0:props:children:1:props:children:1:props:children:props:branch:hours:0","5":{"opens":"12:00","closes":"04:00"},"6":"$c:0:1:d:r:props:children:0:0:props:children:1:props:children:1:props:children:props:branch:hours:5"},"specialDays":[],"isDemo":true}}]}]]}]]}],["$","div",null,{"className":"wrap pb-12 lg:pb-16","children":["$","div",null,{"className":"action-row","children":[["$","a",null,{"href":"https://wa.me/96171851565?text=Hi%20Qcore%20Aqua%2C%20I%20would%20like%20to%20book%20a%20station.","target":"_blank","rel":"noopener noreferrer","className":"btn btn-primary cut ","data-magnetic":"","children":["WhatsApp",["$","span",null,{"className":"sr-only","children":" (opens in a new tab)"}]]}],["$","a",null,{"href":"https://www.google.com/maps/search/?api=1&query=34.0169775%2C35.6305742","target":"_blank","rel":"noopener noreferrer","className":"btn btn-secondary cut panel [--panel-line:var(--line-strong)] ","data-magnetic":"","children":["Directions",["$","span",null,{"className":"sr-only","children":" (opens in a new tab)"}]]}],["$","a",null,{"href":"tel:+96171851565","className":"btn btn-secondary cut panel [--panel-line:var(--line-strong)] ","data-magnetic":"","children":["Call ","71 851 565"]}],null]}]}],["$","div",null,{"className":"wrap grid gap-12 pb-16 lg:grid-cols-[1.4fr_1fr] lg:gap-16 lg:pb-28","children":[["$","section",null,{"children":[["$","h2",null,{"className":"mb-8 flex flex-wrap items-center gap-4 text-[clamp(1.8rem,3vw,2.6rem)]!","children":["What is inside ",["$","span",null,{"className":"demo-tag","children":"Demo"}]]}],["$","dl",null,{"className":"grid grid-cols-2 border-t","children":[["$","div","pc",{"className":"flex flex-col-reverse border-b py-6","children":[["$","dt",null,{"className":"text-muted","children":"PCs"}],["$","dd",null,{"className":"text-6xl leading-none font-extrabold [font-stretch:118%] ","children":30}]]}],["$","div","console",{"className":"flex flex-col-reverse border-b py-6","children":[["$","dt",null,{"className":"text-muted","children":"consoles"}],["$","dd",null,{"className":"text-6xl leading-none font-extrabold [font-stretch:118%] ","children":8}]]}],["$","div","billiards",{"className":"flex flex-col-reverse border-b py-6","children":[["$","dt",null,{"className":"text-muted","children":"billiard tables"}],["$","dd",null,{"className":"text-6xl leading-none font-extrabold [font-stretch:118%] text-lamp-ink","children":6}]]}],["$","div","vip",{"className":"flex flex-col-reverse border-b py-6","children":[["$","dt",null,{"className":"text-muted","children":"VIP rooms"}],["$","dd",null,{"className":"text-6xl leading-none font-extrabold [font-stretch:118%] ","children":1}]]}]]}]]}],["$","section",null,{"className":"grid content-start gap-12","children":[["$","div",null,{"children":[["$","h2",null,{"className":"mb-6 flex flex-wrap items-center gap-4 text-[clamp(1.8rem,3vw,2.6rem)]!","children":["Hours ",["$","span",null,{"className":"demo-tag","children":"Demo"}]]}],["$","dl",null,{"children":[[["$","div","Mon–Thu",{"className":"flex justify-between gap-6 border-b py-3","children":[["$","dt",null,{"children":"Mon–Thu"}],["$","dd",null,{"className":"font-semibold","children":"2 PM – 2 AM"}]]}],["$","div","Fri–Sat",{"className":"flex justify-between gap-6 border-b py-3","children":[["$","dt",null,{"children":"Fri–Sat"}],["$","dd",null,{"className":"font-semibold","children":"12 PM – 4 AM"}]]}],["$","div","Sun",{"className":"flex justify-between gap-6 border-b py-3","children":[["$","dt",null,{"children":"Sun"}],["$","dd",null,{"className":"font-semibold","children":"2 PM – 2 AM"}]]}]],[]]}]]}],["$","div",null,{"children":[["$","h2",null,{"className":"mb-6 flex flex-wrap items-center gap-4 text-[clamp(1.8rem,3vw,2.6rem)]!","children":["Games ",["$","span",null,{"className":"demo-tag","children":"Demo"}]]}],["$","ul",null,{"children":["$L11","$L12","$L13","$L14","$L15"]}]]}]]}]]}]],null,"$L16"]}],"p":"$@17","v":null,"s":"$9"}}]]
+a:[["children",{"s":{"n":"slug","t":"d","k":"aqua","s":[]},"h":131168,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@b","v":"$8","s":"$9"},"c":"$Qc"}]]
+2:[["children",{"s":"branches","h":262208,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+1:[["children",{"s":"(site)","h":262144,"c":"$Q2"}]]
+0:{"t":{"t":{"s":"","h":262160,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L19",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#060a07"}]]}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1c",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Qcore Aqua | Qcore"}],["$","meta","1",{"name":"description","content":"Qcore Aqua, Tabarja Aquagate, Tabarja. Hours, stations, directions and WhatsApp."}],["$","meta","2",{"name":"robots","content":"noindex, nofollow"}],["$","link","3",{"rel":"icon","href":"/qcore-website/icon.svg?icon.1hytmd2auq569.svg","sizes":"any","type":"image/svg+xml"}],["$","$L1d","4",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1e","v":null,"s":"$9"}},"u":"$@1f","b":"l8jmbFvGO_inAV3jkxKzw"}
+20:I[24718,["$4"],"OutletBoundary"]
+11:["$","li","cs2",{"className":"border-b py-3","children":"CS2"}]
+12:["$","li","dota-2",{"className":"border-b py-3","children":"Dota 2"}]
+13:["$","li","league-of-legends",{"className":"border-b py-3","children":"League of Legends"}]
+14:["$","li","fortnite",{"className":"border-b py-3","children":"Fortnite"}]
+15:["$","li","pubg",{"className":"border-b py-3","children":"PUBG"}]
+16:["$","$L20",null,{"children":["$","$1c",null,{"name":"Next.MetadataOutlet","children":"$@21"}]}]
+1f:true
+9:300
+21:null
+9:C
+b:"$undefined"
+7:"$undefined"
+1e:"$undefined"
+17:"$undefined"
