@@ -76,6 +76,39 @@ for (const [name, width, height, bar] of PHONES)
     await page.context().close()
   })
 
+for (const [name, width, height, bar] of [
+  ...PHONES,
+  ['tall phone', 360, 764, 56],
+  ['held sideways', 780, 300, 56],
+] as const)
+  test(`no chapter flickers between standing still and scrolling (${name})`, async ({ browser }) => {
+    // Without freeze, like for visitors: the page measures itself again whenever its height changes.
+    const page = await open(browser, width, height, bar, 'theme=night')
+    for (const size of [100, 120, 150, 200]) {
+      await page.evaluate((percent) => {
+        document.documentElement.style.fontSize = `${percent}%`
+      }, size)
+      await page.waitForTimeout(900)
+      const changes = await page.evaluate(async () => {
+        const seen: string[] = []
+        const state = () => [...document.querySelectorAll('[data-unpinned]')].map(({ id }) => id).join()
+        let last = state()
+        for (let i = 0; i < 40; i++) {
+          await new Promise((done) => setTimeout(done, 30))
+          if (state() !== last) seen.push((last = state()) || 'none')
+        }
+        return seen
+      })
+      expect(changes, `type at ${size}%`).toEqual([])
+      // At the usual size every chapter fits on every phone held upright, so everybody sees the 3D version.
+      if (size === 100 && width < height)
+        expect(await page.locator('[data-unpinned]').evaluateAll((all) => all.map(({ id }) => id))).toEqual(
+          [],
+        )
+    }
+    await page.context().close()
+  })
+
 test('nothing jumps when the address bar slides away', async ({ browser }) => {
   const page = await open(browser, 390, 664, 85, 'theme=night&chapter=c4&progress=0.35')
   await page.waitForSelector('html[data-cards="live"]', { state: 'attached' })

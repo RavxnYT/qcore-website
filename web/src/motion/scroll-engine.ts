@@ -71,10 +71,31 @@ function tick() {
 const isPinned = (section: HTMLElement) =>
   getComputedStyle(section).getPropertyValue('--pinned').trim() === '1'
 
+/**
+ * How often each chapter has changed between standing still and scrolling on this screen. The change itself makes the
+ * page higher or lower, which leads to the next measurement. If that ever disagrees with the one before, the page would
+ * flicker without end. So a chapter that cannot decide scrolls normally, where all of it can be reached.
+ */
+const changes = new Map<string, number>()
+let changesOn = ''
+const MOST_CHANGES = 3
+function settled(id: string, was: boolean, wanted: boolean) {
+  if (was === wanted) return wanted
+  const count = (changes.get(id) ?? 0) + 1
+  changes.set(id, count)
+  return count > MOST_CHANGES || wanted
+}
+
 /** Un-pins chapters whose text is higher than the screen, because its end could never be reached (BUG-010). */
 function checkFit() {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
   const sections = [...document.querySelectorAll<HTMLElement>('[data-pinned]')]
+  // Another screen or another size of type is a new question.
+  const { width, free } = scrollState.viewport
+  const screen = `${width} ${free} ${rem}`
+  if (screen !== changesOn) changes.clear()
+  changesOn = screen
+  const before = new Set(sections.filter((section) => section.matches('[data-unpinned]')))
   // Measured as if every chapter stood still. In the other layout some parts are higher, and none would ever come back.
   sections.forEach((section) => {
     section.toggleAttribute('data-measuring', true)
@@ -83,17 +104,15 @@ function checkFit() {
   for (const section of sections) {
     const stops = [...section.querySelectorAll<HTMLElement>('[data-stop]')]
     const parts = stops.length ? stops : [...section.querySelectorAll<HTMLElement>('[data-pinned-screen]')]
-    section.toggleAttribute(
-      'data-unpinned',
-      parts.some((part) => {
-        // Parts that wait outside the screen say how much room they need besides their text.
-        const text = part.querySelector<HTMLElement>('[data-fit]')
-        return (
-          (text ? text.offsetHeight + Number(text.dataset.fit) * rem : part.scrollHeight) >
-          scrollState.viewport.free + 2 + (part.matches('[data-pinned-screen]') ? barRoom() : 0)
-        )
-      }),
-    )
+    const tooHigh = parts.some((part) => {
+      // Parts that wait outside the screen say how much room they need besides their text.
+      const text = part.querySelector<HTMLElement>('[data-fit]')
+      return (
+        (text ? text.offsetHeight + Number(text.dataset.fit) * rem : part.scrollHeight) >
+        free + 2 + (part.matches('[data-pinned-screen]') ? barRoom() : 0)
+      )
+    })
+    section.toggleAttribute('data-unpinned', settled(section.id, before.has(section), tooHigh))
   }
   sections.forEach((section) => section.toggleAttribute('data-measuring', false))
   const unpinned = sections.filter((section) => section.matches('[data-unpinned]')).map(({ id }) => id)

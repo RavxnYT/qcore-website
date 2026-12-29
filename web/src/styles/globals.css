@@ -1352,7 +1352,9 @@
   height: min(52svh, 30rem);
 }
 /* scroll-engine.ts asks whether the texts alone fit on the screen, without still pictures. */
-[data-measuring] picture {
+[data-measuring] picture,
+/* Shades reach down behind the address bar on purpose. Counted as text, they never fit on a phone. */
+[data-measuring] :is(.break-shade, .caption-shade) {
   display: none;
 }
 [data-measuring] .event-cup {
